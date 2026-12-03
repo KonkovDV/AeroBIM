@@ -35,7 +35,27 @@ class CustomerPilotDemoProfileTests(unittest.TestCase):
         self.assertFalse(policy.require_bsi_schema)
         self.assertTrue(policy.enforce_object_acl)
         self.assertTrue(policy.audit_fail_closed)
-        self.assertTrue(policy.summary_passed(error_count=0, capabilities=ReportCapabilities()))
+        in_scope_ok = ReportCapabilities(
+            unit_scale=CapabilityStatus(CapabilityState.OK),
+            calculation_match=CapabilityStatus(CapabilityState.OK),
+            quantity=CapabilityStatus(CapabilityState.OK),
+            ids=CapabilityStatus(CapabilityState.OK),
+        )
+        stamped = apply_demo_scope_honesty(in_scope_ok, profile="customer_pilot_demo")
+        self.assertEqual(policy.capability_blocks(stamped), ())
+        self.assertTrue(policy.summary_passed(error_count=0, capabilities=stamped))
+
+    def test_demo_does_not_pass_a_package_nobody_checked(self) -> None:
+        # RTA-13: clash and MEP are out of scope; units, calculations, quantities
+        # and IDS are not. An empty capability table means nothing was checked.
+        policy = build_signoff_policy(profile="customer_pilot_demo")
+        stamped = apply_demo_scope_honesty(ReportCapabilities(), profile="customer_pilot_demo")
+        blocks = policy.capability_blocks(stamped)
+        for name in ("unit_scale", "calculation_match", "quantity", "ids"):
+            self.assertIn(name, blocks)
+        self.assertNotIn("clash", blocks)
+        self.assertNotIn("mep_system_clash", blocks)
+        self.assertFalse(policy.summary_passed(error_count=0, capabilities=stamped))
 
     def test_demo_ignores_require_clash_true_override(self) -> None:
         policy = build_signoff_policy(profile="customer_pilot_demo", require_clash=True)

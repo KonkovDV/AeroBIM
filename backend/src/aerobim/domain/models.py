@@ -104,6 +104,12 @@ class CapabilityStatus:
     """Optional external certificate / validation-request id (e.g. bSI public_id)."""
 
 
+# The one reason that marks a package delivered without IDS on purpose. The
+# policy compares it exactly: a reason that merely contains "not requested"
+# (an error text, a translation) is silence, not an opt-out (RTA-03).
+IDS_NOT_REQUESTED_REASON = "IDS validation not requested"
+
+
 @dataclass(frozen=True)
 class ReportCapabilities:
     """Explicit capability outcomes so silent degradation cannot look like PASS."""
@@ -111,8 +117,9 @@ class ReportCapabilities:
     clash: CapabilityStatus = CapabilityStatus(
         CapabilityState.SKIPPED, "clash detection not evaluated"
     )
+    # Not the opt-out: nobody evaluated IDS. Only IDS_NOT_REQUESTED_REASON opts out.
     ids: CapabilityStatus = CapabilityStatus(
-        CapabilityState.SKIPPED, "IDS validation not requested"
+        CapabilityState.SKIPPED, "IDS validation not evaluated"
     )
     ifc_validation: CapabilityStatus = CapabilityStatus(
         CapabilityState.SKIPPED, "IFC property validation not evaluated"

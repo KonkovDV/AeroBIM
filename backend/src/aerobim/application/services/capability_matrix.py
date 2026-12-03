@@ -11,6 +11,7 @@ from pathlib import Path
 
 from aerobim.domain.ids_schema_gate import RULE_IFC_VERSION, RULE_SKIPPED
 from aerobim.domain.models import (
+    IDS_NOT_REQUESTED_REASON,
     CapabilityState,
     CapabilityStatus,
     DrawingSource,
@@ -86,7 +87,7 @@ def build_report_capabilities(
             break
 
     if ids_path is None:
-        ids_capability = CapabilityStatus(CapabilityState.SKIPPED, "IDS validation not requested")
+        ids_capability = CapabilityStatus(CapabilityState.SKIPPED, IDS_NOT_REQUESTED_REASON)
     elif not ids_validator_configured:
         ids_capability = CapabilityStatus(
             CapabilityState.FAILED, "IDS validation requested but no validator configured"

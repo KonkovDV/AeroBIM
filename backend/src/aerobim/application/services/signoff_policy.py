@@ -1,38 +1,32 @@
-"""Sign-off helpers: capability failures must not look like a clean pass.
+"""Sign-off helpers kept for older call sites and unit tests.
 
-Canonical policy object lives in ``capability_policy.SignOffCapabilityPolicy``.
-These module-level helpers remain for backward-compatible unit tests and call sites
-that do not yet thread a full policy instance.
+The policy object lives in ``capability_policy.SignOffCapabilityPolicy`` and the
+verdict in ``package_outcome.compute_package_outcome``. These helpers only
+forward to them, so there is one list of capability fields and one way to turn
+facts into ``passed`` (RTA-08, RTA-14).
 """
 
 from __future__ import annotations
 
 from aerobim.application.services.capability_policy import (
+    PASS_BLOCKING_FAILED_FIELDS,
     SignOffCapabilityPolicy,
     build_signoff_policy,
 )
-from aerobim.domain.models import CapabilityState, ReportCapabilities
+from aerobim.application.services.package_outcome import compute_package_outcome
+from aerobim.domain.models import ReportCapabilities
+from aerobim.domain.package_outcome import summary_passed_from_outcome
 
-# Re-export for discoverability / mutation tests.
-_PASS_BLOCKING_CAPABILITY_FIELDS: tuple[str, ...] = (
-    "clash",
-    "ids",
-    "ifc_validation",
-    "unit_scale",
-    "raster",
-    "ifc_schema",
-    "norm_rule_packs",
-    "section_pairing",
-    "calculation_match",
-    "dwg_dxf",
-    "mep_system_clash",
-    "quantity",
-    "extraction_integrity",
-)
+# Same tuple object as the policy's list; kept for mutation and honesty tests.
+_PASS_BLOCKING_CAPABILITY_FIELDS: tuple[str, ...] = PASS_BLOCKING_FAILED_FIELDS
 
 
 def failed_capabilities_blocking_pass(capabilities: ReportCapabilities) -> tuple[str, ...]:
-    """Return capability names in FAILED state that must force ``summary.passed=false``."""
+    """Return capability names in FAILED state that must force ``summary.passed=false``.
+
+    FAILED blocks on every profile, so the profile chosen here does not matter.
+    """
+
     return build_signoff_policy(profile="development").failed_capabilities_blocking_pass(
         capabilities
     )
@@ -41,28 +35,26 @@ def failed_capabilities_blocking_pass(capabilities: ReportCapabilities) -> tuple
 def summary_passed_after_capabilities(
     *,
     error_count: int,
-    capabilities: ReportCapabilities,
+    capabilities: ReportCapabilities | None,
     policy: SignOffCapabilityPolicy | None = None,
     require_mep_system_clash: bool = False,
 ) -> bool:
-    """Compute report pass flag: zero ERROR issues and no FAILED capabilities.
+    """``passed`` for a package with no HITL, intake or clash facts.
 
-    RT-SIGNOFF-002: ``calculation_match=NOT_VERIFIED`` must not green-pass.
-    RT-HYPER-001: when ``require_mep_system_clash`` (or policy flag) is set,
-    MEP NOT_VERIFIED/FAILED/SKIPPED/MISSING blocks pass — only OK is acceptable.
+    Without a policy this reads the development profile, which is only right in
+    unit tests. Every production writer passes its own policy and the full facts
+    to ``compute_package_outcome``.
     """
 
     active = policy or build_signoff_policy(
         profile="development",
         require_mep_system_clash=require_mep_system_clash,
     )
-    if policy is None and require_mep_system_clash:
-        active = build_signoff_policy(
-            profile="development",
-            require_mep_system_clash=True,
-        )
-    return active.summary_passed(error_count=error_count, capabilities=capabilities)
-
-
-# Keep CapabilityState import used (mutation / honesty guard).
-_ = CapabilityState
+    outcome = compute_package_outcome(
+        error_count=error_count,
+        warning_count=0,
+        capabilities=capabilities,
+        intake_blocked=False,
+        policy=active,
+    )
+    return summary_passed_from_outcome(outcome)

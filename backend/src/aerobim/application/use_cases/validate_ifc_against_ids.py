@@ -8,6 +8,7 @@ from uuid import uuid4
 from aerobim.application.services.capability_policy import build_signoff_policy
 from aerobim.application.services.package_outcome import compute_package_outcome
 from aerobim.domain.models import (
+    IDS_NOT_REQUESTED_REASON,
     CapabilityState,
     CapabilityStatus,
     FindingCategory,
@@ -117,7 +118,7 @@ class ValidateIfcAgainstIdsUseCase:
             schema_cap = CapabilityStatus(CapabilityState.OK)
 
         if ids_path is None:
-            ids_cap = CapabilityStatus(CapabilityState.SKIPPED, "IDS validation not requested")
+            ids_cap = CapabilityStatus(CapabilityState.SKIPPED, IDS_NOT_REQUESTED_REASON)
         elif ids_audit_issues:
             ids_cap = CapabilityStatus(CapabilityState.FAILED, ids_audit_issues[0].message)
         elif self._ids_validator is None:
