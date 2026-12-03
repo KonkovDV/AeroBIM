@@ -1,8 +1,8 @@
 <!-- claims-lint: allow-file reason="Injection recall run; synthetic mutation test; GO; customer_go false" -->
 ---
 title: "Defect-injection recall run — mutation-kill, synthetic-only"
-date: "2026-11-06"
-last_updated: "2026-11-06"
+date: "2026-12-03"
+last_updated: "2026-12-03"
 status: active
 version: "1.0.0"
 closes_rt001: false
@@ -17,8 +17,8 @@ claim_boundary: >
 # Recall на инъекциях — прогон E2 (синтетика, не партнёр)
 
 - Источник: `wall_fire_rating_rei60_seam_clean`.
-- Seed: **20260915** · коммит: `16f994713c42f1e80bae72c689ce3d179c3210da`
-- Манифест sha256: `6d939992c28977d6386920af11cd229004cda4ebe2f0d2d0bfad37451a86ef3c`
+- Seed: **20260915** · коммит: `0dbba4273987985fb55414cd46b2712fad1634fa`
+- Манифест sha256: `5a34d4122a9d34dd1aafe73096cbf8016fd0915a1120011943c894d4d17c0e27`
 - Детерминизм (source ≡ CONTROL): **pass**
 
 ## Отклонение от плана 2026-08-30
