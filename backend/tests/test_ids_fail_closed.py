@@ -23,6 +23,7 @@ from aerobim.domain.ids_schema_gate import (
     skipped_spec_fail_closed_rule_id,
 )
 from aerobim.domain.models import (
+    IDS_NOT_REQUESTED_REASON,
     CapabilityState,
     CapabilityStatus,
     FindingCategory,
@@ -326,15 +327,20 @@ class IdsFailClosedCapabilityPolicyTests(unittest.TestCase):
             self.assertIn("ids", policy.required_capability_blocks_pass(caps))
             self.assertFalse(policy.summary_passed(error_count=0, capabilities=caps))
 
-    def test_demo_and_agr_ids_not_verified_stay_unblocked(self) -> None:
-        """Honest-scope contours keep SKIPPED/NOT_VERIFIED IDS out of the hard-profile gate."""
+    def test_demo_and_agr_block_on_unverified_ids(self) -> None:
+        """RTA-13: IDS is inside the honest scope; only the declared opt-out passes."""
 
-        caps = _pilot_ok_caps(
+        not_verified = _pilot_ok_caps(
             ids=CapabilityStatus(CapabilityState.NOT_VERIFIED, "IDS not evaluated")
+        )
+        opted_out = _pilot_ok_caps(
+            ids=CapabilityStatus(CapabilityState.SKIPPED, IDS_NOT_REQUESTED_REASON)
         )
         for profile in ("customer_pilot_demo", "moscow_agr_2026"):
             policy = build_signoff_policy(profile=profile)
-            self.assertNotIn("ids", policy.required_capability_blocks_pass(caps))
+            self.assertIn("ids", policy.required_capability_blocks_pass(not_verified))
+            self.assertFalse(policy.summary_passed(error_count=0, capabilities=not_verified))
+            self.assertNotIn("ids", policy.required_capability_blocks_pass(opted_out))
 
     def test_ids_capability_failed_on_version_issue(self) -> None:
         caps = build_report_capabilities(

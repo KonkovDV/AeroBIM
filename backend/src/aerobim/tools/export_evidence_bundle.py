@@ -23,12 +23,18 @@ from aerobim.application.services.capability_policy import (
     build_signoff_policy,
     normalize_signoff_profile,
 )
+from aerobim.application.services.package_outcome import compute_package_outcome
 from aerobim.core.config.settings import Settings
 from aerobim.core.di.tokens import Tokens
 from aerobim.domain.check_coverage import (
     COVERAGE_ALGORITHM_VERSION,
     coverage_from_report,
     derive_report_scope,
+)
+from aerobim.domain.package_outcome import (
+    PackageOutcome,
+    strictest_outcome,
+    summary_passed_from_outcome,
 )
 from aerobim.domain.package_source_integrity import build_package_source_hash_chain
 from aerobim.domain.run_manifest import build_run_manifest
@@ -345,11 +351,25 @@ def export_evidence_bundle(
     # RT C13: evidence-bundle PASS claims always evaluate under production policy.
     enforced_profile = "production"
     enforced_policy = build_signoff_policy(profile=enforced_profile)
-    enforced_passed = enforced_policy.summary_passed(
-        error_count=int(report.summary.error_count),
-        capabilities=report.capabilities,
+    # RTA-14: the enforced reading goes through the one outcome function and can
+    # only tighten the stored one. A capability-only boolean here used to read a
+    # REVIEW_REQUIRED or intake-blocked package as passed.
+    enforced_outcome = strictest_outcome(
+        report.summary.outcome or PackageOutcome.BLOCKED,
+        compute_package_outcome(
+            error_count=int(report.summary.error_count),
+            warning_count=int(report.summary.warning_count),
+            capabilities=report.capabilities,
+            intake_blocked=False,
+            policy=enforced_policy,
+        ),
     )
-    derived = _derived_outcome(report, coverage, passed=enforced_passed)
+    enforced_passed = summary_passed_from_outcome(enforced_outcome)
+    derived = _derived_outcome(
+        replace(report, summary=replace(report.summary, outcome=enforced_outcome)),
+        coverage,
+        passed=enforced_passed,
+    )
     code_meta = _resolve_code_version(repo)
     report_payload = _json_safe(asdict(report))
     if isinstance(report_payload, dict):

@@ -1084,15 +1084,12 @@ class EvidenceAssembler:
             require_bsi_schema=self._host._require_bsi_schema,
             require_mep_system_clash=self._host._require_mep_system_clash,
         )
-        hard_clash_blocks = False
-        if policy.clash_affects_pass:
-            hard_clashes = tuple(
-                clash
-                for clash in deterministic.clash_results
-                if getattr(clash, "clash_type", "hard") != "clearance"
-            )
-            if hard_clashes:
-                hard_clash_blocks = True
+        # The fact goes to the policy; clash_affects_pass decides what it means.
+        hard_clash_count = sum(
+            1
+            for clash in deterministic.clash_results
+            if getattr(clash, "clash_type", "hard") != "clearance"
+        )
 
         hitl_requires_review = any(
             bool(getattr(region, "hitl_required", False)) for region in ingested.drawing_regions
@@ -1103,7 +1100,7 @@ class EvidenceAssembler:
             capabilities=capabilities,
             intake_blocked=intake_blocked,
             hitl_requires_review=hitl_requires_review,
-            hard_clash_blocks=hard_clash_blocks,
+            hard_clash_count=hard_clash_count,
             policy=policy,
         )
         passed = summary_passed_from_outcome(outcome)

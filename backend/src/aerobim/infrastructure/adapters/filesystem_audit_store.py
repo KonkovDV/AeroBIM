@@ -863,12 +863,18 @@ class FilesystemAuditStore:
         default: CapabilityStatus | None = None,
     ) -> CapabilityStatus:
         if not isinstance(data, dict):
-            return default or CapabilityStatus(CapabilityState.SKIPPED, "missing capability status")
-        raw_status = str(data.get("status", "skipped"))
+            return default or CapabilityStatus(
+                CapabilityState.NOT_VERIFIED, "capability status missing in stored report"
+            )
+        raw_status = data.get("status")
         try:
-            status = CapabilityState(raw_status)
+            status = CapabilityState(str(raw_status))
         except ValueError:
-            status = CapabilityState.SKIPPED
+            # A missing or unknown status is unreadable evidence, not a skip (NEW-C).
+            return CapabilityStatus(
+                CapabilityState.NOT_VERIFIED,
+                f"stored capability status {raw_status!r} is not recognised",
+            )
         reason = data.get("reason")
         external_ref = data.get("external_ref")
         return CapabilityStatus(

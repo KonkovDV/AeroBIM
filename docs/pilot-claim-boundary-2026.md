@@ -2,7 +2,7 @@
 title: "Граница заявлений пилота AeroBIM, 2026"
 status: active
 version: "1.13.19"
-last_updated: "2026-11-06"
+last_updated: "2026-12-03"
 tags: [aerobim, pilot, claims, evidence]
 ---
 
@@ -53,7 +53,7 @@ tags: [aerobim, pilot, claims, evidence]
 | Качество извлечения на русских фикстурах | `evaluate_extraction`. macro_f1 фикстуры не есть точность продукта |
 | Срок на учебной упаковке (схема 1.2, `fixture_only`) | `audit/evidence/sla-fixture-honesty-2026-07-17.json` |
 | Поверхность честности системы | `GET /v1/system/capabilities` |
-| Явные возможности отчёта | `capabilities.{clash,ids,unit_scale,ifc_schema,norm_rule_packs,section_pairing,dwg_dxf,mep_system_clash,…}` ∈ ok / skipped / failed / not_verified. Любой **FAILED** ставит `summary.passed=false` |
+| Явные возможности отчёта | `capabilities.{clash,ids,unit_scale,ifc_schema,norm_rule_packs,section_pairing,dwg_dxf,mep_system_clash,…}` ∈ ok / skipped / failed / not_verified. Любой **FAILED** ставит `summary.passed=false`. Отчёт без таблицы возможностей получает `BLOCKED` на любом профиле. На demo и AGR вне области только clash и MEP: единицы, расчёт, объёмы и IDS должны быть OK, как на жёстких профилях. IDS можно пропустить только с объявленной причиной `IDS validation not requested` (RTA-13, RTA-18) |
 | Кто пишет `summary.passed` | ADR-001: входы детерминированные, пишет `EvidenceAssembler`. ИИ и OCR флаг не переворачивают. Shared не равен Published |
 | Профили пилота и production роняют незакрытую обязательную проверку | Вне development профиль по умолчанию `production`. Мягкие флаги коллизий на пилоте и production игнорируются |
 | Чужой арендатор не видит объект | Отказ — **404**. Перебор объектов не открываем |

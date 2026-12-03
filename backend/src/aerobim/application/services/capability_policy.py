@@ -20,7 +20,12 @@ from aerobim.core.config.signoff_profiles import (
     is_customer_hard_profile,
     resolve_signoff_profile,
 )
-from aerobim.domain.models import CapabilityState, CapabilityStatus, ReportCapabilities
+from aerobim.domain.models import (
+    IDS_NOT_REQUESTED_REASON,
+    CapabilityState,
+    CapabilityStatus,
+    ReportCapabilities,
+)
 
 _DEMO_REWRITE_STATES = frozenset(
     {
@@ -46,7 +51,7 @@ _AGR_MEP_REASON = (
     "RT-003 remains OPEN"
 )
 
-_PASS_BLOCKING_FAILED_FIELDS: tuple[str, ...] = (
+PASS_BLOCKING_FAILED_FIELDS: tuple[str, ...] = (
     "clash",
     "ids",
     "ifc_validation",
@@ -70,6 +75,9 @@ _PASS_BLOCKING_FAILED_FIELDS: tuple[str, ...] = (
     "package_completeness",
 )
 
+# Older imports use the private name.
+_PASS_BLOCKING_FAILED_FIELDS = PASS_BLOCKING_FAILED_FIELDS
+
 # Required capabilities: only OK is acceptable (Master Prompt §6).
 _REQUIRED_NON_OK = frozenset(
     {
@@ -80,6 +88,17 @@ _REQUIRED_NON_OK = frozenset(
         CapabilityState.NOT_IMPLEMENTED,
     }
 )
+
+
+def _ids_explicitly_satisfied_or_opted_out(ids: CapabilityStatus | None) -> bool:
+    if ids is None:
+        return False
+    if ids.status is CapabilityState.OK:
+        return True
+    return (
+        ids.status is CapabilityState.SKIPPED
+        and (ids.reason or "").strip() == IDS_NOT_REQUESTED_REASON
+    )
 
 
 @dataclass(frozen=True)
@@ -98,7 +117,7 @@ class SignOffCapabilityPolicy:
         self, capabilities: ReportCapabilities
     ) -> tuple[str, ...]:
         blocked: list[str] = []
-        for name in _PASS_BLOCKING_FAILED_FIELDS:
+        for name in PASS_BLOCKING_FAILED_FIELDS:
             status = getattr(capabilities, name, None)
             if status is not None and status.status is CapabilityState.FAILED:
                 blocked.append(name)
@@ -120,27 +139,39 @@ class SignOffCapabilityPolicy:
             mep = capabilities.mep_system_clash
             if mep is None or mep.status in _REQUIRED_NON_OK:
                 blocked.append("mep_system_clash")
-        # RT-POST-06/07: pilot/production require verified unit_scale and do not
-        # treat SKIPPED calculation/quantity as an implicit pass.
-        if self.profile in CUSTOMER_HARD_PROFILES:
+        # RT-POST-06/07: customer contours require a verified unit_scale and do not
+        # treat SKIPPED calculation/quantity as an implicit pass. RTA-13: the
+        # honest-scope contours (demo, AGR) cut clash/MEP/bSI out of scope, and only
+        # those; every other obligation stays the customer-hard one.
+        if self.profile in CUSTOMER_HARD_PROFILES or self.profile in HONEST_SCOPE_PROFILES:
             for name in ("unit_scale", "calculation_match", "quantity"):
                 status = getattr(capabilities, name, None)
                 if status is None or status.status in _REQUIRED_NON_OK:
                     blocked.append(name)
-            ids = getattr(capabilities, "ids", None)
             # RT-C3PO-001: None / NOT_VERIFIED / MISSING is silence, not a pass.
-            # SKIPPED "not requested" stays the explicit opt-out (package without IDS).
-            # Demo / AGR honest-scope profiles are not in this branch.
-            if ids is None or ids.status in {
-                CapabilityState.NOT_VERIFIED,
-                CapabilityState.MISSING,
-            }:
+            # RTA-03: only SKIPPED with exactly IDS_NOT_REQUESTED_REASON opts out.
+            if not _ids_explicitly_satisfied_or_opted_out(getattr(capabilities, "ids", None)):
                 blocked.append("ids")
-            elif ids.status is CapabilityState.SKIPPED:
-                reason = (ids.reason or "").lower()
-                if "not requested" not in reason:
-                    blocked.append("ids")
         return tuple(blocked)
+
+    def capability_blocks(self, capabilities: ReportCapabilities | None) -> tuple[str, ...]:
+        """Every capability-side reason that keeps a package from passing.
+
+        ``None`` means the capability table itself is absent. That is missing
+        evidence, so it blocks on every profile (RTA-18).
+        """
+
+        if capabilities is None:
+            return ("capabilities",)
+        reasons = [
+            *self.failed_capabilities_blocking_pass(capabilities),
+            *self.required_capability_blocks_pass(capabilities),
+        ]
+        for name in ("calculation_match", "quantity"):
+            status = getattr(capabilities, name, None)
+            if status is not None and status.status is CapabilityState.NOT_VERIFIED:
+                reasons.append(name)
+        return tuple(dict.fromkeys(reasons))
 
     def mep_blocks_pass(self, capabilities: ReportCapabilities) -> bool:
         return "mep_system_clash" in self.required_capability_blocks_pass(capabilities)
@@ -149,21 +180,16 @@ class SignOffCapabilityPolicy:
         self,
         *,
         error_count: int,
-        capabilities: ReportCapabilities,
+        capabilities: ReportCapabilities | None,
     ) -> bool:
-        if error_count != 0:
-            return False
-        if self.failed_capabilities_blocking_pass(capabilities):
-            return False
-        if self.required_capability_blocks_pass(capabilities):
-            return False
-        calc = capabilities.calculation_match
-        if calc is not None and calc.status is CapabilityState.NOT_VERIFIED:
-            return False
-        quantity = getattr(capabilities, "quantity", None)
-        if quantity is not None and quantity.status is CapabilityState.NOT_VERIFIED:
-            return False
-        return True
+        """Capability-side predicate only: no HITL, intake or clash facts.
+
+        It is an input to ``compute_package_outcome``, not a verdict. Writing its
+        result as ``summary.passed`` turns REVIEW_REQUIRED into a pass (RTA-14);
+        a test keeps it out of every writer.
+        """
+
+        return error_count == 0 and not self.capability_blocks(capabilities)
 
 
 _PROFILE_DEFAULTS: dict[SignOffProfileName, dict[str, bool]] = {
