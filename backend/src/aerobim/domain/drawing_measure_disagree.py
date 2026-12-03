@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Sequence
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal, InvalidOperation, localcontext
 
 from aerobim.domain.detail_callout import DETAIL_CALLOUT_SOURCE, DETAIL_TITLE_SOURCE
 from aerobim.domain.models import (
@@ -18,6 +18,7 @@ from aerobim.domain.models import (
     Severity,
     ValidationIssue,
 )
+from aerobim.domain.quantity import si_scale
 from aerobim.domain.stamp_caption_above import (
     SHEET_BODY_TITLE_SOURCE,
     STAMP_CAPTION_SOURCE,
@@ -35,6 +36,9 @@ _NOT_A_MEASURE = frozenset(
     }
 )
 _EXECUTION_TOKEN = re.compile(r"^[A-Za-zА-Яа-яЁё0-9]{1,4}$")
+# Significant digits kept in an SI reading. More than any printed size needs,
+# and few enough that 90 deg and 1.5707963267949 rad come out equal.
+_SI_DIGITS = 12
 
 
 def _number_key(value: str) -> str | None:
@@ -50,6 +54,30 @@ def _number_key(value: str) -> str | None:
     return quantized or None
 
 
+def _reading_key(annotation: DrawingAnnotation) -> tuple[str, str, str] | None:
+    """(scale, unit key, value key) for one numeric reading.
+
+    A known unit compares in SI with an exact decimal factor, so «30 мм»,
+    «30 mm» and «0.03 м» are one reading and «0.04 м» is another. An unknown
+    unit compares only with the same spelling. The unit used to be part of the
+    group key as written, so a different spelling of the same unit hid a real
+    disagreement (RTA-07).
+    """
+
+    number = _number_key(annotation.observed_value or "")
+    if number is None:
+        return None
+    unit = (annotation.unit or "").strip()
+    scale = si_scale(unit) if unit else None
+    if scale is None:
+        return "raw", unit.casefold(), number
+    factor, dimension = scale
+    with localcontext() as context:
+        context.prec = _SI_DIGITS
+        si_value = +(Decimal(number) * factor)
+    return "si", dimension, _number_key(format(si_value, "f")) or "0"
+
+
 def disagreeing_drawing_measures(
     annotations: Sequence[DrawingAnnotation],
 ) -> list[ValidationIssue]:
@@ -58,36 +86,42 @@ def disagreeing_drawing_measures(
     Stamp captions are not measures. A repeated reading on one sheet is quiet.
     """
 
-    grouped: dict[tuple[str, str, str], list[DrawingAnnotation]] = {}
+    grouped: dict[tuple[str, str, str, str], list[tuple[str, DrawingAnnotation]]] = {}
     for annotation in annotations:
         if (annotation.source or "") in _NOT_A_MEASURE:
             continue
-        number = _number_key(annotation.observed_value or "")
-        if number is None:
+        reading = _reading_key(annotation)
+        if reading is None:
             continue
         target = (annotation.target_ref or "").strip()
         measure = (annotation.measure_name or "").strip()
         if not target or not measure:
             continue
-        key = (target.casefold(), measure.casefold(), (annotation.unit or "").casefold())
-        grouped.setdefault(key, []).append(annotation)
+        scale, unit_key, value = reading
+        key = (target.casefold(), measure.casefold(), scale, unit_key)
+        grouped.setdefault(key, []).append((value, annotation))
 
     issues: list[ValidationIssue] = []
     for key in sorted(grouped):
-        by_number: dict[str, list[DrawingAnnotation]] = {}
-        for annotation in grouped[key]:
-            number = _number_key(annotation.observed_value or "")
-            if number is None:
-                continue
-            by_number.setdefault(number, []).append(annotation)
-        if len(by_number) < 2:
+        by_value: dict[str, list[DrawingAnnotation]] = {}
+        for value, annotation in grouped[key]:
+            by_value.setdefault(value, []).append(annotation)
+        if len(by_value) < 2:
             continue
-        target, measure, unit = key
+        target, measure, _scale, _unit_key = key
+        spellings = {(item.unit or "").strip().casefold() for _value, item in grouped[key]}
+        mixed_units = len(spellings) > 1
         groups = [
-            sorted(by_number[number], key=lambda item: (item.sheet_id, item.annotation_id))
-            for number in sorted(by_number, key=lambda item: (Decimal(item), item))
+            sorted(by_value[value], key=lambda item: (item.sheet_id, item.annotation_id))
+            for value in sorted(by_value, key=lambda item: (Decimal(item), item))
         ]
-        issue = _readings_issue(target=target, measure=measure, unit=unit or None, groups=groups)
+        issue = _readings_issue(
+            target=target,
+            measure=measure,
+            unit=None if mixed_units else (next(iter(spellings)) or None),
+            groups=groups,
+            show_units=mixed_units,
+        )
         if issue is not None:
             issues.append(issue)
     issues.extend(_execution_token_issues(annotations))
@@ -146,6 +180,7 @@ def _readings_issue(
     measure: str,
     unit: str | None,
     groups: list[list[DrawingAnnotation]],
+    show_units: bool = False,
 ) -> ValidationIssue | None:
     """One warning for two readings. One sheet, however many rows, stays quiet."""
 
@@ -162,6 +197,8 @@ def _readings_issue(
             if item.sheet_id not in sheets:
                 sheets.append(item.sheet_id)
         printed = (ordered[0].observed_value or "").strip()
+        if show_units and (ordered[0].unit or "").strip():
+            printed = f"{printed} {(ordered[0].unit or '').strip()}"
         shown.append(f"{printed} ({', '.join(sheet_ids)})")
         flat.extend(ordered)
     if len(sheets) < 2 or not flat:
