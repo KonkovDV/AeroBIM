@@ -50,6 +50,7 @@ class PostgresAuditStore:
         try:
             from sqlalchemy import Boolean, Column, Integer, MetaData, String, Table, text
             from sqlalchemy.ext.asyncio import create_async_engine
+            from sqlalchemy.pool import NullPool
         except ModuleNotFoundError as exc:
             raise RuntimeError("PostgresAuditStore requires SQLAlchemy enterprise extras.") from exc
 
@@ -66,7 +67,11 @@ class PostgresAuditStore:
             Column("discipline", String(128), nullable=True),
             Column("tenant_id", String(128), nullable=True),
         )
-        self._engine = create_async_engine(db_url)
+        # Every call runs in its own event loop (_run_coro). A pooled asyncpg
+        # connection stays bound to the loop that opened it, so the second call
+        # failed with "attached to a different loop". Without a pool each call
+        # opens and closes its own connection.
+        self._engine = create_async_engine(db_url, poolclass=NullPool)
         self._insert_sql = text(
             """
             INSERT INTO reports (
@@ -98,6 +103,9 @@ class PostgresAuditStore:
                 tenant_id = EXCLUDED.tenant_id
             """
         )
+        # The casts are not decoration: a parameter seen only in "IS NULL" has no
+        # type, and asyncpg prepares the statement on the server, which refuses
+        # it ("could not determine data type of parameter").
         self._list_sql = text(
             """
             SELECT
@@ -111,10 +119,12 @@ class PostgresAuditStore:
                 tenant_id
             FROM reports
             WHERE
-                (:project IS NULL OR lower(coalesce(project_name, '')) LIKE :project_like)
-                AND (:discipline IS NULL OR lower(coalesce(discipline, '')) LIKE :discipline_like)
-                AND (:passed IS NULL OR passed = :passed)
-                AND (:tenant_id IS NULL OR tenant_id = :tenant_id)
+                (CAST(:project AS TEXT) IS NULL
+                    OR lower(coalesce(project_name, '')) LIKE :project_like)
+                AND (CAST(:discipline AS TEXT) IS NULL
+                    OR lower(coalesce(discipline, '')) LIKE :discipline_like)
+                AND (CAST(:passed AS BOOLEAN) IS NULL OR passed = CAST(:passed AS BOOLEAN))
+                AND (CAST(:tenant_id AS TEXT) IS NULL OR tenant_id = CAST(:tenant_id AS TEXT))
             ORDER BY created_at DESC
             """
         )
