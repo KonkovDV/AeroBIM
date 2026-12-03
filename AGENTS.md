@@ -6,6 +6,7 @@
 1. `git fetch origin && git switch main && git pull --ff-only`
 2. Возьмите задачу из issues с меткой `agent-bus` без метки `claimed`. Запишите claim JSON-комментарием: роль, `base_sha`, `lease_until` (+60 мин), `attempt`.
 3. Перечитайте комментарии. Если кто-то успел раньше, выберите другую задачу.
+4. Если свободных задач нет, возьмите следующий шаг из [`docs/plan/HANDOFF_PLAN_2026_12.md`](docs/plan/HANDOFF_PLAN_2026_12.md) и заведите под него issue по тому же протоколу.
 
 ## Работа
 - Ветка от main: `fix/<ID>-<кратко>` или `feat/<ID>-<кратко>`. База PR — только main.
