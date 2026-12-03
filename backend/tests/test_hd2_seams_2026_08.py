@@ -64,7 +64,8 @@ class Hd2RunManifestTests(unittest.TestCase):
 
         sig = engine_signature(_Report())
         self.assertEqual(len(sig), 1)
-        self.assertEqual(sig[0][4], "engine")
+        # The message closes the row; RTA-06 put the element address before it.
+        self.assertEqual(sig[0][-1], "engine")
 
 
 class Hd2ContainerTests(unittest.TestCase):

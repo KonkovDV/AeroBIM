@@ -115,7 +115,7 @@ class RunManifestTests(unittest.TestCase):
             ]
         )
         manifest = build_run_manifest(report, request_id="req-1", pack_id="pack-1")
-        self.assertEqual(manifest.schema_version, "1.0.0")
+        self.assertEqual(manifest.schema_version, "1.1.0")
         self.assertEqual(manifest.request_id, "req-1")
         self.assertEqual(manifest.stage_budget["total_minutes"], 30.0)
         self.assertIn("ingestion", manifest.contours[0])

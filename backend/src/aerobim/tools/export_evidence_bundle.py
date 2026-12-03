@@ -422,6 +422,8 @@ def export_evidence_bundle(
         pack_id=benchmark_pack.pack_id,
         package_sha256=package_sha,
         code_version=code_meta["label"],
+        # The IFC alone left drawings, IDS and specs out of the hash (RTA-06).
+        sources_sha256=source_hash_chain.get("chain_sha256"),
     )
     coverage_map = coverage_from_report(report, scope=derive_report_scope(report))
     report_content_sha256 = hashlib.sha256(
