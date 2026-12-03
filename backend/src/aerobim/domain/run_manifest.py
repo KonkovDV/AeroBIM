@@ -48,10 +48,21 @@ _CAPABILITY_FIELDS = (
 )
 
 
-def engine_signature(report: _ReportLike) -> tuple[tuple[str, str, str, str, str], ...]:
-    """Deterministic findings only — excludes advisory agent noise."""
+RUN_MANIFEST_SCHEMA_VERSION = "1.1.0"
+# Marks a capability table, or one field of it, that the report does not have.
+# A missing table and a table with every field missing used to digest the same.
+CAPABILITY_ABSENT = "absent"
+CAPABILITY_TABLE_KEY = "capabilities"
 
-    rows: list[tuple[str, str, str, str, str]] = []
+
+def engine_signature(report: _ReportLike) -> tuple[tuple[str, ...], ...]:
+    """Deterministic findings only: what failed, where, and how it reads.
+
+    The element GUID and the property address say which element failed. Without
+    them, a finding that moved from one wall to another kept the hash (RTA-06).
+    """
+
+    rows: list[tuple[str, ...]] = []
     for issue in report.issues:
         if is_advisory_issue(issue):
             continue
@@ -65,6 +76,9 @@ def engine_signature(report: _ReportLike) -> tuple[tuple[str, str, str, str, str
                 severity_value,
                 category_value,
                 str(getattr(issue, "target_ref", "") or ""),
+                str(getattr(issue, "element_guid", "") or ""),
+                str(getattr(issue, "property_set", "") or ""),
+                str(getattr(issue, "property_name", "") or ""),
                 str(getattr(issue, "message", "") or ""),
             )
         )
@@ -72,13 +86,16 @@ def engine_signature(report: _ReportLike) -> tuple[tuple[str, str, str, str, str
 
 
 def capability_digest(report: _ReportLike) -> dict[str, str]:
+    """Status of every pass-blocking capability, with absence spelled out."""
+
     caps = report.capabilities
     if caps is None:
-        return {}
+        return {CAPABILITY_TABLE_KEY: CAPABILITY_ABSENT}
     digest: dict[str, str] = {}
     for name in _CAPABILITY_FIELDS:
         field = getattr(caps, name, None)
         if field is None:
+            digest[name] = CAPABILITY_ABSENT
             continue
         status = getattr(field, "status", field)
         digest[name] = status.value if hasattr(status, "value") else str(status)
@@ -95,12 +112,13 @@ def compute_reproducibility_hash(
     *,
     passed: bool,
     outcome: PackageOutcome | str | None,
-    engine: Sequence[tuple[str, str, str, str, str]],
+    engine: Sequence[tuple[str, ...]],
     capabilities: Mapping[str, str],
     package_sha256: str | None = None,
     rules_sha256: str | None = None,
     config_sha256: str | None = None,
     code_version: str | None = None,
+    sources_sha256: str | None = None,
 ) -> str:
     """Stable digest over deterministic report inputs (excludes report_id / timestamps)."""
 
@@ -120,6 +138,8 @@ def compute_reproducibility_hash(
         inputs["config_sha256"] = config_sha256
     if code_version:
         inputs["code_version"] = code_version
+    if sources_sha256:
+        inputs["sources_sha256"] = sources_sha256
     if inputs:
         payload["inputs"] = inputs
     return hashlib.sha256(_canonical_json(payload)).hexdigest()
@@ -132,6 +152,7 @@ def compute_report_reproducibility_hash(
     rules_sha256: str | None = None,
     config_sha256: str | None = None,
     code_version: str | None = None,
+    sources_sha256: str | None = None,
 ) -> str:
     summary = report.summary
     outcome = getattr(summary, "outcome", None)
@@ -144,6 +165,7 @@ def compute_report_reproducibility_hash(
         rules_sha256=rules_sha256,
         config_sha256=config_sha256,
         code_version=code_version,
+        sources_sha256=sources_sha256,
     )
 
 
@@ -166,6 +188,8 @@ class RunManifest:
     config_sha256: str | None = None
     code_version: str | None = None
     claim_boundary: str = "fixture-only; not customer accuracy"
+    sources_sha256: str | None = None
+    """Digest of the whole source chain (IFC, IDS, drawings, specs), not one file."""
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -183,6 +207,7 @@ class RunManifest:
             "rules_sha256": self.rules_sha256,
             "config_sha256": self.config_sha256,
             "code_version": self.code_version,
+            "sources_sha256": self.sources_sha256,
             "claim_boundary": self.claim_boundary,
         }
 
@@ -197,6 +222,7 @@ def build_run_manifest(
     config_sha256: str | None = None,
     code_version: str | None = None,
     stage_budget: StageBudget | None = None,
+    sources_sha256: str | None = None,
 ) -> RunManifest:
     budget = stage_budget or DEFAULT_PACKAGE_STAGE_BUDGET
     summary = report.summary
@@ -210,7 +236,7 @@ def build_run_manifest(
     engine = engine_signature(report)
     caps = capability_digest(report)
     return RunManifest(
-        schema_version="1.0.0",
+        schema_version=RUN_MANIFEST_SCHEMA_VERSION,
         request_id=request_id,
         pack_id=pack_id,
         reproducibility_hash=compute_report_reproducibility_hash(
@@ -219,6 +245,7 @@ def build_run_manifest(
             rules_sha256=rules_sha256,
             config_sha256=config_sha256,
             code_version=code_version,
+            sources_sha256=sources_sha256,
         ),
         passed=bool(getattr(summary, "passed", False)),
         outcome=outcome_value,
@@ -230,10 +257,14 @@ def build_run_manifest(
         rules_sha256=rules_sha256,
         config_sha256=config_sha256,
         code_version=code_version,
+        sources_sha256=sources_sha256,
     )
 
 
 __all__ = [
+    "CAPABILITY_ABSENT",
+    "CAPABILITY_TABLE_KEY",
+    "RUN_MANIFEST_SCHEMA_VERSION",
     "RunManifest",
     "build_run_manifest",
     "capability_digest",

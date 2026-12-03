@@ -22,7 +22,9 @@ from aerobim.tools.benchmark_project_package import load_benchmark_pack, repo_ro
 # contour on the baseline pack. Hash is status+engine (not reason text).
 # Previous pin a088dfa0…7ded430d was pre persist-reload drawing asset ids.
 # 2026-09-17: analyze returns FilesystemAuditStore identity (drawing-001-page-001).
-GOLDEN_BASELINE_REPRO_HASH = "259b42bb23851d7ba99a79232fcb8547f06c8413f23290b7777b02a47c85b9b3"
+# 2026-12-03 (RTA-06): engine rows carry the element GUID and property address,
+# and a missing capability is spelled out. Previous pin 259b42bb…85b9b3.
+GOLDEN_BASELINE_REPRO_HASH = "044d8dbddfe6620e780dd1ec14ae227897b1cd900e3f22b9d662a2b90d85ba46"
 
 
 class GoldenReportTests(unittest.TestCase):
