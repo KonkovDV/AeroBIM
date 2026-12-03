@@ -23,6 +23,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 from typing import Any
 
+from aerobim.domain.advisory_origin import is_advisory_issue
 from aerobim.domain.models import (
     CapabilityState,
     CapabilityStatus,
@@ -291,8 +292,8 @@ def _has_finding(
     for issue in issues:
         if issue.source_id != source_id or issue.category is not family:
             continue
-        # Exclusion-based: unknown/None origin counts as deterministic (never dropped).
-        is_advisory = issue.origin == "advisory"
+        # An unplaced finding counts as deterministic (never dropped).
+        is_advisory = is_advisory_issue(issue)
         if is_advisory == advisory:
             return True
     return False
@@ -306,7 +307,7 @@ def _unattributed_row(
     for issue in issues:
         if issue.source_id in known:
             continue  # attributed to a listed source (None/"" are never in `known`)
-        if issue.origin == "advisory":
+        if is_advisory_issue(issue):
             adv_families.add(issue.category)
         else:
             det_families.add(issue.category)

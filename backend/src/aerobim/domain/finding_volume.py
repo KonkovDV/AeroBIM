@@ -14,6 +14,7 @@ from collections import Counter
 from collections.abc import Mapping, Sequence
 from typing import Any, Final
 
+from aerobim.domain.advisory_origin import is_advisory_issue
 from aerobim.domain.checkpoint import CHECKPOINT
 from aerobim.domain.target_ref import (
     UNRESTRICTED_MISMATCH_SUPPRESSOR_MARKER,
@@ -110,8 +111,7 @@ def classify_volume_record(item: Mapping[str, Any]) -> str:
     mapped = _RULE_VOLUME_CLASS.get(rule_id)
     if mapped is not None:
         return mapped
-    origin = str(item.get("origin") or "").strip().lower()
-    if origin == "advisory":
+    if is_advisory_issue(item):
         return "advisory_unsigned"
     message = str(item.get("message") or "")
     if "No elements found for entity" in message:

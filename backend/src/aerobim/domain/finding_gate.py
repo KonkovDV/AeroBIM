@@ -7,6 +7,7 @@ probabilistic and never writes summary.passed (ADR-001).
 
 from __future__ import annotations
 
+from aerobim.domain.advisory_origin import is_advisory_issue
 from aerobim.domain.findings import FindingPredicate, predicate_for_issue
 from aerobim.domain.models import ValidationIssue
 from aerobim.domain.remark_shape import ANSWER_NATURES, GATE_CLASSES
@@ -33,7 +34,7 @@ _REGULATORY_PREDICATES = frozenset(
 
 
 def classify_finding_gate(issue: ValidationIssue) -> tuple[GateClass, AnswerNature]:
-    nature: AnswerNature = "probabilistic" if issue.origin == "advisory" else "deterministic"
+    nature: AnswerNature = "probabilistic" if is_advisory_issue(issue) else "deterministic"
     predicate = predicate_for_issue(issue)
     if predicate in _SCHEMA_PREDICATES:
         gate: GateClass = "schema"

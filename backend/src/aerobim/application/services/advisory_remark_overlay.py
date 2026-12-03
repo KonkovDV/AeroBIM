@@ -13,6 +13,7 @@ from collections.abc import Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import replace
 
+from aerobim.domain.advisory_origin import is_advisory_issue
 from aerobim.domain.advisory_remark_compose import (
     compose_remark,
     finding_payload_from_issue,
@@ -65,7 +66,7 @@ def overlay_llm_remarks(
     # Preserve input order: index → issue; only eligible indices are composed.
     eligible: list[tuple[int, ValidationIssue]] = []
     for index, issue in enumerate(issues):
-        if issue.origin == "advisory":
+        if is_advisory_issue(issue):
             continue
         if len(eligible) >= cap:
             break

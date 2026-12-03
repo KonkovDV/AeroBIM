@@ -1,12 +1,12 @@
 from __future__ import annotations
 
-from collections import Counter
 from datetime import UTC, datetime
 from pathlib import Path
 from uuid import uuid4
 
 from aerobim.application.services.capability_policy import build_signoff_policy
 from aerobim.application.services.package_outcome import compute_package_outcome
+from aerobim.domain.advisory_origin import deterministic_severity_counts
 from aerobim.domain.models import (
     CapabilityState,
     CapabilityStatus,
@@ -100,7 +100,7 @@ class ValidateIfcAgainstIdsUseCase:
             issues_list.extend(ids_issues)
 
         issues = tuple(issues_list)
-        severity_counts = Counter(issue.severity for issue in issues)
+        severity_counts = deterministic_severity_counts(issues)
         error_count = severity_counts[Severity.ERROR]
         warning_count = severity_counts[Severity.WARNING]
 
