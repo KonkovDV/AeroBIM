@@ -362,6 +362,8 @@ export const RU_COPY = {
   diffGone: "Не воспроизведено",
   diffGoneNote: "Не воспроизведено (≠ исправлено)",
   diffStill: "По-прежнему есть",
+  diffSeverity: "Сменилась серьёзность",
+  diffSeverityUnknown: "Не указана",
   kpiKicker: "Эффект разбора",
   kpiTitle: "Показатели ревью",
   kpiBody:

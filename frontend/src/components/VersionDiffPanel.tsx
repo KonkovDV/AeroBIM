@@ -1,11 +1,47 @@
 import { useEffect, useMemo, useState } from "react";
-import { fetchRevisionDiff, type RevisionDiffPayload } from "../lib/api";
+import {
+  fetchRevisionDiff,
+  type RevisionDiffPayload,
+  type RevisionSeverityChange,
+} from "../lib/api";
 import type { ReportSummaryEntry } from "../lib/types";
 import { UI_COPY } from "../lib/ui-copy";
 
 export type VersionDiffPanelProps = {
   reports: ReportSummaryEntry[];
 };
+
+const SEVERITY_LABELS: Record<string, string> = {
+  error: UI_COPY.severityError,
+  warning: UI_COPY.severityWarning,
+  info: UI_COPY.severityInfo,
+};
+
+export function severityLabel(value: string): string {
+  return SEVERITY_LABELS[value.trim().toLowerCase()] ?? UI_COPY.diffSeverityUnknown;
+}
+
+function SeverityBucket({ changes }: { changes: RevisionSeverityChange[] }) {
+  return (
+    <article className="detail-block" data-testid="diff-severity-changed">
+      <h3>
+        {UI_COPY.diffSeverity} ({changes.length})
+      </h3>
+      {changes.length === 0 ? (
+        <p className="compact-copy">{UI_COPY.diffEmpty}</p>
+      ) : (
+        <ul className="kpi-list">
+          {changes.map((change) => (
+            <li key={change.key}>
+              <code>{change.key}</code>: {severityLabel(change.old_severity)} →{" "}
+              {severityLabel(change.new_severity)}
+            </li>
+          ))}
+        </ul>
+      )}
+    </article>
+  );
+}
 
 function Bucket({
   title,
@@ -158,10 +194,15 @@ export default function VersionDiffPanel({ reports }: VersionDiffPanelProps) {
               <span>{UI_COPY.diffStill}</span>
               <strong>{diff.summary.still_reported}</strong>
             </article>
+            <article className="summary-tile">
+              <span>{UI_COPY.diffSeverity}</span>
+              <strong>{(diff.severity_changed ?? []).length}</strong>
+            </article>
           </div>
           <Bucket title={UI_COPY.diffNew} keys={diff.newly_reported} testId="diff-newly-reported" />
           <Bucket title={UI_COPY.diffGoneNote} keys={diff.no_longer_reported} testId="diff-no-longer-reported" />
           <Bucket title={UI_COPY.diffStill} keys={diff.still_reported} testId="diff-still-reported" />
+          <SeverityBucket changes={diff.severity_changed ?? []} />
         </>
       ) : null}
     </section>

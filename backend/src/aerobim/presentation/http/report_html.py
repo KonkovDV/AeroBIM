@@ -865,8 +865,24 @@ def _revision_section(data: dict[str, Any], *, locale: str) -> str:
             return ""
         return "".join(f"<li>{_esc(str(item))}</li>" for item in values)
 
+    def _severity_lis() -> str:
+        changes = diff.get("severity_changed") or []
+        if not isinstance(changes, list):
+            return ""
+        rows = []
+        for change in changes:
+            if not isinstance(change, dict):
+                continue
+            rows.append(
+                f"<li>{_esc(str(change.get('key')))}: "
+                f"{_esc(str(change.get('old_severity')))} → "
+                f"{_esc(str(change.get('new_severity')))}</li>"
+            )
+        return "".join(rows)
+
     newly = "новые" if locale != "en" else "newly_reported"
     still = "ещё есть" if locale != "en" else "still_reported"
+    moved = "сменилась строгость" if locale != "en" else "severity_changed"
     gone = "не воспроизведено" if locale != "en" else "no_longer_reported"
     return (
         "<section class='revision' id='revision-diff'>"
@@ -874,6 +890,7 @@ def _revision_section(data: dict[str, Any], *, locale: str) -> str:
         f"<p class='overlay-note'>{_esc(honesty)}</p>"
         f"<h3>{_esc(newly)}</h3><ul>{_lis('newly_reported')}</ul>"
         f"<h3>{_esc(still)}</h3><ul>{_lis('still_reported')}</ul>"
+        f"<h3>{_esc(moved)}</h3><ul>{_severity_lis()}</ul>"
         f"<h3>{_esc(gone)}</h3><ul>{_lis('no_longer_reported')}</ul>"
         "</section>\n"
     )

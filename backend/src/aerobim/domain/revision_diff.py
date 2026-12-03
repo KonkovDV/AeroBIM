@@ -12,6 +12,11 @@ IFC element-GUID delta (appeared / disappeared elements).
 
 Ограничение схемы ключа: если у одной и той же находки ``finding_id`` появляется между
 ревизиями, она отобразится и как ``no_longer_reported``, и как ``newly_reported`` (churn).
+
+Смена severity (RTA-15): находка с тем же ключом остаётся в ``still_reported``, но если её
+severity между ревизиями изменилась, она дополнительно попадает в ``severity_changed`` со
+старым и новым значением. Предупреждение, ставшее ошибкой, не прячется под «по-прежнему
+есть». Если в отчёте несколько строк с одним ключом, сравнивается самая строгая из них.
 """
 
 from __future__ import annotations
@@ -21,7 +26,14 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
-from aerobim.domain.models import ValidationIssue, ValidationReport
+from aerobim.domain.models import Severity, ValidationIssue, ValidationReport
+
+# Strictest first; a key with several rows is read at its strictest severity.
+_SEVERITY_RANK: dict[str, int] = {
+    Severity.ERROR.value: 0,
+    Severity.WARNING.value: 1,
+    Severity.INFO.value: 2,
+}
 
 
 def _finding_key(issue: ValidationIssue) -> str:
@@ -48,6 +60,39 @@ def _element_guids(issues: Sequence[ValidationIssue]) -> set[str]:
     return {issue.element_guid for issue in issues if issue.element_guid}
 
 
+def _severity_value(issue: ValidationIssue) -> str:
+    return str(getattr(issue.severity, "value", issue.severity)).strip().lower()
+
+
+def _strictest_severity_by_key(issues: Sequence[ValidationIssue]) -> dict[str, str]:
+    strictest: dict[str, str] = {}
+    for issue in issues:
+        key = _finding_key(issue)
+        severity = _severity_value(issue)
+        held = strictest.get(key)
+        if held is None or _SEVERITY_RANK.get(severity, len(_SEVERITY_RANK)) < _SEVERITY_RANK.get(
+            held, len(_SEVERITY_RANK)
+        ):
+            strictest[key] = severity
+    return strictest
+
+
+@dataclass(frozen=True)
+class SeverityChange:
+    """A finding reported in both revisions whose strictest severity moved."""
+
+    key: str
+    old_severity: str
+    new_severity: str
+
+    def to_dict(self) -> dict[str, str]:
+        return {
+            "key": self.key,
+            "old_severity": self.old_severity,
+            "new_severity": self.new_severity,
+        }
+
+
 @dataclass(frozen=True)
 class RevisionDiff:
     """Finding + finding-referenced element delta between two report revisions."""
@@ -62,12 +107,14 @@ class RevisionDiff:
     elements_only_in_old: tuple[str, ...]
     elements_only_in_new: tuple[str, ...]
     compare_kind: str = "unrelated_reports"
+    severity_changed: tuple[SeverityChange, ...] = ()
 
     def summary(self) -> dict[str, int]:
         return {
             "newly_reported": len(self.newly_reported),
             "no_longer_reported": len(self.no_longer_reported),
             "still_reported": len(self.still_reported),
+            "severity_changed": len(self.severity_changed),
             "elements_only_in_old": len(self.elements_only_in_old),
             "elements_only_in_new": len(self.elements_only_in_new),
         }
@@ -78,7 +125,9 @@ class RevisionDiff:
             "note": (
                 "finding delta between two report revisions; 'no_longer_reported' means "
                 "present-in-old/absent-in-new and does NOT claim 'resolved' (check may not "
-                "have re-run); verdict-neutral — does NOT set summary.passed (ADR-001)"
+                "have re-run); a finding in both revisions whose severity moved stays in "
+                "'still_reported' and is also listed in 'severity_changed'; "
+                "verdict-neutral — does NOT set summary.passed (ADR-001)"
             ),
             "old_report_id": self.old_report_id,
             "new_report_id": self.new_report_id,
@@ -87,6 +136,7 @@ class RevisionDiff:
             "newly_reported": list(self.newly_reported),
             "no_longer_reported": list(self.no_longer_reported),
             "still_reported": list(self.still_reported),
+            "severity_changed": [change.to_dict() for change in self.severity_changed],
             "elements_only_in_old": list(self.elements_only_in_old),
             "elements_only_in_new": list(self.elements_only_in_new),
             "compare_kind": self.compare_kind,
@@ -113,6 +163,14 @@ def compare_report_revisions(old: ValidationReport, new: ValidationReport) -> Re
     """
     old_keys = _finding_keys(old.issues)
     new_keys = _finding_keys(new.issues)
+    old_severity = _strictest_severity_by_key(old.issues)
+    new_severity = _strictest_severity_by_key(new.issues)
+    still = sorted(new_keys & old_keys)
+    severity_changed = tuple(
+        SeverityChange(key=key, old_severity=old_severity[key], new_severity=new_severity[key])
+        for key in still
+        if old_severity[key] != new_severity[key]
+    )
     old_elements = _element_guids(old.issues)
     new_elements = _element_guids(new.issues)
     old_line = _lineage_token(old)
@@ -125,14 +183,16 @@ def compare_report_revisions(old: ValidationReport, new: ValidationReport) -> Re
         new_revision=new.revision,
         newly_reported=tuple(sorted(new_keys - old_keys)),
         no_longer_reported=tuple(sorted(old_keys - new_keys)),
-        still_reported=tuple(sorted(new_keys & old_keys)),
+        still_reported=tuple(still),
         elements_only_in_old=tuple(sorted(old_elements - new_elements)),
         elements_only_in_new=tuple(sorted(new_elements - old_elements)),
         compare_kind="same_package" if same_lineage else "unrelated_reports",
+        severity_changed=severity_changed,
     )
 
 
 __all__ = [
     "RevisionDiff",
+    "SeverityChange",
     "compare_report_revisions",
 ]

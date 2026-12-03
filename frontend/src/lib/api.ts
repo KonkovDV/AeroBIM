@@ -517,6 +517,8 @@ export type RevisionDiffPayload = {
   newly_reported: string[];
   no_longer_reported: string[];
   still_reported: string[];
+  /** RTA-15: findings in both revisions whose strictest severity moved. Absent on older servers. */
+  severity_changed?: RevisionSeverityChange[];
   elements_only_in_old: string[];
   elements_only_in_new: string[];
   compare_kind?: string;
@@ -524,9 +526,16 @@ export type RevisionDiffPayload = {
     newly_reported: number;
     no_longer_reported: number;
     still_reported: number;
+    severity_changed?: number;
     elements_only_in_old: number;
     elements_only_in_new: number;
   };
+};
+
+export type RevisionSeverityChange = {
+  key: string;
+  old_severity: string;
+  new_severity: string;
 };
 
 export async function fetchRevisionDiff(
