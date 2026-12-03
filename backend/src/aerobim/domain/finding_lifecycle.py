@@ -7,6 +7,7 @@ Formal lifecycle states for findings across revisions:
   RESOLVED → REGRESSED (reappears in later revision)
   RESOLVED → REOPENED (human action, same revision)
   Any → SUPERSEDED (rule version changed, re-evaluated)
+  NOT_VERIFIED → RESOLVED is refused: unknown is not a pass (RTA-16)
 
 Closed-loop revalidation:
   Finding → Issue → Model revision N+1 → Change detection
@@ -86,8 +87,17 @@ class RemarkVersion:
 
     @property
     def final_text(self) -> str:
-        """Returns the most authoritative remark text."""
-        return self.approved_remark or self.reviewer_edited_remark or self.generated_remark
+        """Returns the most authoritative remark text.
+
+        A reviewer who cleared the text left an empty string, not nothing: the
+        generated draft must not come back in its place (RTA-16). Only ``None``
+        means that layer was never written.
+        """
+        if self.approved_remark is not None:
+            return self.approved_remark
+        if self.reviewer_edited_remark is not None:
+            return self.reviewer_edited_remark
+        return self.generated_remark
 
     @property
     def is_approved(self) -> bool:
@@ -191,16 +201,40 @@ class Finding:
 
     @property
     def fingerprint(self) -> str:
-        """Stable identity for cross-revision comparison."""
-        import hashlib
+        """Stable identity for cross-revision comparison.
 
-        payload = (
-            f"{self.rule_id}:{self.rule_version}:" + "|".join(sorted(self.evidence_refs))
+        Severity is part of the identity: a warning that became an error is not
+        the finding a reviewer already saw, so it must not read as PERSISTED
+        (RTA-16). The fields are JSON-encoded, so a ``:`` or ``|`` inside one of
+        them cannot shift a boundary and merge two findings.
+        """
+        import hashlib
+        import json
+
+        payload = json.dumps(
+            [
+                self.rule_id,
+                self.rule_version,
+                self.severity.strip().lower(),
+                sorted(self.evidence_refs),
+            ],
+            ensure_ascii=True,
+            separators=(",", ":"),
         ).encode()
         return hashlib.sha256(payload).hexdigest()[:16]
 
     def transition_to(self, new_status: FindingStatus, actor: str = "system") -> None:
-        """Advance lifecycle state."""
+        """Advance lifecycle state.
+
+        NOT_VERIFIED never becomes RESOLVED: nobody showed the finding was
+        there, so nobody can show it is gone. Unknown is not a pass (RTA-16).
+        Verify the finding first; the re-check gives it a real status.
+        """
+        if self.status == FindingStatus.NOT_VERIFIED and new_status == FindingStatus.RESOLVED:
+            raise ValueError(
+                f"finding {self.finding_id} is NOT_VERIFIED and cannot be resolved; "
+                "verify it before closing"
+            )
         self.status = new_status
         self.updated_at = datetime.now(tz=UTC)
 
@@ -214,14 +248,16 @@ class Finding:
         return self.remark_versions[-1] if self.remark_versions else None
 
     def record_review(self, event: ReviewEvent) -> None:
+        # A refused close leaves no trace: the transition is checked before the
+        # event joins the audit trail.
+        if event.action == ReviewAction.CLOSE:
+            self.transition_to(FindingStatus.RESOLVED, event.actor)
+        elif event.action == ReviewAction.REOPEN:
+            self.transition_to(FindingStatus.REOPENED, event.actor)
         self.review_events.append(event)
         self.updated_at = datetime.now(tz=UTC)
         if event.assigned_to:
             self.assigned_to = event.assigned_to
-        if event.action == ReviewAction.REOPEN:
-            self.transition_to(FindingStatus.REOPENED, event.actor)
-        elif event.action == ReviewAction.CLOSE:
-            self.transition_to(FindingStatus.RESOLVED, event.actor)
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -259,9 +295,17 @@ def classify_finding_against_previous(
     """
     Determine lifecycle status by comparing fingerprints across revisions.
     Called by the re-check pipeline after loading previous revision results.
+
+    A current finding without enough evidence stays NOT_VERIFIED whatever the
+    previous revision said; the caller writes this status back, so returning
+    NEW or PERSISTED here would turn unknown into a confirmed finding (RTA-16).
+    A previous NOT_VERIFIED was never a confirmed finding, so a confirmed one
+    now is NEW, not PERSISTED.
     """
+    if current.status == FindingStatus.NOT_VERIFIED:
+        return FindingStatus.NOT_VERIFIED
     prev = previous_findings_by_fingerprint.get(current.fingerprint)
-    if prev is None:
+    if prev is None or prev.status == FindingStatus.NOT_VERIFIED:
         return FindingStatus.NEW
     if prev.status == FindingStatus.RESOLVED:
         return FindingStatus.REGRESSED
