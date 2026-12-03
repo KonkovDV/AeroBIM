@@ -7,6 +7,12 @@ from pathlib import Path
 from threading import Lock
 from uuid import uuid4
 
+from aerobim.core.security.tenant_id import (
+    normalize_tenant_id,
+    same_tenant,
+    same_tenant_scope,
+    tenant_id_or_empty,
+)
 from aerobim.domain.analyze_job_idempotency import (
     JobConcurrencyLimitError,
     job_from_stored_mapping,
@@ -119,19 +125,18 @@ class InMemoryAnalyzeProjectPackageJobStore:
                 if existing is not None:
                     return existing.job_id
             if max_concurrent_per_tenant is not None and max_concurrent_per_tenant > 0:
-                tenant = (job.tenant_id or "").strip()
+                tenant = tenant_id_or_empty(job.tenant_id)
                 if not tenant:
                     raise JobConcurrencyLimitError(
                         "Analyze job concurrency limit requires a bound tenant_id "
                         f"(limit {max_concurrent_per_tenant})"
                     )
                 self._reclaim_stale_unlocked(_now())
-                wanted = tenant.casefold()
                 active = sum(
                     1
                     for item in self._jobs.values()
                     if item.status in {JobStatus.QUEUED, JobStatus.RUNNING}
-                    and (item.tenant_id or "").strip().casefold() == wanted
+                    and same_tenant(item.tenant_id, tenant)
                 )
                 if active >= max_concurrent_per_tenant:
                     raise JobConcurrencyLimitError(
@@ -159,8 +164,8 @@ class InMemoryAnalyzeProjectPackageJobStore:
             )
 
     def count_active_for_tenant(self, tenant_id: str) -> int:
-        wanted = (tenant_id or "").strip().casefold()
-        if not wanted:
+        wanted = normalize_tenant_id(tenant_id)
+        if wanted is None:
             return 0
         with self._lock:
             self._reclaim_stale_unlocked(_now())
@@ -168,7 +173,7 @@ class InMemoryAnalyzeProjectPackageJobStore:
                 1
                 for job in self._jobs.values()
                 if job.status in {JobStatus.QUEUED, JobStatus.RUNNING}
-                and (job.tenant_id or "").strip().casefold() == wanted
+                and same_tenant(job.tenant_id, wanted)
             )
 
     def _find_by_idempotency_key_unlocked(
@@ -177,12 +182,10 @@ class InMemoryAnalyzeProjectPackageJobStore:
         *,
         tenant_id: str | None = None,
     ) -> AnalyzeProjectPackageJob | None:
-        wanted_tenant = (tenant_id or "").strip().casefold()
         for job in self._jobs.values():
             if job.idempotency_key != idempotency_key:
                 continue
-            job_tenant = (job.tenant_id or "").strip().casefold()
-            if job_tenant == wanted_tenant:
+            if same_tenant_scope(job.tenant_id, tenant_id):
                 return job
         return None
 

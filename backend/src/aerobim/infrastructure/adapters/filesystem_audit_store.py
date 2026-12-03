@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any
 
 from aerobim.core.security.path_jail import open_storage_file
+from aerobim.core.security.tenant_id import normalize_tenant_id, tenant_id_or_empty
 from aerobim.domain.finding_provenance import assert_finding_persistable, ensure_finding_provenance
 from aerobim.domain.models import (
     CapabilityState,
@@ -302,7 +303,7 @@ class FilesystemAuditStore:
         tenant_id: str | None,
     ) -> str:
         relative = f"{kind}/{report_id}/{name}"
-        tenant = (tenant_id or "").strip()
+        tenant = tenant_id_or_empty(tenant_id)
         if not tenant:
             return relative
         from aerobim.core.security.path_jail import safe_storage_token
@@ -598,10 +599,7 @@ class FilesystemAuditStore:
             data = json.loads(raw.decode("utf-8"))
             if not isinstance(data, dict):
                 return None
-            tenant = data.get("tenant_id")
-            if isinstance(tenant, str) and tenant.strip():
-                return tenant.strip()
-            return None
+            return normalize_tenant_id(data.get("tenant_id"))
         except ReportIntegrityError:
             if self._fail_closed:
                 raise

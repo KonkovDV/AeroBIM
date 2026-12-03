@@ -30,6 +30,8 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
 
+from aerobim.core.security.tenant_id import normalize_tenant_id, tenant_id_or_empty
+
 _MASK_VERSION = "1.1.0"
 # HD4-PG-02: substring scan skips needles shorter than this (JSON punctuation /
 # trivial tokens such as "A1"). Short secrets are a documented residual.
@@ -51,7 +53,7 @@ def _canonical_component(value: str, label: str) -> str:
 
 
 def _canonical_tenant(tenant_id: str) -> str:
-    text = _canonical_component(tenant_id or "", "tenant_id")
+    text = _canonical_component(tenant_id_or_empty(tenant_id), "tenant_id")
     if not text:
         raise ValueError("tenant_id is required (fail-closed)")
     return text
@@ -214,7 +216,7 @@ class PrivacyGuard:
 
     def restore(self, token: str, *, tenant_id: str) -> str | None:
         """Local, tenant-scoped reverse lookup (wrong/blank tenant → None)."""
-        text = str(tenant_id or "").strip()
+        text = tenant_id_or_empty(tenant_id)
         if not text or any(ord(ch) < 0x20 for ch in text):
             return None
         return self._vault.restore(tenant_id=text, token=token)
@@ -230,7 +232,7 @@ class PrivacyGuard:
 
         ``rules[field]`` ∈ ``"keep"`` | ``"remove"`` | ``"tokenize:<kind>"``.
         """
-        if not tenant_id or not tenant_id.strip():
+        if normalize_tenant_id(tenant_id) is None:
             raise ValueError("tenant_id is required to mask (fail-closed)")
         tenant = _canonical_tenant(tenant_id)
         masked: dict[str, Any] = {}

@@ -17,6 +17,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import Enum
 
+from aerobim.core.security.tenant_id import normalize_tenant_id
 from aerobim.domain.hybrid.data_classification import DataClassification
 
 
@@ -91,7 +92,7 @@ def decide_route(
     Unknown tenant, or any combination not explicitly allowed below, is ``BLOCKED``.
     """
 
-    if not tenant_id or not tenant_id.strip():
+    if normalize_tenant_id(tenant_id) is None:
         # Cannot scope isolation without a verified tenant → fail closed.
         return _blocked(classification, target, "unknown tenant: routing blocked")
 

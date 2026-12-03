@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from aerobim.core.security.tenant_id import normalize_tenant_id, same_tenant
 from aerobim.domain.models import ReportListFilters, ReportSummaryEntry
 
 
@@ -13,12 +14,13 @@ def apply_report_list_filters(
         return entries
     result = entries
     if filters.tenant_id is not None:
-        wanted = filters.tenant_id.strip().casefold()
-        if not wanted:
+        wanted = normalize_tenant_id(filters.tenant_id)
+        if wanted is None:
             # Empty principal tenant must not leak any tenant-bound reports.
-            result = [e for e in result if not (e.tenant_id or "").strip()]
+            result = [e for e in result if normalize_tenant_id(e.tenant_id) is None]
         else:
-            result = [e for e in result if (e.tenant_id or "").strip().casefold() == wanted]
+            # RTA-10: the same rule as the ACL and the stores; case is kept.
+            result = [e for e in result if same_tenant(e.tenant_id, wanted)]
     if filters.project:
         needle = filters.project.strip().lower()
         result = [e for e in result if needle in (e.project_name or "").lower()]

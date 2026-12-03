@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from aerobim.application.services.report_list_filters import apply_report_list_filters
+from aerobim.core.security.tenant_id import normalize_tenant_id
 from aerobim.domain.models import ReportListFilters, ReportSummaryEntry, ValidationReport
 
 
@@ -19,8 +20,7 @@ class InMemoryAuditStore:
         report = self._reports.get(report_id)
         if report is None:
             return None
-        tenant = (report.tenant_id or "").strip()
-        return tenant or None
+        return normalize_tenant_id(report.tenant_id)
 
     def list_reports(
         self,

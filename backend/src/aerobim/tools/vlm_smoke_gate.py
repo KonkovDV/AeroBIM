@@ -13,6 +13,7 @@ from collections.abc import Mapping
 from typing import Any
 
 from aerobim.application.services.hybrid_route_gate import HybridGateResult, HybridRouteGate
+from aerobim.core.security.tenant_id import tenant_id_or_empty
 from aerobim.domain.hybrid.privacy_guard import PrivacyGuard
 from aerobim.domain.hybrid.trust_policy import RouteTarget
 
@@ -29,8 +30,8 @@ def smoke_tenant_id(explicit: str | None = None) -> str:
     """Resolve tenant. ``None`` → default; explicit empty string stays empty (blocks)."""
 
     if explicit is None:
-        return (os.getenv("AEROBIM_HYBRID_SMOKE_TENANT") or DEFAULT_SMOKE_TENANT).strip()
-    return explicit.strip()
+        return tenant_id_or_empty(os.getenv("AEROBIM_HYBRID_SMOKE_TENANT") or DEFAULT_SMOKE_TENANT)
+    return tenant_id_or_empty(explicit)
 
 
 def build_vlm_smoke_gate(*, tenant_salt: str | None = None) -> HybridRouteGate:

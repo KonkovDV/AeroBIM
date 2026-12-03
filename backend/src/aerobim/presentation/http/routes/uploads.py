@@ -13,6 +13,7 @@ from aerobim.core.security.path_jail import (
     sanitize_upload_filename,
     tenant_storage_prefix,
 )
+from aerobim.core.security.tenant_id import normalize_tenant_id
 from aerobim.core.security.upload_content import (
     UploadContentError,
     reject_autodesk_zip_path,
@@ -61,8 +62,10 @@ def build_uploads_router(ctx: ApiContext) -> APIRouter:
         ``tenants/{tenant}/uploads/``.
         """
         tenant_key = (
-            principal.tenant_id or principal.subject or "anonymous"
-        ).strip() or "anonymous"
+            normalize_tenant_id(principal.tenant_id)
+            or (principal.subject or "").strip()
+            or "anonymous"
+        )
         try:
             tenant_prefix = tenant_storage_prefix(tenant_key)
             tenant_seg = tenant_prefix.rstrip("/").rsplit("/", 1)[-1]

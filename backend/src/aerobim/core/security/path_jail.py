@@ -11,6 +11,8 @@ from pathlib import Path
 from typing import IO, Any
 from urllib.parse import unquote
 
+from aerobim.core.security.tenant_id import tenant_id_or_empty
+
 
 class PathJailError(ValueError):
     """Raised when a path escapes the storage root or uses a symlink."""
@@ -493,7 +495,8 @@ def open_storage_file(path: Path, *, base: Path, mode: str = "rb") -> IO[Any]:
 
 def tenant_storage_prefix(tenant_id: str) -> str:
     """Return ``tenants/{safe}/`` for ACL-scoped storage paths."""
-    safe = safe_storage_token(tenant_id.strip())
+    # RTA-10: the prefix spells the tenant the one way the ACL compares it.
+    safe = safe_storage_token(tenant_id_or_empty(tenant_id))
     return f"tenants/{safe}/"
 
 

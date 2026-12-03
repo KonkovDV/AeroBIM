@@ -23,6 +23,7 @@ from typing import Any
 
 from aerobim.core.security.object_limits import ObjectTooLargeError, read_http_response_capped
 from aerobim.core.security.outbound_url import UnsafeOutboundUrlError, safe_urlopen
+from aerobim.core.security.tenant_id import normalize_tenant_id
 from aerobim.domain.auth_roles import extract_oidc_roles
 from aerobim.infrastructure.auth.oidc_bff_stubs import OidcBffStubState
 from aerobim.infrastructure.security.oidc_token_validator import (
@@ -253,11 +254,7 @@ def session_from_token_payload(
         _require_nonce(claims, expected_nonce, require=True)
         subject = str(claims.get("sub") or "unknown")
         email = claims.get("email")
-        tenant_raw = claims.get(tenant_claim)
-        if isinstance(tenant_raw, str) and tenant_raw.strip():
-            tenant_id = tenant_raw.strip()
-        else:
-            tenant_id = None
+        tenant_id = normalize_tenant_id(claims.get(tenant_claim))
         return OidcBffIdentity(
             subject=subject,
             email=str(email) if email else None,

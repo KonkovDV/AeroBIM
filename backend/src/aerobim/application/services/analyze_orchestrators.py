@@ -30,6 +30,7 @@ from aerobim.application.services.evidence_provenance_enricher import build_evid
 from aerobim.application.services.package_file_entries import collect_file_entries
 from aerobim.application.services.package_outcome import compute_package_outcome
 from aerobim.core.config.signoff_profiles import SOFT_PROFILES
+from aerobim.core.security.tenant_id import tenant_id_or_empty
 from aerobim.domain.advisory_origin import deterministic_severity_counts
 from aerobim.domain.advisory_remark_compose import finding_payload_from_issue
 from aerobim.domain.annotation_ifc_matching import AnnotationIfcLink, match_annotations_to_regions
@@ -719,7 +720,7 @@ class AdvisoryOrchestrator:
                 },
                 False,
             )
-        tenant_id = (request.tenant_id or "").strip()
+        tenant_id = tenant_id_or_empty(request.tenant_id)
         result = gate.evaluate(
             object_kind=_advisory_object_kind(request),
             target=RouteTarget.LOCAL,
@@ -877,7 +878,7 @@ class EvidenceAssembler:
             )
 
         target = _llm_overlay_route_target(provider)
-        tenant_id = (request.tenant_id or "").strip()
+        tenant_id = tenant_id_or_empty(request.tenant_id)
         findings = [finding_payload_from_issue(issue) for issue in issues]
         digest = _overlay_payload_digest(findings)
         payload = {

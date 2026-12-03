@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from aerobim.core.security.tenant_id import normalize_tenant_id, same_tenant
 from aerobim.domain.auth_roles import (
     HITL_REVIEWER_ROLES,
     NORM_PACK_EDITOR_ROLES,
@@ -35,6 +36,12 @@ class AuthPrincipal:
     Distinct from ``is_service_token``: static bearer is never an OIDC user,
     and OIDC is never the shared API token even when both are configured.
     """
+
+    def __post_init__(self) -> None:
+        # Every way into the API builds a principal, so the tenant is put in
+        # its one spelling here, before any route, ACL check or store sees it
+        # (RTA-10). A blank tenant is no tenant.
+        object.__setattr__(self, "tenant_id", normalize_tenant_id(self.tenant_id))
 
 
 # RTA-02: the gate is an allowlist. A shared service token (static bearer,
@@ -121,28 +128,22 @@ def principal_may_edit_norm_pack(
     )
 
 
-def _tenants_match(left: str | None, right: str | None) -> bool:
-    a = (left or "").strip()
-    b = (right or "").strip()
-    if not a or not b:
-        return False
-    return a.casefold() == b.casefold()
-
-
 def principal_may_access_tenant_id(
     *,
     enforce_object_acl: bool,
     principal: AuthPrincipal,
     tenant_id: str | None,
 ) -> bool:
-    """ACL check against a tenant id without loading the report payload."""
+    """ACL check against a tenant id without loading the report payload.
+
+    Tenants match by the one rule in ``core.security.tenant_id``: NFC and trimmed,
+    case kept. A case-folded match let ``Acme`` read the reports of ``acme``
+    (RTA-10).
+    """
 
     if not enforce_object_acl:
         return True
-    bound = (tenant_id or "").strip()
-    if not bound:
-        return False
-    return _tenants_match(principal.tenant_id, bound)
+    return same_tenant(principal.tenant_id, tenant_id)
 
 
 def principal_may_access_report(
@@ -170,10 +171,7 @@ def principal_may_access_job(
 
     if not enforce_object_acl:
         return True
-    job_tenant = (job.tenant_id or "").strip()
-    if not job_tenant:
-        return False
-    return _tenants_match(principal.tenant_id, job_tenant)
+    return same_tenant(principal.tenant_id, job.tenant_id)
 
 
 def principal_may_access_norm_pack(
@@ -186,10 +184,7 @@ def principal_may_access_norm_pack(
 
     if not enforce_object_acl:
         return True
-    pack_tenant = (tenant_id or "").strip()
-    if not pack_tenant:
-        return False
-    return _tenants_match(principal.tenant_id, pack_tenant)
+    return same_tenant(principal.tenant_id, tenant_id)
 
 
 def principal_may_list_unscoped_reports(principal: AuthPrincipal) -> bool:

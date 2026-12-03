@@ -5,6 +5,7 @@ from collections.abc import Coroutine
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
+from aerobim.core.security.tenant_id import normalize_tenant_id
 from aerobim.domain.models import ReportListFilters, ReportSummaryEntry, ValidationReport
 from aerobim.infrastructure.adapters.filesystem_audit_store import FilesystemAuditStore
 
@@ -176,7 +177,7 @@ class PostgresAuditStore:
                     "issue_count": report.summary.issue_count,
                     "project_name": report.project_name,
                     "discipline": report.discipline,
-                    "tenant_id": (report.tenant_id or "").strip() or None,
+                    "tenant_id": normalize_tenant_id(report.tenant_id),
                 },
             )
 
@@ -187,8 +188,7 @@ class PostgresAuditStore:
         project = filters.project.strip() if filters and filters.project else None
         discipline = filters.discipline.strip() if filters and filters.discipline else None
         passed = filters.passed if filters else None
-        tenant_raw = (filters.tenant_id or "").strip() if filters else ""
-        tenant_id = tenant_raw or None
+        tenant_id = normalize_tenant_id(filters.tenant_id) if filters else None
         async with self._engine.connect() as conn:
             rows = await conn.execute(
                 self._list_sql,
@@ -213,7 +213,7 @@ class PostgresAuditStore:
                         issue_count=int(row["issue_count"]),
                         project_name=row["project_name"],
                         discipline=row["discipline"],
-                        tenant_id=str(tenant_value) if tenant_value else None,
+                        tenant_id=normalize_tenant_id(tenant_value),
                     )
                 )
             return entries
@@ -224,7 +224,4 @@ class PostgresAuditStore:
             mapping = row.mappings().first()
             if mapping is None:
                 return None
-            tenant = mapping.get("tenant_id")
-            if isinstance(tenant, str) and tenant.strip():
-                return tenant.strip()
-            return None
+            return normalize_tenant_id(mapping.get("tenant_id"))

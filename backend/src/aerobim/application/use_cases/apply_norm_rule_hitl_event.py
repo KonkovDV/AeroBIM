@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Literal
 from uuid import uuid4
 
+from aerobim.core.security.tenant_id import normalize_tenant_id
 from aerobim.domain.models import NormApprovalStatus, NormPackVersionInfo, ReviewEvent
 from aerobim.domain.norm_pack_hash import compute_norm_pack_content_hash
 from aerobim.domain.ports import NormRulePackVersionStore, ReviewEventStore
@@ -51,7 +52,7 @@ class ApplyNormRuleHitlEventUseCase:
         if status == "customer_approved" and not (approval_ref or "").strip():
             raise ValueError("customer_approved HITL upgrades require a non-empty approval_ref")
 
-        bound_tenant = (tenant_id or "").strip() or None
+        bound_tenant = normalize_tenant_id(tenant_id)
 
         base_bytes = base_pack_path.read_bytes()
         try:

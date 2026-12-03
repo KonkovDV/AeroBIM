@@ -16,6 +16,7 @@ from aerobim.core.config.signoff_profiles import (
     UnknownSignOffProfileError,
     resolve_signoff_profile,
 )
+from aerobim.core.security.tenant_id import normalize_tenant_id
 
 _DEBUG_CORS_ORIGINS = (
     "http://localhost:3000",
@@ -1029,7 +1030,7 @@ class Settings:
             require_mep_system_clash=require_mep_system_clash,
             audit_fail_closed=audit_fail_closed,
             enforce_object_acl=enforce_object_acl,
-            api_tenant_id=(os.getenv("AEROBIM_API_TENANT_ID") or "").strip() or None,
+            api_tenant_id=normalize_tenant_id(os.getenv("AEROBIM_API_TENANT_ID")),
             max_ifc_bytes=_read_int("AEROBIM_MAX_IFC_BYTES", _DEFAULT_MAX_IFC_BYTES),
             max_office_bytes=_read_int(
                 "AEROBIM_MAX_OFFICE_BYTES",

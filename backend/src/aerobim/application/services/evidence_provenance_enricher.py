@@ -15,6 +15,7 @@ import json
 from collections.abc import Sequence
 from typing import Any
 
+from aerobim.core.security.tenant_id import normalize_tenant_id, tenant_id_or_empty
 from aerobim.domain.advisory_origin import is_advisory_issue
 from aerobim.domain.evidence_provenance import (
     EvidenceLocator,
@@ -47,7 +48,7 @@ def _derive_package_id(
     ignore the IFC bytes and collide across packages.
     """
     if file_entries:
-        tenant = (request.tenant_id or "").strip()
+        tenant = tenant_id_or_empty(request.tenant_id)
         project = (request.project_id or request.project_name or "").strip()
         revision = (request.revision or "").strip() or "unversioned"
         package_id = PackageManifest.compute_package_id(
@@ -122,7 +123,7 @@ def build_evidence_records(
     package_id, package_id_basis = _derive_package_id(request, file_entries)
     config_hash = _configuration_hash(signoff_profile, priority_profile)
     norm_pack_id, norm_pack_ver, norm_pack_hash = _derive_norm_pack_meta(request)
-    tenant_id = (request.tenant_id or "").strip() or "unknown"
+    tenant_id = normalize_tenant_id(request.tenant_id) or "unknown"
     project_id = (request.project_id or request.project_name or "").strip() or "unknown"
     revision_id = (request.revision or "").strip() or "unversioned"
 

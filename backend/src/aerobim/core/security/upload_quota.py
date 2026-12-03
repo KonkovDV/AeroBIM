@@ -11,6 +11,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import TypeVar
 
+from aerobim.core.security.tenant_id import normalize_tenant_id, tenant_id_or_empty
+
 _LOCK_ATTEMPTS = 50
 _LOCK_SLEEP_S = 0.02
 _LOCK_STALE_S = 120.0
@@ -59,7 +61,7 @@ class FilesystemUploadQuotaStore:
     def _path(self, tenant_id: str, day: str) -> Path:
         from aerobim.core.security.path_jail import PathJailError, safe_storage_token
 
-        raw = (tenant_id or "anonymous").strip() or "anonymous"
+        raw = normalize_tenant_id(tenant_id) or "anonymous"
         try:
             safe = safe_storage_token(raw)
         except PathJailError as exc:
@@ -249,7 +251,7 @@ class FilesystemUploadQuotaStore:
             created = float(payload.get("created_at") or 0.0)
             if created <= 0.0 or now - created < max_age_seconds:
                 continue
-            tenant = str(payload.get("tenant_id") or "").strip()
+            tenant = tenant_id_or_empty(payload.get("tenant_id"))
             size_bytes = int(payload.get("size_bytes") or 0)
             count = int(payload.get("count") or 1)
             if not tenant:

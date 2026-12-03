@@ -12,6 +12,7 @@ from fastapi.responses import FileResponse
 from aerobim.application.services.review_kpi import summarize_review_events
 from aerobim.core.di.tokens import Tokens
 from aerobim.core.security.path_jail import PathJailError, reject_symlinks
+from aerobim.core.security.tenant_id import normalize_tenant_id
 from aerobim.domain.check_coverage import coverage_from_report, derive_report_scope
 from aerobim.domain.models import ReportListFilters
 from aerobim.domain.object_acl import (
@@ -47,7 +48,7 @@ def build_reports_router(ctx: ApiContext) -> APIRouter:
         passed: bool | None = None,
     ) -> dict[str, object]:
         # F-03: empty tenant never lists the catalogue unless platform_admin.
-        principal_tenant = (principal.tenant_id or "").strip() or None
+        principal_tenant = normalize_tenant_id(principal.tenant_id)
         unscoped = principal_may_list_unscoped_reports(principal)
         if not unscoped and not principal_tenant:
             return {"reports": [], "count": 0}
@@ -67,10 +68,9 @@ def build_reports_router(ctx: ApiContext) -> APIRouter:
                 filtered = []
                 peek = getattr(audit_store, "peek_tenant_id", None)
                 for entry in entries:
-                    tenant = (getattr(entry, "tenant_id", None) or "").strip() or None
+                    tenant = normalize_tenant_id(getattr(entry, "tenant_id", None))
                     if not tenant and callable(peek):
-                        raw = peek(entry.report_id)
-                        tenant = raw.strip() if isinstance(raw, str) else None
+                        tenant = normalize_tenant_id(peek(entry.report_id))
                     if principal_may_access_tenant_id(
                         enforce_object_acl=True,
                         principal=principal,

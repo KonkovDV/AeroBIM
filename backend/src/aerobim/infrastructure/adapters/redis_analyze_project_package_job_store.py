@@ -11,6 +11,13 @@ from dataclasses import asdict, replace
 from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
+from aerobim.core.security.tenant_id import (
+    normalize_tenant_id,
+    same_tenant,
+    same_tenant_scope,
+    tenant_id_or_empty,
+    tenant_key_segment,
+)
 from aerobim.domain.analyze_job_idempotency import (
     JobConcurrencyLimitError,
     job_from_stored_mapping,
@@ -138,7 +145,7 @@ class RedisAnalyzeProjectPackageJobStore:
             )
             if existing is not None:
                 return existing.job_id
-        tenant = (job.tenant_id or "").strip()
+        tenant = tenant_id_or_empty(job.tenant_id)
         limit = int(max_concurrent_per_tenant or 0)
         if limit > 0 and not tenant:
             raise JobConcurrencyLimitError(
@@ -192,7 +199,6 @@ class RedisAnalyzeProjectPackageJobStore:
         job_id = self._redis.get(self._idempotency_key(idempotency_key, tenant_id=tenant_id))
         if job_id is None:
             # Fallback scan for legacy keys written before the tenant-scoped index.
-            wanted_tenant = (tenant_id or "").strip().casefold()
             for key in self._redis.scan_iter(match=f"{self._prefix}*"):
                 key_str = str(key)
                 if ":idem:" in key_str or ":active:" in key_str:
@@ -203,7 +209,7 @@ class RedisAnalyzeProjectPackageJobStore:
                 job = self._deserialize(str(raw))
                 if job.idempotency_key != idempotency_key:
                     continue
-                if (job.tenant_id or "").strip().casefold() != wanted_tenant:
+                if not same_tenant_scope(job.tenant_id, tenant_id):
                     continue
                 self._redis.set(
                     self._idempotency_key(idempotency_key, tenant_id=tenant_id),
@@ -214,8 +220,8 @@ class RedisAnalyzeProjectPackageJobStore:
         return self.get(str(job_id))
 
     def count_active_for_tenant(self, tenant_id: str) -> int:
-        wanted = (tenant_id or "").strip().casefold()
-        if not wanted:
+        wanted = normalize_tenant_id(tenant_id)
+        if wanted is None:
             return 0
         count = 0
         for key in self._redis.scan_iter(match=f"{self._prefix}*"):
@@ -228,17 +234,16 @@ class RedisAnalyzeProjectPackageJobStore:
             job = self._deserialize(str(raw))
             if job.status not in {JobStatus.QUEUED, JobStatus.RUNNING}:
                 continue
-            if (job.tenant_id or "").strip().casefold() == wanted:
+            if same_tenant(job.tenant_id, wanted):
                 count += 1
         return count
 
     def _active_key(self, tenant_id: str | None) -> str:
-        tenant = (tenant_id or "").strip().casefold() or "_"
-        return f"{self._prefix}active:{tenant}"
+        # RTA-10: case is kept and a ":" in the tenant cannot shift the key.
+        return f"{self._prefix}active:{tenant_key_segment(tenant_id)}"
 
     def _idempotency_key(self, idempotency_key: str, *, tenant_id: str | None = None) -> str:
-        tenant = (tenant_id or "").strip().casefold() or "_"
-        return f"{self._prefix}idem:{tenant}:{idempotency_key}"
+        return f"{self._prefix}idem:{tenant_key_segment(tenant_id)}:{idempotency_key}"
 
     def mark_running(
         self, job_id: str, *, owner: str | None = None

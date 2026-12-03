@@ -12,6 +12,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from aerobim.core.security.path_jail import safe_storage_token
+from aerobim.core.security.tenant_id import normalize_tenant_id, tenant_id_or_empty
 from aerobim.domain.models import NormPackVersionInfo
 from aerobim.domain.ports import ObjectStore
 
@@ -30,7 +31,7 @@ class ObjectStoreNormRulePackVersionStore:
 
     def _index_path(self, pack_id: str, *, tenant_id: str | None = None) -> Path:
         safe = _safe_token(pack_id)
-        tenant = (tenant_id or "").strip()
+        tenant = tenant_id_or_empty(tenant_id)
         if tenant:
             tenant_dir = self._index_dir / _safe_token(tenant)
             tenant_dir.mkdir(parents=True, exist_ok=True)
@@ -40,7 +41,7 @@ class ObjectStoreNormRulePackVersionStore:
     def _object_key(self, pack_id: str, version: str, *, tenant_id: str | None = None) -> str:
         safe_pack = _safe_token(pack_id)
         safe_version = safe_storage_token(version)
-        tenant = (tenant_id or "").strip()
+        tenant = tenant_id_or_empty(tenant_id)
         if tenant:
             return f"tenants/{_safe_token(tenant)}/norm-packs/{safe_pack}/{safe_version}.json"
         return f"norm-packs/{safe_pack}/{safe_version}.json"
@@ -83,7 +84,7 @@ class ObjectStoreNormRulePackVersionStore:
             parent_version=parent_version,
             approval_status=approval_status,  # type: ignore[arg-type]
             approval_ref=approval_ref,
-            tenant_id=(tenant_id or "").strip() or None,
+            tenant_id=normalize_tenant_id(tenant_id),
             content_sha256=content_sha256,
         )
         entries = [

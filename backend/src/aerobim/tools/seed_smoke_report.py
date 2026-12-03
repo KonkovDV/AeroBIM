@@ -7,6 +7,7 @@ import shutil
 from datetime import UTC, datetime
 from pathlib import Path
 
+from aerobim.core.security.tenant_id import normalize_tenant_id
 from aerobim.domain.models import (
     ClashResult,
     ComparisonOperator,
@@ -205,7 +206,7 @@ def seed_smoke_report(
         ),
         project_name="Smoke Demo Project",
         discipline="architecture",
-        tenant_id=(tenant_id or "").strip() or None,
+        tenant_id=normalize_tenant_id(tenant_id),
     )
 
     store = FilesystemAuditStore(storage_dir)

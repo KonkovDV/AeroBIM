@@ -12,7 +12,6 @@ annotations`` here: FastAPI must evaluate dependency annotations at runtime.
 
 import re as _re
 import secrets
-import unicodedata
 from dataclasses import asdict
 from pathlib import Path
 from typing import Annotated, Any
@@ -30,6 +29,7 @@ from aerobim.core.security.path_jail import (
     resolve_storage_path,
     tenant_storage_prefix,
 )
+from aerobim.core.security.tenant_id import normalize_tenant_id, same_tenant, tenant_id_or_empty
 from aerobim.core.security.upload_quota import FilesystemUploadQuotaStore
 from aerobim.domain.ifc_size_policy import BAND_ANALYZE_DISK, classify_ifc_bytes
 from aerobim.domain.models import (
@@ -113,7 +113,7 @@ def _oidc_tenant_from_claim(value: object) -> str:
             detail="OIDC token tenant claim must be a string",
             headers={"WWW-Authenticate": "Bearer"},
         )
-    return unicodedata.normalize("NFC", value.strip())
+    return tenant_id_or_empty(value)
 
 
 def attachment_content_disposition(filename: str) -> str:
@@ -183,8 +183,8 @@ class ApiContext:
             session = require_verified_bff_session(DEFAULT_BFF_SESSION_STORE.get(session_id))
         except PermissionError:
             return None
-        tenant = (session.tenant_id or "").strip()
-        if not tenant:
+        tenant = normalize_tenant_id(session.tenant_id)
+        if tenant is None:
             return None
         return AuthPrincipal(
             tenant_id=tenant,
@@ -234,7 +234,9 @@ class ApiContext:
                         ),
                         headers={"WWW-Authenticate": "Bearer"},
                     )
-                bound_tenant = (settings.api_tenant_id or "").strip() or LAB_ANONYMOUS_TENANT_ID
+                bound_tenant = (
+                    normalize_tenant_id(settings.api_tenant_id) or LAB_ANONYMOUS_TENANT_ID
+                )
                 return self._bind_authenticated(
                     request,
                     AuthPrincipal(
@@ -301,7 +303,7 @@ class ApiContext:
             and settings.is_dev_environment
             and secrets.compare_digest(token, reviewer_token)
         ):
-            bound_tenant = (settings.api_tenant_id or "").strip() or LAB_ANONYMOUS_TENANT_ID
+            bound_tenant = normalize_tenant_id(settings.api_tenant_id) or LAB_ANONYMOUS_TENANT_ID
             return self._bind_authenticated(
                 request,
                 AuthPrincipal(
@@ -387,7 +389,7 @@ class ApiContext:
         window = float(getattr(request.app.state, "rate_limit_window_seconds", 60.0) or 60.0)
         if backend is None or rpm <= 0:
             return
-        tenant = (principal.tenant_id or "").strip() or "unknown"
+        tenant = normalize_tenant_id(principal.tenant_id) or "unknown"
         subject = (principal.subject or "").strip() or "unknown"
         allowed = backend.allow(
             bucket=bucket,
@@ -418,7 +420,7 @@ class ApiContext:
         try:
             resolved = resolve_storage_path(user_path, base=settings.storage_dir)
             if settings.enforce_object_acl:
-                if principal is None or not (principal.tenant_id or "").strip():
+                if principal is None or normalize_tenant_id(principal.tenant_id) is None:
                     raise HTTPException(
                         status_code=403,
                         detail="Object ACL requires authenticated tenant for path access",
@@ -497,7 +499,7 @@ class ApiContext:
         peek = getattr(self.audit_store, "peek_tenant_id", None)
         if self.settings.enforce_object_acl and callable(peek):
             raw_tenant = peek(report_id)
-            tenant = raw_tenant.strip() if isinstance(raw_tenant, str) else None
+            tenant = normalize_tenant_id(raw_tenant)
             if not principal_may_access_tenant_id(
                 enforce_object_acl=True,
                 principal=principal,
@@ -533,12 +535,15 @@ class ApiContext:
     ) -> str | None:
         """Bind request tenant from principal; reject body/principal spoof."""
 
-        principal_tenant = (principal.tenant_id or "").strip() or None
-        payload_tenant = (payload_tenant_id or "").strip() or None
+        principal_tenant = normalize_tenant_id(principal.tenant_id)
+        payload_tenant = normalize_tenant_id(payload_tenant_id)
+        # RTA-10: the body may restate the bound tenant, spelled the one way the
+        # stores spell it. "ACME" for a principal bound to "acme" is another
+        # tenant, not the same one in capitals.
         if (
             payload_tenant
             and principal_tenant
-            and payload_tenant.casefold() != principal_tenant.casefold()
+            and not same_tenant(payload_tenant, principal_tenant)
         ):
             raise HTTPException(status_code=400, detail=public_bad_request_detail())
         if self.settings.enforce_object_acl:
@@ -676,7 +681,9 @@ class ApiContext:
         """When ACL is on, object keys must live under the tenant storage prefix."""
         if not self.settings.enforce_object_acl:
             return
-        tenant = (getattr(report, "tenant_id", None) or principal.tenant_id or "").strip()
+        tenant = normalize_tenant_id(getattr(report, "tenant_id", None)) or tenant_id_or_empty(
+            principal.tenant_id
+        )
         if not tenant:
             raise HTTPException(status_code=404, detail="Object not found")
         try:
@@ -749,9 +756,9 @@ class ApiContext:
         except PathJailError as exc:
             raise HTTPException(status_code=409, detail=public_storage_boundary_detail()) from exc
         if settings.enforce_object_acl:
-            tenant = (getattr(report, "tenant_id", None) or "").strip()
+            tenant = tenant_id_or_empty(getattr(report, "tenant_id", None))
             if not tenant and principal is not None:
-                tenant = (principal.tenant_id or "").strip()
+                tenant = tenant_id_or_empty(principal.tenant_id)
             if tenant:
                 try:
                     assert_path_under_tenant_prefix(
@@ -804,9 +811,9 @@ class ApiContext:
         except PathJailError as exc:
             raise HTTPException(status_code=409, detail=public_storage_boundary_detail()) from exc
         if settings.enforce_object_acl:
-            tenant = (getattr(report, "tenant_id", None) or "").strip()
+            tenant = tenant_id_or_empty(getattr(report, "tenant_id", None))
             if not tenant and principal is not None:
-                tenant = (principal.tenant_id or "").strip()
+                tenant = tenant_id_or_empty(principal.tenant_id)
             if tenant:
                 try:
                     assert_path_under_tenant_prefix(

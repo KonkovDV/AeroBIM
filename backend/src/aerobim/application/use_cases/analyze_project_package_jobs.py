@@ -6,6 +6,7 @@ from datetime import UTC, datetime
 from uuid import uuid4
 
 from aerobim.application.use_cases.analyze_project_package import AnalyzeProjectPackageUseCase
+from aerobim.core.security.tenant_id import normalize_tenant_id
 from aerobim.domain.analyze_job_idempotency import (
     IdempotencyPayloadConflictError,
     JobConcurrencyLimitError,
@@ -86,7 +87,7 @@ class SubmitAnalyzeProjectPackageJobUseCase:
         idempotency_key: str | None = None,
         max_concurrent_per_tenant: int | None = None,
     ) -> AnalyzeProjectPackageJob:
-        tenant_id = (request.tenant_id or "").strip() or None
+        tenant_id = normalize_tenant_id(request.tenant_id)
         idempotency_key = (idempotency_key or "").strip() or None
         fingerprint = analyze_job_payload_fingerprint(request)
         # Opportunistic reclaim before concurrency accounting / create.
