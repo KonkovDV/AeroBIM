@@ -563,6 +563,7 @@ tests_passed: backend=3529, frontend=411; commit 463e210d5a6b; see docs/evidence
 | Numbers in the pack | [calculation evidence](docs/calculation-evidence-boundary-2026.md) |
 | PDF text layer | [how a line, a hidden glyph and a stamp caption are read](docs/extraction-integrity-2026.md) |
 | Academic roadmap | [SOTA 2026 math and protocols](docs/quality/ACADEMIC_ROADMAP_2026_09.md) |
+| Red Team audit, Dec 2026 | [findings, fixes and a 3/5/10-year horizon](docs/quality/RED_TEAM_AUDIT_RTA_2026_12.md) |
 | Reproducibility | [reference commit and FAIR check](docs/REPRODUCIBILITY-2026.md) |
 | Claim boundary | [what is measured, and on which data](docs/pilot-claim-boundary-2026.md) |
 | IFC compatibility | [matrix](docs/ifc-compatibility-matrix.md) |
