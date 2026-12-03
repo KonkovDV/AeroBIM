@@ -114,16 +114,24 @@ def build_reports_router(ctx: ApiContext) -> APIRouter:
             ReviewEventAppendSpec,
             assert_review_target_in_report,
         )
-        from aerobim.domain.review_state_machine import HitlTransitionError
+        from aerobim.domain.review_state_machine import HitlTransitionError, latest_hitl_state
         from aerobim.presentation.http.errors import public_hitl_forbidden_detail
 
         ctx.validate_report_id(report_id)
         report = ctx.load_authorized_report(report_id, principal)
+        review_store = ctx.container.resolve(Tokens.REVIEW_EVENT_STORE)
+        # The gate reads the stored state, not the client's previous_state claim.
+        current_state = latest_hitl_state(
+            review_store.list_for_report(report_id),
+            payload.finding_id,
+            payload.issue_rule_id,
+        )
         if not principal_may_append_hitl_event(
             enforce_hitl_reviewer_auth=settings.enforce_hitl_reviewer_auth,
             require_hitl_reviewer_roles=settings.require_hitl_reviewer_roles,
             principal=principal,
             event_type=payload.event_type,
+            current_state=current_state,
         ):
             raise HTTPException(status_code=403, detail=public_hitl_forbidden_detail())
         try:
@@ -135,7 +143,6 @@ def build_reports_router(ctx: ApiContext) -> APIRouter:
             )
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=public_bad_request_detail()) from exc
-        review_store = ctx.container.resolve(Tokens.REVIEW_EVENT_STORE)
         actor = review_actor_from_principal(principal)
         idem = (payload.idempotency_key or "").strip()
         if not idem:
