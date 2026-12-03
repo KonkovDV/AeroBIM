@@ -308,7 +308,7 @@ Optional: geometry clash `.[clash]`; OCR `.[raster]`; PyMuPDF `pdf-agpl`; LLM/VL
 
 In development, `POST /v1/demo/seed-fixture` loads the git fixture pack for a rehearsal. OpenAPI does not list it, and other environments do not mount it.
 
-Package analysis takes an OpenRebar reinforcement report with a SHA-256 digest and compares the declared sources.
+Package analysis takes an OpenRebar reinforcement report (contract v1 or v2) with a SHA-256 digest and compares the declared sources. A v2 report always asks for the responsible engineer, so the package reads `REVIEW_REQUIRED` at best. A partial result is a finding as well, and under enforced provenance it fails the package.
 
 ## Architecture
 

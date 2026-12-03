@@ -7,7 +7,9 @@ from collections.abc import Mapping
 
 from aerobim.domain.models import FindingCategory, Severity, ValidationIssue, ValidationRequest
 
-_OPENREBAR_REPORT_CONTRACT_ID = "OpenRebar.reinforcement.report.v1"
+_OPENREBAR_REPORT_CONTRACT_V1 = "OpenRebar.reinforcement.report.v1"
+_OPENREBAR_REPORT_CONTRACT_V2 = "OpenRebar.reinforcement.report.v2"
+_ACCEPTED_CONTRACT_IDS = (_OPENREBAR_REPORT_CONTRACT_V1, _OPENREBAR_REPORT_CONTRACT_V2)
 
 
 def build_openrebar_provenance_digest(report_payload: Mapping[str, object]) -> str:
@@ -66,7 +68,7 @@ class OpenRebarEvidenceVerifier:
         project_code = str(metadata_dict.get("projectCode", "")).strip()
         slab_id = str(metadata_dict.get("slabId", "")).strip() or None
 
-        if contract_id != _OPENREBAR_REPORT_CONTRACT_ID:
+        if contract_id not in _ACCEPTED_CONTRACT_IDS:
             issues.append(
                 ValidationIssue(
                     rule_id="OPENREBAR-CONTRACT",
@@ -78,8 +80,48 @@ class OpenRebarEvidenceVerifier:
                     category=FindingCategory.CROSS_DOCUMENT,
                     target_ref=slab_id,
                     property_name="contractId",
-                    expected_value=_OPENREBAR_REPORT_CONTRACT_ID,
+                    expected_value="one of: " + ", ".join(_ACCEPTED_CONTRACT_IDS),
                     observed_value=contract_id or "<missing>",
+                )
+            )
+
+        is_v2 = contract_id == _OPENREBAR_REPORT_CONTRACT_V2
+        # The v2 contract fixes requiresEngineerReview at true, so a v2 report asks
+        # for the engineer even when the field is lost or rewritten on the way.
+        if is_v2 or report_payload.get("requiresEngineerReview") is True:
+            issues.append(
+                ValidationIssue(
+                    rule_id="OPENREBAR-ENGINEER-REVIEW",
+                    severity=Severity.WARNING,
+                    message=(
+                        "OpenRebar asks for review by the responsible engineer; "
+                        "the reinforcement report is not a signed design."
+                    ),
+                    category=FindingCategory.CROSS_DOCUMENT,
+                    target_ref=slab_id,
+                    property_name="requiresEngineerReview",
+                    expected_value="reviewed by the responsible engineer",
+                    observed_value=_observed_field(report_payload, "requiresEngineerReview"),
+                )
+            )
+
+        # v2 requires partialResult, so only an explicit false shows the run
+        # finished. v1 had no such field: there only an explicit true counts.
+        partial_result = report_payload.get("partialResult")
+        if (partial_result is not False) if is_v2 else (partial_result is True):
+            issues.append(
+                ValidationIssue(
+                    rule_id="OPENREBAR-PARTIAL-RESULT",
+                    severity=Severity.WARNING,
+                    message=(
+                        "OpenRebar marks the report as a partial result; its "
+                        "quantities may not cover the whole slab."
+                    ),
+                    category=FindingCategory.CROSS_DOCUMENT,
+                    target_ref=slab_id,
+                    property_name="partialResult",
+                    expected_value="false",
+                    observed_value=_observed_field(report_payload, "partialResult"),
                 )
             )
 
@@ -226,6 +268,14 @@ class OpenRebarEvidenceVerifier:
                 )
 
         return issues
+
+
+def _observed_field(payload: Mapping[str, object], key: str) -> str:
+    """JSON spelling of a report field, so the string "true" never reads as true."""
+
+    if key not in payload:
+        return "<missing>"
+    return json.dumps(payload[key], ensure_ascii=False, default=str)
 
 
 def _to_float(raw: str) -> float | None:

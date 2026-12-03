@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import logging
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from pathlib import Path
 
 from aerobim.domain.models import (
@@ -32,9 +32,21 @@ OPENREBAR_WARNING_SEVERITY_CLASS: dict[str, str] = {
     "OPENREBAR-OPT-STRATEGY": "major",
     "OPENREBAR-WASTE-METRIC-MISSING": "major",
     "OPENREBAR-WASTE-THRESHOLD": "major",
+    "OPENREBAR-PARTIAL-RESULT": "major",
     "OPENREBAR-PROJECT-CODE": "minor",
+    # A request for the responsible engineer, not a defect: never escalated.
+    "OPENREBAR-ENGINEER-REVIEW": "review",
 }
 OPENREBAR_ENFORCED_ESCALATION_CLASSES = {"critical", "major"}
+# X-01: OpenRebar findings that ask for a person. While one is in the report the
+# package reads REVIEW_REQUIRED at best, whatever the provenance mode.
+OPENREBAR_REVIEW_RULE_IDS = frozenset({"OPENREBAR-ENGINEER-REVIEW", "OPENREBAR-PARTIAL-RESULT"})
+
+
+def openrebar_requires_review(issues: Iterable[ValidationIssue]) -> bool:
+    """True when the reinforcement report itself asks for a person."""
+
+    return any(issue.rule_id in OPENREBAR_REVIEW_RULE_IDS for issue in issues)
 
 
 class IdsComplianceRunner:

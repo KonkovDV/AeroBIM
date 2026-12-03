@@ -27,6 +27,7 @@ from aerobim.application.services.drawing_ifc_consistency import (
     merge_quantity_capability,
 )
 from aerobim.application.services.evidence_provenance_enricher import build_evidence_records
+from aerobim.application.services.ids_compliance_runner import openrebar_requires_review
 from aerobim.application.services.package_file_entries import collect_file_entries
 from aerobim.application.services.package_outcome import compute_package_outcome
 from aerobim.core.config.signoff_profiles import SOFT_PROFILES
@@ -1095,7 +1096,7 @@ class EvidenceAssembler:
 
         hitl_requires_review = any(
             bool(getattr(region, "hitl_required", False)) for region in ingested.drawing_regions
-        )
+        ) or openrebar_requires_review(deterministic.reinforcement_provenance_issues)
         outcome = compute_package_outcome(
             error_count=error_count,
             warning_count=warning_count,
