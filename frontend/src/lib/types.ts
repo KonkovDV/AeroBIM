@@ -6,6 +6,8 @@ export interface ReportSummaryEntry {
   issue_count: number;
   project_name?: string | null;
   discipline?: string | null;
+  /** Package outcome; `passed` is false for review, blocked and failed alike. */
+  outcome?: PackageOutcome | null;
 }
 
 export interface ReportListResponse {

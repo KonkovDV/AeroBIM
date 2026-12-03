@@ -33,8 +33,6 @@ export const WORKPLACE_COPY = {
   hitlNotRecorded: "Не удалось сохранить решение",
   hitlSeparate: "Решение по выбранному замечанию, а не по всему комплекту.",
   hitlNone: "Решение ещё не принято",
-  enginePass: "Проверка пройдена",
-  engineFail: "Проверка не пройдена",
   statusPassed: "Проверка пройдена",
   statusFailed: "Проверка не пройдена",
   outcomePass: "Нарушений не найдено · проверки выполнены",

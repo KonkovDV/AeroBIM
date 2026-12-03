@@ -1,4 +1,5 @@
 import { startTransition } from "react";
+import { formatPackageOutcome, outcomeClass } from "../../components/VerticalSliceKt2";
 import type { ReportSummaryEntry } from "../../lib/types";
 import type {
   PersistedReportFilters,
@@ -71,8 +72,11 @@ function ReportCard({
     >
       <div className="report-card-row">
         <strong>{report.project_name?.trim() || report.report_id.slice(0, 8)}</strong>
-        <span className={`status-pill ${report.passed ? "pass" : "fail"}`}>
-          {report.passed ? UI_COPY.enginePass : UI_COPY.engineFail}
+        <span
+          className={`outcome-badge ${outcomeClass(report.outcome, report.passed)}`}
+          data-testid="report-card-outcome"
+        >
+          {formatPackageOutcome(report.outcome, report.passed)}
         </span>
       </div>
       <div className="report-card-meta">

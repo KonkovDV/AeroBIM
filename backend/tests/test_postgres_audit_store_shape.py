@@ -4,6 +4,9 @@ SQLAlchemy is an optional extra and CI runs no Postgres. Two faults kept the
 store from working on a real server and are pinned here: a pooled connection
 reused across the event loops that ``_run_coro`` opens per call, and list
 parameters that only appear in ``IS NULL`` and so have no type for asyncpg.
+
+The index also carries the package outcome (audit 1.2), with the same deploy
+rule as ``tenant_id``: added at boot, or required from a DML-only role.
 """
 
 from __future__ import annotations
@@ -21,6 +24,7 @@ from typing import Any
 import pytest
 
 from aerobim.domain.models import ValidationReport, ValidationSummary
+from aerobim.domain.package_outcome import PackageOutcome, summary_passed_from_outcome
 from aerobim.infrastructure.adapters.filesystem_audit_store import FilesystemAuditStore
 
 _TABLE_COLUMNS = (
@@ -76,9 +80,8 @@ class _Server:
         sql = str(statement)
         self.statements.append((sql, params))
         if "information_schema.columns" in sql:
-            match = re.search(r"column_name = '(\w+)'", sql)
-            assert match is not None
-            return _Result([(1,)] if match.group(1) in self.columns else [])
+            assert params is not None
+            return _Result([(1,)] if params["column"] in self.columns else [])
         if sql.lstrip().startswith("ALTER TABLE"):
             match = re.search(r"IF NOT EXISTS (\w+)", sql)
             assert match is not None
@@ -150,7 +153,7 @@ def _install_fake_sqlalchemy(
         monkeypatch.setitem(sys.modules, name, module)
 
 
-def _report(index: int) -> ValidationReport:
+def _report(index: int, outcome: PackageOutcome | None = None) -> ValidationReport:
     return ValidationReport(
         report_id=f"{index:032x}",
         request_id=f"req-{index}",
@@ -163,23 +166,37 @@ def _report(index: int) -> ValidationReport:
             issue_count=0,
             error_count=0,
             warning_count=0,
-            passed=False,
+            passed=outcome is not None and summary_passed_from_outcome(outcome),
+            outcome=outcome,
         ),
         tenant_id="acme",
     )
 
 
-@pytest.fixture
-def store(monkeypatch: pytest.MonkeyPatch) -> Iterator[tuple[Any, _Server, list[_Engine]]]:
+def _make_store(
+    monkeypatch: pytest.MonkeyPatch,
+    storage: Path,
+    *,
+    columns: tuple[str, ...] = (),
+    apply_ddl: bool = True,
+) -> tuple[Any, _Server, list[_Engine]]:
     from aerobim.infrastructure.adapters.postgres_audit_store import PostgresAuditStore
 
-    server = _Server(())
+    server = _Server(columns)
     engines: list[_Engine] = []
     _install_fake_sqlalchemy(monkeypatch, server, engines)
+    pg_store = PostgresAuditStore(
+        db_url="postgresql+asyncpg://x/y",
+        payload_store=FilesystemAuditStore(storage),
+        apply_ddl=apply_ddl,
+    )
+    return pg_store, server, engines
+
+
+@pytest.fixture
+def store(monkeypatch: pytest.MonkeyPatch) -> Iterator[tuple[Any, _Server, list[_Engine]]]:
     with tempfile.TemporaryDirectory() as tmp:
-        payload = FilesystemAuditStore(Path(tmp))
-        pg_store = PostgresAuditStore(db_url="postgresql+asyncpg://x/y", payload_store=payload)
-        yield pg_store, server, engines
+        yield _make_store(monkeypatch, Path(tmp))
 
 
 def test_the_engine_keeps_no_connection_between_calls(
@@ -217,3 +234,56 @@ def test_save_list_and_peek_go_through_the_index(
     assert sorted(entry.report_id for entry in entries) == [f"{1:032x}", f"{2:032x}"]
     assert pg_store.peek_tenant_id(f"{1:032x}") == "acme"
     assert any("INSERT INTO reports" in sql for sql, _ in server.statements)
+
+
+def test_the_index_carries_the_outcome_of_every_report(
+    store: tuple[Any, _Server, list[_Engine]],
+) -> None:
+    pg_store, server, _engines = store
+    outcomes: list[PackageOutcome | None] = [None, *PackageOutcome]
+    for index, outcome in enumerate(outcomes, start=1):
+        pg_store.save(_report(index, outcome))
+    stored = {row["report_id"]: row["outcome"] for row in server.rows.values()}
+    assert stored == {
+        f"{index:032x}": (None if outcome is None else outcome.value)
+        for index, outcome in enumerate(outcomes, start=1)
+    }
+    listed = {entry.report_id: entry.outcome for entry in pg_store.list_reports(None)}
+    assert listed == {f"{index:032x}": outcome for index, outcome in enumerate(outcomes, start=1)}
+
+
+def test_an_unknown_stored_outcome_reads_as_unknown(
+    store: tuple[Any, _Server, list[_Engine]],
+) -> None:
+    pg_store, server, _engines = store
+    pg_store.save(_report(1, PackageOutcome.FAILED))
+    server.rows[f"{1:032x}"]["outcome"] = "maybe"
+    assert [entry.outcome for entry in pg_store.list_reports(None)] == [None]
+
+
+def test_boot_adds_the_outcome_column_and_a_dml_only_role_needs_it(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from aerobim.infrastructure.adapters.postgres_audit_store import (
+        MISSING_OUTCOME_MSG,
+        REPORTS_OUTCOME_DDL,
+    )
+
+    with tempfile.TemporaryDirectory() as tmp:
+        _store, server, _engines = _make_store(monkeypatch, Path(tmp))
+        assert REPORTS_OUTCOME_DDL in [sql for sql, _ in server.statements]
+        with pytest.raises(RuntimeError, match="002_reports_outcome.sql"):
+            _make_store(monkeypatch, Path(tmp), columns=_TABLE_COLUMNS, apply_ddl=False)
+        _make_store(monkeypatch, Path(tmp), columns=(*_TABLE_COLUMNS, "outcome"), apply_ddl=False)
+    assert "AEROBIM_POSTGRES_APPLY_DDL=0" in MISSING_OUTCOME_MSG
+
+
+def test_the_deploy_sql_matches_the_boot_alter() -> None:
+    from aerobim.infrastructure.adapters import postgres_audit_store
+
+    sql_path = (
+        Path(postgres_audit_store.__file__).resolve().parent.parent
+        / "sql"
+        / "002_reports_outcome.sql"
+    )
+    assert postgres_audit_store.REPORTS_OUTCOME_DDL in sql_path.read_text(encoding="utf-8")

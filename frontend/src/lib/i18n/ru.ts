@@ -121,8 +121,6 @@ export const RU_COPY = {
   reportListTitle: "Список отчётов",
   reportFilters: "Фильтры списка отчётов",
   presetsAria: "Пресеты фильтров",
-  enginePass: "Движок: pass",
-  engineFail: "Движок: fail",
   requestLabel: (id: string) => `Запрос ${id}`,
   issueCount: (n: number) => `${n} находок`,
   syntheticMark: "Кандидат ИИ, не вердикт; не влияет на summary.passed",

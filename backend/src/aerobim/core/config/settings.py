@@ -357,11 +357,12 @@ class Settings:
     """Reviewer priority profile: ``default`` or ``pilot`` (TechLab fire/cross-doc boost)."""
     db_url: str | None = None
     postgres_apply_ddl: bool = True
-    """When true (pilot default), PostgresAuditStore runs create_all + tenant_id ALTER at boot.
+    """When true (pilot default), PostgresAuditStore runs create_all and the column ALTERs at boot.
 
     Set ``AEROBIM_POSTGRES_APPLY_DDL=0`` for a DML-only runtime role after applying
-    ``infrastructure/sql/001_reports_tenant_id.sql`` (RT16-DDL-01). Missing
-    ``reports.tenant_id`` then fails closed — never skip the column.
+    ``infrastructure/sql/001_reports_tenant_id.sql`` (RT16-DDL-01) and
+    ``002_reports_outcome.sql``. A missing ``reports.tenant_id`` or
+    ``reports.outcome`` then fails closed — never skip a column.
     """
     s3_endpoint_url: str | None = None
     s3_bucket: str | None = None

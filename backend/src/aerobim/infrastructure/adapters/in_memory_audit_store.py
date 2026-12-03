@@ -36,6 +36,7 @@ class InMemoryAuditStore:
                 project_name=r.project_name,
                 discipline=r.discipline,
                 tenant_id=r.tenant_id,
+                outcome=r.summary.outcome,
             )
             for r in self._reports.values()
         ]

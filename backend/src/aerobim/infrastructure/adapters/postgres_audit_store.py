@@ -7,6 +7,7 @@ from typing import Any
 
 from aerobim.core.security.tenant_id import normalize_tenant_id
 from aerobim.domain.models import ReportListFilters, ReportSummaryEntry, ValidationReport
+from aerobim.domain.package_outcome import PackageOutcome
 from aerobim.infrastructure.adapters.filesystem_audit_store import FilesystemAuditStore
 
 REPORTS_TENANT_ID_DDL = "ALTER TABLE reports ADD COLUMN IF NOT EXISTS tenant_id VARCHAR(128)"
@@ -14,6 +15,21 @@ MISSING_TENANT_ID_MSG = (
     "reports.tenant_id missing; apply infrastructure/sql/001_reports_tenant_id.sql "
     "as a deploy step, then start with AEROBIM_POSTGRES_APPLY_DDL=0 (RT16-DDL-01)"
 )
+REPORTS_OUTCOME_DDL = "ALTER TABLE reports ADD COLUMN IF NOT EXISTS outcome VARCHAR(32)"
+MISSING_OUTCOME_MSG = (
+    "reports.outcome missing; apply infrastructure/sql/002_reports_outcome.sql "
+    "as a deploy step, then start with AEROBIM_POSTGRES_APPLY_DDL=0 (audit 1.2)"
+)
+
+
+def _stored_outcome(raw: object) -> PackageOutcome | None:
+    """An index row written before the column existed, or by a newer build, is unknown."""
+    if raw is None:
+        return None
+    try:
+        return PackageOutcome(str(raw))
+    except ValueError:
+        return None
 
 
 def _run_coro[T](coro: Coroutine[Any, Any, T]) -> T:
@@ -33,8 +49,9 @@ class PostgresAuditStore:
     HD5-PGSQL-02 / RT16-DDL-01: default construction runs ``create_all`` plus
     ``ALTER TABLE … ADD COLUMN IF NOT EXISTS tenant_id`` (pilot bootstrap).
     Set ``apply_ddl=False`` (``AEROBIM_POSTGRES_APPLY_DDL=0``) for a DML-only
-    role after applying ``infrastructure/sql/001_reports_tenant_id.sql``.
-    Missing ``tenant_id`` then raises — never skip the column.
+    role after applying ``infrastructure/sql/001_reports_tenant_id.sql`` and
+    ``002_reports_outcome.sql``. A missing ``tenant_id`` or ``outcome`` column
+    then raises — never skip a column.
     """
 
     def __init__(
@@ -66,6 +83,7 @@ class PostgresAuditStore:
             Column("project_name", String(256), nullable=True),
             Column("discipline", String(128), nullable=True),
             Column("tenant_id", String(128), nullable=True),
+            Column("outcome", String(32), nullable=True),
         )
         # Every call runs in its own event loop (_run_coro). A pooled asyncpg
         # connection stays bound to the loop that opened it, so the second call
@@ -82,7 +100,8 @@ class PostgresAuditStore:
                 issue_count,
                 project_name,
                 discipline,
-                tenant_id
+                tenant_id,
+                outcome
             ) VALUES (
                 :report_id,
                 :request_id,
@@ -91,7 +110,8 @@ class PostgresAuditStore:
                 :issue_count,
                 :project_name,
                 :discipline,
-                :tenant_id
+                :tenant_id,
+                :outcome
             )
             ON CONFLICT (report_id) DO UPDATE SET
                 request_id = EXCLUDED.request_id,
@@ -100,7 +120,8 @@ class PostgresAuditStore:
                 issue_count = EXCLUDED.issue_count,
                 project_name = EXCLUDED.project_name,
                 discipline = EXCLUDED.discipline,
-                tenant_id = EXCLUDED.tenant_id
+                tenant_id = EXCLUDED.tenant_id,
+                outcome = EXCLUDED.outcome
             """
         )
         # The casts are not decoration: a parameter seen only in "IS NULL" has no
@@ -116,7 +137,8 @@ class PostgresAuditStore:
                 issue_count,
                 project_name,
                 discipline,
-                tenant_id
+                tenant_id,
+                outcome
             FROM reports
             WHERE
                 (CAST(:project AS TEXT) IS NULL
@@ -130,10 +152,11 @@ class PostgresAuditStore:
         )
         self._peek_tenant_sql = text("SELECT tenant_id FROM reports WHERE report_id = :report_id")
         self._alter_tenant_sql = text(REPORTS_TENANT_ID_DDL)
-        self._tenant_probe_sql = text(
+        self._alter_outcome_sql = text(REPORTS_OUTCOME_DDL)
+        self._column_probe_sql = text(
             "SELECT 1 FROM information_schema.columns "
             "WHERE table_schema = current_schema() "
-            "AND table_name = 'reports' AND column_name = 'tenant_id'"
+            "AND table_name = 'reports' AND column_name = :column"
         )
         _run_coro(self._init_schema())
 
@@ -170,10 +193,15 @@ class PostgresAuditStore:
             if self._apply_ddl:
                 await conn.run_sync(self._metadata.create_all)
                 await conn.execute(self._alter_tenant_sql)
+                await conn.execute(self._alter_outcome_sql)
                 return
-            row = await conn.execute(self._tenant_probe_sql)
-            if row.first() is None:
-                raise RuntimeError(MISSING_TENANT_ID_MSG)
+            for column, missing in (
+                ("tenant_id", MISSING_TENANT_ID_MSG),
+                ("outcome", MISSING_OUTCOME_MSG),
+            ):
+                row = await conn.execute(self._column_probe_sql, {"column": column})
+                if row.first() is None:
+                    raise RuntimeError(missing)
 
     async def _index_report(self, report: ValidationReport) -> None:
         async with self._engine.begin() as conn:
@@ -188,6 +216,9 @@ class PostgresAuditStore:
                     "project_name": report.project_name,
                     "discipline": report.discipline,
                     "tenant_id": normalize_tenant_id(report.tenant_id),
+                    "outcome": (
+                        report.summary.outcome.value if report.summary.outcome is not None else None
+                    ),
                 },
             )
 
@@ -224,6 +255,7 @@ class PostgresAuditStore:
                         project_name=row["project_name"],
                         discipline=row["discipline"],
                         tenant_id=normalize_tenant_id(tenant_value),
+                        outcome=_stored_outcome(row.get("outcome")),
                     )
                 )
             return entries

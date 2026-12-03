@@ -692,6 +692,7 @@ class FilesystemAuditStore:
                         project_name=data.get("project_name"),
                         discipline=data.get("discipline"),
                         tenant_id=data.get("tenant_id"),
+                        outcome=report.summary.outcome,
                     )
                 )
             except (json.JSONDecodeError, KeyError, TypeError, ValueError):

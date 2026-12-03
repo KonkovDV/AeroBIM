@@ -658,6 +658,10 @@ class ReportSummaryEntry:
     project_name: str | None = None
     discipline: str | None = None
     tenant_id: str | None = None
+    outcome: PackageOutcome | None = None
+    """The package outcome. ``passed`` is false for REVIEW_REQUIRED, BLOCKED and
+    FAILED alike, so a list that shows only ``passed`` loses "needs a person"
+    (audit 1.2). None for a report stored before the outcome existed."""
 
 
 @dataclass(frozen=True)
