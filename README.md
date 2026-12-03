@@ -297,7 +297,7 @@ Optional: geometry clash `.[clash]`; OCR `.[raster]`; PyMuPDF `pdf-agpl`; LLM/VL
 | `GET` | `/v1/reports/{id}/revision-diff` | The delta of findings between two reports |
 | `GET` | `/v1/reports/{id}/export/{json,html,pdf,bcf}` | Export; `?version=3` switches BCF 3.0 |
 | `POST` | `/v1/reports/{id}/export/bcf-api/push` | Experimental send into an OpenCDE BCF API hub |
-| `POST` | `/v1/reports/{id}/review-events` | The expert's decision lands in the journal |
+| `POST` | `/v1/reports/{id}/review-events` | The expert's decision lands in the journal. The shared API token may only open, triage or escalate; a decision, or any event on a decided finding, needs a reviewer |
 | `GET` | `/v1/reports/{id}/review-events` | HITL history |
 | `GET` | `/v1/reports/{id}/review-kpi` | The triage summary on the expert's table |
 | `POST` | `/v1/norm-packs/{pack_id}/rule-events` | A rule edit becomes a new norm pack version. `customer_approved` needs a person signed in through OIDC |

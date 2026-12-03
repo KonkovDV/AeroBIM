@@ -37,7 +37,35 @@ class AuthPrincipal:
     """
 
 
-HITL_EXPERT_EVENT_TYPES = frozenset({"accepted", "rejected", "edited", "edited_remark", "waived"})
+# RTA-02: the gate is an allowlist. A shared service token (static bearer,
+# automation) may only triage; every other event type is an expert act, and a
+# type in neither list is refused for everyone until someone classifies it.
+HITL_SERVICE_EVENT_TYPES = frozenset({"opened", "triaged", "escalated", "drawing_region_escalated"})
+HITL_EXPERT_EVENT_TYPES = frozenset(
+    {
+        "accepted",
+        "rejected",
+        "edited",
+        "edited_remark",
+        "waived",
+        # Superseding closes the finding for good and overrides an expert decision.
+        "superseded",
+        # Norm-pack events on the report journal skip the norm-pack route's RBAC.
+        "norm_rule_proposed",
+        "norm_rule_edited",
+    }
+)
+# Leaving a state an expert set (for example reopening a rejected finding) is
+# itself an expert act, whatever the event type is called.
+HITL_EXPERT_DECIDED_STATES = frozenset({"accepted", "rejected", "edited", "waived", "superseded"})
+
+
+def hitl_event_requires_expert(event_type: str, *, current_state: str | None = None) -> bool:
+    """True when only an expert principal may append this event in this state."""
+
+    if event_type in HITL_EXPERT_EVENT_TYPES:
+        return True
+    return (current_state or "").strip() in HITL_EXPERT_DECIDED_STATES
 
 
 def principal_may_append_hitl_event(
@@ -46,14 +74,19 @@ def principal_may_append_hitl_event(
     require_hitl_reviewer_roles: bool,
     principal: AuthPrincipal,
     event_type: str,
+    current_state: str | None = None,
 ) -> bool:
-    """Gate expert HITL writes: shared static bearer never signs.
+    """Gate HITL writes: the shared static bearer only triages, never decides.
 
-    Expert events (accept/reject/edit/waive) require a non-service principal.
-    Under pilot/production profiles, reviewer/admin roles are also required.
+    ``current_state`` is the server-side state of the finding before this event.
+    Expert events, and any event that leaves an expert-decided state, require a
+    non-service principal; under customer profiles also a reviewer/admin role.
+    An event type outside both lists is refused.
     """
 
-    if event_type not in HITL_EXPERT_EVENT_TYPES:
+    if event_type not in HITL_SERVICE_EVENT_TYPES and event_type not in HITL_EXPERT_EVENT_TYPES:
+        return False
+    if not hitl_event_requires_expert(event_type, current_state=current_state):
         return True
     # Shared API bearer / anonymous-dev never sign an expert verdict.
     if principal.is_service_token:
