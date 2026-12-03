@@ -35,6 +35,7 @@ from aerobim.presentation.http.report_html import (
     issue_display_text,
     issue_location_line,
 )
+from aerobim.presentation.http.verdict_headline import summary_headline
 
 _FONT_NAME = "LiberationSans"
 _FONT_REGISTERED = False
@@ -76,7 +77,7 @@ def render_report_pdf_bytes(
 
     normalized = "en" if str(locale).strip().lower().startswith("en") else "ru"
     summary: dict[str, Any] = data.get("summary") or {}
-    status = "PASSED" if summary.get("passed") else "FAILED"
+    status, _status_class = summary_headline(summary)
     labels = layer_labels(normalized)
     tz_labels = tz_section_labels(normalized)
     story: list[Any] = [

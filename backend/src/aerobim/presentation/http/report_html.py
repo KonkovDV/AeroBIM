@@ -23,6 +23,7 @@ from aerobim.domain.finding_layer import (
 )
 from aerobim.domain.remark_completeness import completeness_table, incomplete_marker
 from aerobim.domain.review_projection import review_partition_of
+from aerobim.presentation.http.verdict_headline import summary_headline
 
 
 def issue_clause_label(issue: dict[str, Any]) -> str:
@@ -970,8 +971,7 @@ def render_report_html(
     """Render the serialized public report payload as a standalone HTML page."""
     summary: dict[str, Any] = data["summary"]
     passed = bool(summary.get("passed"))
-    status_class = "pass" if passed else "fail"
-    status_label = "PASSED" if passed else "FAILED"
+    status_label, status_class = summary_headline(summary)
     raw_outcome = summary.get("outcome")
     outcome_text = getattr(raw_outcome, "value", raw_outcome) or "—"
 
@@ -1068,6 +1068,7 @@ h2{{font-size:1.1em;margin:1.2em 0 .5em}}
 .summary{{margin:1em 0;padding:1em;border-radius:6px;font-size:1.05em}}
 .pass{{background:var(--bg-pass);color:#155724}}
 .fail{{background:var(--bg-fail);color:#721c24}}
+.review-required{{background:#fff3cd;color:#664d03}}
 section.cat,section.layer,section.appendix{{margin-top:1.5em}}
 table{{border-collapse:collapse;width:100%;margin-top:.5em;font-size:.95em}}
 th,td{{border:1px solid #ccc;padding:.4em .8em;text-align:left;vertical-align:top}}
