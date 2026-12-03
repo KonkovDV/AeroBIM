@@ -1,8 +1,8 @@
 ---
 title: "Public audit reports — TechLab"
 status: active
-version: "2.4.3"
-last_updated: "2026-09-16"
+version: "2.4.4"
+last_updated: "2026-12-03"
 ---
 
 # Audit reports (public)
@@ -22,6 +22,7 @@ Red Team **phase dumps are not published**. This folder is the claims / blockers
 | [`DEMO_DAY_HARD_TRIAGE_2026_09_16.md`](DEMO_DAY_HARD_TRIAGE_2026_09_16.md) | Hard triage + Red Team of the 44-page deck (v1.1.0) |
 | [`POST_MERGE_REVERIFY_2026_09_16.md`](POST_MERGE_REVERIFY_2026_09_16.md) | Post-merge re-verify of `main` (v1.1.0: P-01…P-06 overlay closed; B-01 open) |
 | [`DECK_FEEDBACK_TRIAGE_2026_09_16.md`](DECK_FEEDBACK_TRIAGE_2026_09_16.md) | External deck-feedback triage (v1.1.0: packaging vs honesty gates, recalculated money model) |
+| [`RTA_AUDIT_2026_12.md`](RTA_AUDIT_2026_12.md) | RTA audit of `0dbba42` (Dec 2026): each fixed finding with its probe and pull request, what stays open, process seams, 3/5/10-year horizon |
 
 **Текущий публичный флаг (16.09.2026):** Checkpoint `GO` (regulatory-measurement MVP), `customer_go` false. Строка **NO_GO** в таблице выше — июльский отчёт, не дека демо-дня.
 

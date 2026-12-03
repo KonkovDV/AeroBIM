@@ -444,7 +444,7 @@ presentation/    FastAPI
 | Числа в комплекте | [граница расчётных доказательств](docs/calculation-evidence-boundary-2026.md) |
 | Текстовый слой PDF | [как читаются строка, скрытый знак и подпись штампа](docs/extraction-integrity-2026.md) |
 | Математический аппарат | [дорожная карта и формулы](docs/quality/ACADEMIC_ROADMAP_2026_09.md) |
-| Аудит Red Team, декабрь 2026 | [находки, исправления и горизонт 3, 5 и 10 лет](docs/quality/RED_TEAM_AUDIT_RTA_2026_12.md) |
+| Аудит Red Team, декабрь 2026 | [находки, исправления и горизонт 3, 5 и 10 лет](audit/reports/RTA_AUDIT_2026_12.md) |
 | Воспроизводимость | [опорный коммит и проверка FAIR](docs/REPRODUCIBILITY-2026.md) |
 | Граница заявлений | [что измерено и на каких данных](docs/pilot-claim-boundary-2026.md) |
 | Совместимость IFC | [матрица](docs/ifc-compatibility-matrix.md) |
