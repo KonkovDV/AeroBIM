@@ -227,7 +227,8 @@ _SI_SYMBOLS: dict[str, tuple[str, float, str]] = {
     "kN/m²": ("kN/m2", 1000.0, "pressure"),
 }
 
-# Human / Cyrillic aliases. Folded lookup never maps milli ↔ mega SI symbols.
+# Human and Cyrillic spellings. Cyrillic prefixed units are listed in their
+# GOST 8.417 case: «мПа» is milli, «МПа» is mega.
 _UNIT_ALIASES: dict[str, str] = {
     "м": "m",
     "мм": "mm",
@@ -248,22 +249,42 @@ _UNIT_ALIASES: dict[str, str] = {
     "percent": "%",
     "n": "N",
     "н": "N",
+    "Н": "N",
     "kn": "kN",
     "кн": "kN",
+    "кН": "kN",
+    "мН": "mN",
+    "МН": "MN",
     "тс": "tf",
     "pa": "Pa",
+    "па": "Pa",
+    "Па": "Pa",
     "kpa": "kPa",
-    "мпа": "MPa",
+    "кпа": "kPa",
+    "кПа": "kPa",
+    "мПа": "mPa",
+    "МПа": "MPa",
     "кн/м2": "kN/m2",
+    "кН/м2": "kN/m2",
+    "кН/м²": "kN/m2",
 }
+
+# After lower-casing, a leading m/м followed by a unit letter is either milli or
+# mega. «МПА», «Мм» and «MM» have lost the case that tells them apart, so they
+# stay unknown. A bare «М» or «М2» has no prefix reading and still means metres.
+_PREFIX_CASE_MATTERS = frozenset("mм")
+
+
+def _fold_could_swap_prefix(folded: str) -> bool:
+    return folded[:1] in _PREFIX_CASE_MATTERS and any(char.isalpha() for char in folded[1:])
 
 
 def _registry_entry(unit: str) -> tuple[str, float, str] | None:
     """Look up a unit without collapsing distinct SI prefixes.
 
-    Exact SI symbols are tried first. Folded aliases cover Cyrillic and English
-    spellings. Latin milli/mega pairs (``mN``/``MN``, ``mPa``/``MPa``, ``mm``/``Mm``)
-    stay unknown unless the exact symbol is registered.
+    Exact SI symbols come first, then exact spellings. A case-folded spelling is
+    tried only when folding cannot swap milli and mega: the lookup used to turn
+    Cyrillic «мПа» into megapascals through «мпа» (RTA-05).
     """
     normalized = normalize_unit_token(unit)
     if not normalized:
@@ -271,10 +292,29 @@ def _registry_entry(unit: str) -> tuple[str, float, str] | None:
     direct = _SI_SYMBOLS.get(normalized)
     if direct is not None:
         return direct
-    alias = _UNIT_ALIASES.get(normalized) or _UNIT_ALIASES.get(normalized.lower())
+    alias = _UNIT_ALIASES.get(normalized)
+    if alias is None:
+        folded = normalized.lower()
+        if folded == normalized or _fold_could_swap_prefix(folded):
+            return None
+        alias = _UNIT_ALIASES.get(folded)
     if alias is None:
         return None
     return _SI_SYMBOLS.get(alias)
+
+
+def si_scale(unit: str | None) -> tuple[Decimal, str] | None:
+    """Exact decimal factor to SI and the dimension, or None for an unknown unit.
+
+    ``Decimal(str(factor))`` keeps ``30 мм`` and ``0.03 м`` equal; multiplying
+    floats gives 0.030000000000000002 against 0.03.
+    """
+
+    entry = _registry_entry(unit or "")
+    if entry is None:
+        return None
+    _ucum, factor, dimension = entry
+    return Decimal(str(factor)), dimension
 
 
 def parse_quantity(value: float, unit: str) -> QuantityValue:
@@ -319,26 +359,42 @@ def within_epsilon(actual: float, expected: float, epsilon: float) -> bool:
 
 
 def greater_or_equal_within(actual: float, expected: float, epsilon: float) -> bool:
-    """True when ``actual >= expected - epsilon`` in decimal space."""
+    """True when ``actual >= expected - epsilon`` in decimal space.
+
+    A non-finite reading or tolerance satisfies nothing. ``inf`` read from a
+    model is a parse artefact, not a very thick wall; the float fallback here
+    used to pass it against any minimum (RTA-11).
+    """
 
     delta = measured_delta(actual, expected)
     if delta is None or not math.isfinite(epsilon):
-        return actual >= expected - epsilon
+        return False
     return delta >= -Decimal(str(epsilon))
 
 
 def less_or_equal_within(actual: float, expected: float, epsilon: float) -> bool:
-    """True when ``actual <= expected + epsilon`` in decimal space."""
+    """True when ``actual <= expected + epsilon`` in decimal space.
+
+    Non-finite inputs satisfy nothing, as in ``greater_or_equal_within``.
+    """
 
     delta = measured_delta(actual, expected)
     if delta is None or not math.isfinite(epsilon):
-        return actual <= expected + epsilon
+        return False
     return delta <= Decimal(str(epsilon))
 
 
 def spans_overlap(low: float, high: float, epsilon: float) -> bool:
-    """True when ``low <= high + epsilon`` in decimal space."""
+    """True when ``low <= high + epsilon`` in decimal space.
 
+    Here an infinite end is a real bound: ``>= 30`` is the span [30, inf), and
+    it overlaps ``>= 20``. NaN or a non-finite tolerance overlaps nothing.
+    """
+
+    if math.isnan(low) or math.isnan(high) or not math.isfinite(epsilon):
+        return False
+    if math.isinf(low) or math.isinf(high):
+        return low <= high
     return less_or_equal_within(low, high, epsilon)
 
 
