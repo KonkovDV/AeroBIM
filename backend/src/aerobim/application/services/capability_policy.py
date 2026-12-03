@@ -8,24 +8,20 @@ All profile-aware blocking decisions must flow through ``SignOffCapabilityPolicy
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
-from typing import Literal
 
+from aerobim.core.config.signoff_profiles import (
+    CLOSED_EGRESS_PROFILES,
+    CUSTOMER_FACING_PROFILES,
+    CUSTOMER_HARD_PROFILES,
+    HONEST_SCOPE_PROFILES,
+    SignOffProfileName,
+    is_closed_egress_profile,
+    is_customer_facing_profile,
+    is_customer_hard_profile,
+    resolve_signoff_profile,
+)
 from aerobim.domain.models import CapabilityState, CapabilityStatus, ReportCapabilities
 
-SignOffProfileName = Literal[
-    "development",
-    "fixture",
-    "customer_pilot",
-    "customer_pilot_demo",
-    "moscow_agr_2026",
-    "production",
-]
-
-CUSTOMER_HARD_PROFILES: frozenset[str] = frozenset({"customer_pilot", "production"})
-HONEST_SCOPE_PROFILES: frozenset[str] = frozenset({"customer_pilot_demo", "moscow_agr_2026"})
-CLOSED_EGRESS_PROFILES: frozenset[str] = frozenset(
-    {"customer_pilot", "customer_pilot_demo", "moscow_agr_2026", "production"}
-)
 _DEMO_REWRITE_STATES = frozenset(
     {
         CapabilityState.SKIPPED,
@@ -223,28 +219,12 @@ _PROFILE_DEFAULTS: dict[SignOffProfileName, dict[str, bool]] = {
 
 
 def normalize_signoff_profile(raw: str | None) -> SignOffProfileName:
-    value = (raw or "development").strip().lower()
-    if value in {"dev", "development", "test"}:
-        return "development"
-    if value in {"fixture", "fixtures"}:
-        return "fixture"
-    if value in {"customer_pilot", "pilot"}:
-        return "customer_pilot"
-    if value in {"customer_pilot_demo", "pilot_demo"}:
-        return "customer_pilot_demo"
-    if value in {"moscow_agr_2026", "moscow_agr", "agr_2026"}:
-        return "moscow_agr_2026"
-    if value in {"production", "prod"}:
-        return "production"
-    return "development"
+    """Canonical profile name; an unknown spelling raises (RTA-01).
 
+    ``None`` or a blank value means "not set" and gives ``development``.
+    """
 
-def is_customer_hard_profile(name: str) -> bool:
-    return name in CUSTOMER_HARD_PROFILES
-
-
-def is_closed_egress_profile(name: str) -> bool:
-    return name in CLOSED_EGRESS_PROFILES
+    return resolve_signoff_profile(raw)
 
 
 def apply_demo_scope_honesty(
@@ -308,3 +288,19 @@ def build_signoff_policy(
         enforce_object_acl=_pick("enforce_object_acl", enforce_object_acl),
         audit_fail_closed=_pick("audit_fail_closed", audit_fail_closed),
     )
+
+
+__all__ = [
+    "CLOSED_EGRESS_PROFILES",
+    "CUSTOMER_FACING_PROFILES",
+    "CUSTOMER_HARD_PROFILES",
+    "HONEST_SCOPE_PROFILES",
+    "SignOffCapabilityPolicy",
+    "SignOffProfileName",
+    "apply_demo_scope_honesty",
+    "build_signoff_policy",
+    "is_closed_egress_profile",
+    "is_customer_facing_profile",
+    "is_customer_hard_profile",
+    "normalize_signoff_profile",
+]

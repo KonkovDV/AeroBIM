@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 
+from aerobim.core.config.signoff_profiles import CUSTOMER_HARD_PROFILES
 from aerobim.core.security.rate_limit_backend import InProcessRateLimitBackend, RateLimitBackend
 
 _logger = logging.getLogger(__name__)
@@ -17,7 +18,7 @@ def build_rate_limit_backend(
 ) -> RateLimitBackend:
     """Prefer Redis when configured; in-process only when not fail-closed."""
 
-    hard_profile = signoff_profile in {"customer_pilot", "production"}
+    hard_profile = signoff_profile in CUSTOMER_HARD_PROFILES
     if not redis_url:
         if fail_closed:
             raise RuntimeError(

@@ -15,6 +15,7 @@ from importlib.metadata import PackageNotFoundError
 from importlib.metadata import version as pkg_version
 from typing import TYPE_CHECKING
 
+from aerobim.core.config.signoff_profiles import CUSTOMER_HARD_PROFILES
 from aerobim.core.di.container import Container
 from aerobim.core.di.tokens import Tokens
 
@@ -79,9 +80,7 @@ def create_http_app(container: Container) -> FastAPI:
     # and X-Request-ID (HD-MW-01). CORS stays outside rate-limit so OPTIONS preflight
     # is not 429'd before the CORS response.
     job_poll_per_minute = (
-        _DEFAULT_JOB_POLL_PER_MINUTE
-        if settings.signoff_profile in {"customer_pilot", "production"}
-        else 0
+        _DEFAULT_JOB_POLL_PER_MINUTE if settings.signoff_profile in CUSTOMER_HARD_PROFILES else 0
     )
     cors_origins = list(settings.cors_origins)
     # credentials:include on the review shell needs Allow-Credentials; Starlette
