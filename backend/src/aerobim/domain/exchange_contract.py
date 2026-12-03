@@ -10,6 +10,11 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Final
 
+from aerobim.domain.advisory_origin import (
+    ADVISORY_ORIGIN,
+    DETERMINISTIC_ORIGIN,
+    resolve_issue_origin,
+)
 from aerobim.domain.finding_lifecycle import ReviewAction
 from aerobim.domain.models import ValidationIssue
 
@@ -57,9 +62,10 @@ def finding_exchange(issue: ValidationIssue) -> dict[str, object]:
     refs = tuple(ref.strip() for ref in issue.evidence_refs if ref.strip())
     if not refs:
         raise ValueError("evidence_refs is required")
-    origin = issue.origin or "deterministic"
-    if origin not in {"deterministic", "advisory"}:
-        raise ValueError(f"origin {origin!r} is not an exchange origin")
+    declared = (issue.origin or "").strip().lower()
+    if declared and declared not in {ADVISORY_ORIGIN, DETERMINISTIC_ORIGIN}:
+        raise ValueError(f"origin {issue.origin!r} is not an exchange origin")
+    origin = resolve_issue_origin(issue)
     record: dict[str, object] = {
         "schema_version": EXCHANGE_SCHEMA_VERSION,
         "finding_id": finding_id,

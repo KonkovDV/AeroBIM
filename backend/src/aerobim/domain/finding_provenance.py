@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib
 from typing import Literal
 
+from aerobim.domain.advisory_origin import resolve_issue_origin
 from aerobim.domain.models import ValidationIssue
 
 FindingOrigin = Literal["deterministic", "advisory"]
@@ -70,7 +71,9 @@ def ensure_finding_provenance(
             pointer = f"{pointer}#sheet:{issue.problem_zone.sheet_id}"
         evidence_refs = (pointer,)
 
-    resolved_origin = origin or issue.origin or "deterministic"
+    # A blind "deterministic" here turned agent findings without an origin into
+    # engine findings for every later reader (RTA-04).
+    resolved_origin = origin or resolve_issue_origin(issue)
 
     return ValidationIssue(
         **{

@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
@@ -31,6 +30,7 @@ from aerobim.application.services.evidence_provenance_enricher import build_evid
 from aerobim.application.services.package_file_entries import collect_file_entries
 from aerobim.application.services.package_outcome import compute_package_outcome
 from aerobim.core.config.signoff_profiles import SOFT_PROFILES
+from aerobim.domain.advisory_origin import deterministic_severity_counts
 from aerobim.domain.advisory_remark_compose import finding_payload_from_issue
 from aerobim.domain.annotation_ifc_matching import AnnotationIfcLink, match_annotations_to_regions
 from aerobim.domain.detail_callout import missing_detail_callouts
@@ -1035,7 +1035,8 @@ class EvidenceAssembler:
         )
         overlay_traces.append(_ev_summary)
 
-        severity_counts = Counter(issue.severity for issue in issues_with_remarks)
+        # Advisory findings never reach the counts, whatever severity they carry.
+        severity_counts = deterministic_severity_counts(issues_with_remarks)
         error_count = severity_counts[Severity.ERROR]
         warning_count = severity_counts[Severity.WARNING]
 

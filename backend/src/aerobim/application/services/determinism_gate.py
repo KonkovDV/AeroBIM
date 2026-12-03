@@ -27,6 +27,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Sequence
 
+from aerobim.domain.advisory_origin import AI_ADVISORY_SOURCE_ID
 from aerobim.domain.models import (
     DivergenceRecord,
     FindingCategory,
@@ -123,7 +124,8 @@ class DeterminismGate:
     """Reconcile engine vs advisory issue sets.
 
     - Engine issues are authoritative and returned unchanged.
-    - Advisory issues that contradict engine severity/message → DivergenceRecord + WARNING.
+    - Advisory issues that contradict engine severity/message → DivergenceRecord plus
+      an advisory INFO marker; the outcome and the engine hash do not see it.
     - Advisory-only findings are demoted to INFO and never become ERROR (non-blocking).
     - With an ``evidence_universe``: advisory-only references unknown to the
       engine are stamped ``[ungrounded]`` + ``grounding:unverified_reference``
@@ -173,7 +175,7 @@ class DeterminismGate:
                         problem_zone=advisory.problem_zone,
                         finding_id=advisory.finding_id,
                         evidence_refs=(*advisory.evidence_refs, *extra_refs),
-                        source_id=advisory.source_id or "ai-advisory",
+                        source_id=advisory.source_id or AI_ADVISORY_SOURCE_ID,
                         confidence=advisory.confidence,
                         origin="advisory",
                         remark=advisory.remark,
@@ -198,10 +200,14 @@ class DeterminismGate:
                         advisory_verdict=f"{advisory.severity.value}:{advisory.message}",
                     )
                 )
+                # The marker exists because a model answered, so it belongs to the
+                # advisory contour. As a deterministic WARNING it turned PASS into
+                # PASS_WITH_WARNINGS and changed the engine hash whenever the model
+                # disagreed (S5). The engine finding itself stays as it was.
                 merged.append(
                     ValidationIssue(
                         rule_id="AEROBIM-DETERMINISM-DIVERGENCE",
-                        severity=Severity.WARNING,
+                        severity=Severity.INFO,
                         message=(
                             f"Advisory AI diverged from deterministic engine on {key}; "
                             "engine verdict retained"
@@ -212,7 +218,7 @@ class DeterminismGate:
                         finding_id=f"divergence:{key}",
                         evidence_refs=engine.evidence_refs,
                         source_id="determinism-gate",
-                        origin="deterministic",
+                        origin="advisory",
                     )
                 )
 

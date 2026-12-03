@@ -3,7 +3,7 @@
 title: "AeroBIM Target Hybrid Architecture for TechLab TZ"
 status: active
 version: "1.1.4"
-last_updated: "2026-09-05"
+last_updated: "2026-12-03"
 tags: [aerobim, architecture, openbim, tz, sota-2026, hybrid-ai]
 claim_boundary: "Design proposal only. Checkpoint GO (regulatory_measurement_mvp); customer_go false until RT-001b/c, RT-002c, RT-003c. ADR-001 owns summary.passed wording."
 ---
@@ -113,7 +113,7 @@ EVIDENCE:      AuditReportStore, ReviewEventStore, NormRulePackVersionStore,
 ┌──────────────────────────────── APPLICATION ─────────────────────────────────┐
 │  AnalyzeProjectPackageUseCase                                                │
 │  ├── ComplianceAgentOrchestrator  (ReAct plan; calls ports only)             │
-│  ├── DeterminismGate              (engine ≻ LLM; log DIVERGENCE warning)     │
+│  ├── DeterminismGate              (engine ≻ LLM; DIVERGENCE note, advisory)  │
 │  ├── SectionParallelScheduler     (fan-out PD/RD + discipline partitions)    │
 │  └── ApplyNormRuleHitlEventUseCase / PushReportToBcfApiUseCase               │
 └───────────────┬───────────────────────────────┬──────────────────────────────┘
@@ -151,8 +151,9 @@ for each finding_id:
   if deterministic_engine.has(finding_id):
       verdict = engine.verdict
       if llm_suggests_contrary:
-          emit DivergenceRecord(severity=WARNING, source="llm_vs_engine")
-          # expert sees warning; sign-off unchanged
+          emit DivergenceRecord(source="llm_vs_engine")
+          # plus an INFO note with origin=advisory: the expert sees it;
+          # outcome, counts and engine hash stay as with the model off
   elif only llm.has(finding_id):
       severity = ADVISORY  # never FAIL package alone
       requires_expert_confirm = True

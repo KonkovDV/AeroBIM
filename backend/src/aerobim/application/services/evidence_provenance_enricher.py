@@ -15,6 +15,7 @@ import json
 from collections.abc import Sequence
 from typing import Any
 
+from aerobim.domain.advisory_origin import is_advisory_issue
 from aerobim.domain.evidence_provenance import (
     EvidenceLocator,
     EvidenceLocatorType,
@@ -70,8 +71,7 @@ def _derive_norm_pack_meta(request: ValidationRequest) -> tuple[str, str, str]:
 
 
 def _extraction_method(issue: ValidationIssue) -> ExtractionMethod:
-    origin = (issue.origin or "").lower()
-    if "advisory" in origin or "llm" in origin or "ai" in origin:
+    if is_advisory_issue(issue):
         return ExtractionMethod.AI_ADVISORY
     category = issue.category.value.lower()
     if "drawing" in category or "annotation" in category:

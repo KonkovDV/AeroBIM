@@ -14,6 +14,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Final
 
+from aerobim.domain.advisory_origin import is_advisory_issue
 from aerobim.domain.checkpoint import checkpoint_fields
 
 SCHEMA_VERSION: Final = "1.1.1"
@@ -246,7 +247,7 @@ def _rank(row: Mapping[str, Any]) -> tuple[int, int, int, int, int, int, float, 
     value = _number(confidence.get("value"))
     return (
         0 if review.get("status") == "accepted" else 1,
-        0 if row.get("origin") == "deterministic" else 1,
+        1 if is_advisory_issue(row) else 0,
         {"error": 0, "warning": 1, "info": 2}.get(str(row.get("severity")), 3),
         COMPLETENESS_RANK.get(str(row.get("evidence_completeness")), 3),
         -_integer(row.get("priority")),
