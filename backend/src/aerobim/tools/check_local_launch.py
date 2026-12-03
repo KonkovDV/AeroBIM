@@ -21,6 +21,11 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Literal, TextIO
 
+from aerobim.core.config.signoff_profiles import (
+    CUSTOMER_HARD_PROFILES,
+    UnknownSignOffProfileError,
+    resolve_signoff_profile,
+)
 from aerobim.tools.seed_smoke_report import repo_root
 
 Level = Literal["fatal", "warn", "info"]
@@ -32,7 +37,7 @@ _FIXTURE_RELATIVE = (
     "samples/ifc/walls-multi-entity-spatial.ifc",
     "samples/demo/vertical-slice-2026-08-11/manifest.json",
 )
-_CLOSED_SIGNOFF = frozenset({"customer_pilot", "pilot", "production", "prod"})
+_CLOSED_SIGNOFF = CUSTOMER_HARD_PROFILES
 _DEV_ENV = frozenset({"", "development", "dev", "test"})
 
 
@@ -97,7 +102,20 @@ def check_python(
 
 def check_signoff(env: Mapping[str, str]) -> list[Check]:
     checks: list[Check] = []
-    profile = (env.get("AEROBIM_SIGNOFF_PROFILE") or "").strip().lower()
+    raw_profile = (env.get("AEROBIM_SIGNOFF_PROFILE") or "").strip()
+    try:
+        profile = resolve_signoff_profile(raw_profile, default="development") if raw_profile else ""
+    except UnknownSignOffProfileError:
+        checks.append(
+            Check(
+                "signoff_profile",
+                False,
+                "fatal",
+                f"AEROBIM_SIGNOFF_PROFILE={raw_profile} is not a known profile; "
+                "the server refuses to start with it.",
+            )
+        )
+        return checks
     if profile in _CLOSED_SIGNOFF:
         checks.append(
             Check(

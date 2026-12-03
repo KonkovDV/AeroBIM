@@ -30,6 +30,7 @@ from aerobim.application.services.drawing_ifc_consistency import (
 from aerobim.application.services.evidence_provenance_enricher import build_evidence_records
 from aerobim.application.services.package_file_entries import collect_file_entries
 from aerobim.application.services.package_outcome import compute_package_outcome
+from aerobim.core.config.signoff_profiles import SOFT_PROFILES
 from aerobim.domain.advisory_remark_compose import finding_payload_from_issue
 from aerobim.domain.annotation_ifc_matching import AnnotationIfcLink, match_annotations_to_regions
 from aerobim.domain.detail_callout import missing_detail_callouts
@@ -1108,7 +1109,7 @@ class EvidenceAssembler:
         passed = summary_passed_from_outcome(outcome)
 
         # Soft Shared-gate honesty: soft-profile passed must not claim production verdict.
-        soft_profile = policy.profile in {"development", "fixture"}
+        soft_profile = policy.profile in SOFT_PROFILES
         authoritative = not (soft_profile and passed)
 
         report = ValidationReport(

@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 from aerobim.core.config.settings import Settings
+from aerobim.core.config.signoff_profiles import CUSTOMER_HARD_PROFILES
 from aerobim.core.di.container import Container
 from aerobim.core.di.tokens import Tokens
 from aerobim.core.security.path_jail import resolve_storage_path
@@ -119,10 +120,10 @@ def _build_object_store(settings: Settings) -> ObjectStore:
             )
         except RuntimeError:
             # Production / pilot: never hide enterprise object-store failure behind local FS.
-            if not settings.is_dev_environment or settings.signoff_profile in {
-                "customer_pilot",
-                "production",
-            }:
+            if (
+                not settings.is_dev_environment
+                or settings.signoff_profile in CUSTOMER_HARD_PROFILES
+            ):
                 raise
             return LocalObjectStore(
                 settings.storage_dir,

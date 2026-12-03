@@ -98,12 +98,20 @@ def smoke_signoff_blocks_external(*, settings: Any | None = None) -> str | None:
         profile = (os.getenv("AEROBIM_SIGNOFF_PROFILE") or "dev").strip().lower() or "dev"
     else:
         profile = (getattr(settings, "signoff_profile", None) or "dev").strip().lower()
-    from aerobim.application.services.capability_policy import (
+    from aerobim.core.config.signoff_profiles import (
+        UnknownSignOffProfileError,
         is_closed_egress_profile,
-        normalize_signoff_profile,
+        resolve_signoff_profile,
     )
 
-    canonical = normalize_signoff_profile(profile)
+    try:
+        canonical = resolve_signoff_profile(profile)
+    except UnknownSignOffProfileError:
+        # RTA-01: a misspelt closed profile must not read as development here.
+        return (
+            f"signoff_profile={profile!r} is not a known profile; "
+            "external VLM smoke egress stays closed"
+        )
     if is_closed_egress_profile(canonical):
         return (
             f"signoff_profile={canonical!r} forbids external VLM smoke egress "

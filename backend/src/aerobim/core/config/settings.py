@@ -7,6 +7,16 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from urllib.parse import urlparse
 
+from aerobim.core.config.signoff_profiles import (
+    CLOSED_EGRESS_PROFILES,
+    CUSTOMER_FACING_PROFILES,
+    CUSTOMER_HARD_PROFILES,
+    HONEST_SCOPE_PROFILES,
+    SOFT_PROFILES,
+    UnknownSignOffProfileError,
+    resolve_signoff_profile,
+)
+
 _DEBUG_CORS_ORIGINS = (
     "http://localhost:3000",
     "http://localhost:5173",
@@ -193,14 +203,7 @@ _DEFAULT_LLM_ALLOWED_HOSTS: frozenset[str] = frozenset(
     }
 )
 _EMPTY_LLM_HOST_TOKENS: frozenset[str] = frozenset({"-", "none", "empty", "deny"})
-_PILOT_LIKE_SIGNOFF: frozenset[str] = frozenset(
-    {
-        "customer_pilot",
-        "customer_pilot_demo",
-        "moscow_agr_2026",
-        "production",
-    }
-)
+_PILOT_LIKE_SIGNOFF: frozenset[str] = CLOSED_EGRESS_PROFILES
 _FORBIDDEN_LLM_HOST_MARKERS: tuple[str, ...] = (
     "aliyuncs.com",
     "dashscope",
@@ -647,12 +650,7 @@ class Settings:
             return False
         if self.customer_pack_llm_egress_denied:
             return False
-        if self.signoff_profile in {
-            "customer_pilot",
-            "customer_pilot_demo",
-            "moscow_agr_2026",
-            "production",
-        }:
+        if self.signoff_profile in CLOSED_EGRESS_PROFILES:
             return False
         if not (self.vlm_api_base_url and self.vlm_api_key):
             return False
@@ -680,12 +678,7 @@ class Settings:
             return False
         if self.customer_pack_llm_egress_denied:
             return False
-        if self.signoff_profile in {
-            "customer_pilot",
-            "customer_pilot_demo",
-            "moscow_agr_2026",
-            "production",
-        }:
+        if self.signoff_profile in CLOSED_EGRESS_PROFILES:
             return False
         if not self.llm_base_url:
             return False
@@ -752,18 +745,20 @@ class Settings:
         Lab ``200 LAB`` is not a production SSO claim.
         """
 
-        if self.signoff_profile in {"customer_pilot", "production"}:
+        if self.signoff_profile in CUSTOMER_HARD_PROFILES:
             return False
         return self.oidc_bff_phase3_credentials_configured()
 
     @property
     def enforce_hitl_reviewer_auth(self) -> bool:
-        """Block static bearer from expert HITL sign-off under pilot/production.
+        """Require a reviewer for expert HITL sign-off on every customer-facing profile.
 
+        Honest-scope contours (demo, AGR) show findings to a customer as well, so
+        an expert decision there needs the same reviewer as under pilot/production.
         Lab Phase 3 also enforces this so viewer cookies cannot sign (WP-FE-15).
         """
 
-        if self.signoff_profile in {"customer_pilot", "production"}:
+        if self.signoff_profile in CUSTOMER_FACING_PROFILES:
             return True
         return bool(getattr(self, "oidc_bff_phase3_ready", False))
 
@@ -771,19 +766,19 @@ class Settings:
     def disable_sync_package_analyze(self) -> bool:
         """Force async submit for heavy analyze under pilot/production."""
 
-        return self.signoff_profile in {"customer_pilot", "production"}
+        return self.signoff_profile in CUSTOMER_HARD_PROFILES
 
     @property
     def enforce_stage_timeouts(self) -> bool:
         """Fail closed when analyze contours exceed stage budgets."""
 
-        return self.signoff_profile in {"customer_pilot", "production"}
+        return self.signoff_profile in CUSTOMER_HARD_PROFILES
 
     @property
     def require_hitl_reviewer_roles(self) -> bool:
         """OIDC principals must carry reviewer/admin roles for expert HITL."""
 
-        if self.signoff_profile in {"customer_pilot", "production"}:
+        if self.signoff_profile in CUSTOMER_FACING_PROFILES:
             return True
         return bool(getattr(self, "oidc_bff_phase3_ready", False))
 
@@ -791,7 +786,7 @@ class Settings:
     def enforce_norm_pack_rbac(self) -> bool:
         """Norm-pack mutations require editor/reviewer/admin OIDC roles."""
 
-        return self.signoff_profile in {"customer_pilot", "production"}
+        return self.signoff_profile in CUSTOMER_FACING_PROFILES
 
     def upload_limit_for_filename(self, filename: str) -> int:
         """Per-file ingest cap: min(office or model cap, ``max_upload_bytes``)."""
@@ -823,7 +818,7 @@ class Settings:
         ``AEROBIM_ENV=development`` must not waive this when
         ``signoff_profile`` is ``customer_pilot`` or ``production`` (F-02).
         """
-        hard_profile = self.signoff_profile in {"customer_pilot", "production"}
+        hard_profile = self.signoff_profile in CUSTOMER_HARD_PROFILES
         if self.is_dev_environment and not hard_profile:
             return
         if self.api_bearer_token or self.oidc_enabled:
@@ -850,7 +845,7 @@ class Settings:
                 "AEROBIM_ALLOW_ANONYMOUS_DEV is ignored outside development/test; "
                 f"AEROBIM_ENV={self.environment!r}"
             )
-        hard_profile = self.signoff_profile in {"customer_pilot", "production"}
+        hard_profile = self.signoff_profile in CUSTOMER_HARD_PROFILES
         if hard_profile:
             raise RuntimeError(
                 "AEROBIM_ALLOW_ANONYMOUS_DEV cannot be true under "
@@ -913,38 +908,25 @@ class Settings:
 
         # Non-dev defaults ACL on when unset (legacy); profile may still override.
         acl_default = False if env_name in _DEV_ENVIRONMENTS else True
-        # Inline profile map keeps core free of application imports (layer boundary).
         # RT-POST-01: non-dev without explicit profile must not silently use soft development.
-        signoff_raw_env = os.getenv("AEROBIM_SIGNOFF_PROFILE")
-        if signoff_raw_env is None or not str(signoff_raw_env).strip():
-            signoff_profile = "development" if env_name in _DEV_ENVIRONMENTS else "production"
-        else:
-            raw_signoff = str(signoff_raw_env).strip().lower()
-            if raw_signoff in {"customer_pilot", "pilot"}:
-                signoff_profile = "customer_pilot"
-            elif raw_signoff in {"customer_pilot_demo", "pilot_demo"}:
-                signoff_profile = "customer_pilot_demo"
-            elif raw_signoff in {"moscow_agr_2026", "moscow_agr", "agr_2026"}:
-                signoff_profile = "moscow_agr_2026"
-            elif raw_signoff in {"production", "prod"}:
-                signoff_profile = "production"
-            elif raw_signoff in {"fixture", "fixtures"}:
-                signoff_profile = "fixture"
-            else:
-                signoff_profile = "development"
+        # RTA-01: an unknown spelling stops the boot instead of falling back to development.
+        try:
+            signoff_profile: str = resolve_signoff_profile(
+                os.getenv("AEROBIM_SIGNOFF_PROFILE"),
+                default="development" if env_name in _DEV_ENVIRONMENTS else "production",
+            )
+        except UnknownSignOffProfileError as exc:
+            raise RuntimeError(f"AEROBIM_SIGNOFF_PROFILE: {exc}") from exc
         # Non-dev deployments must not soft-open Shared-gate via development/fixture/demo.
-        if env_name not in _DEV_ENVIRONMENTS and signoff_profile in {
-            "development",
-            "fixture",
-            "customer_pilot_demo",
-            "moscow_agr_2026",
-        }:
+        if env_name not in _DEV_ENVIRONMENTS and signoff_profile in (
+            SOFT_PROFILES | HONEST_SCOPE_PROFILES
+        ):
             raise RuntimeError(
                 f"AEROBIM_SIGNOFF_PROFILE={signoff_profile!r} is not allowed when "
                 f"AEROBIM_ENV={env_name!r}; use 'production' or 'customer_pilot'"
             )
-        profile_gate = signoff_profile in {"customer_pilot", "production"}
-        demo_gate = signoff_profile in {"customer_pilot_demo", "moscow_agr_2026"}
+        profile_gate = signoff_profile in CUSTOMER_HARD_PROFILES
+        demo_gate = signoff_profile in HONEST_SCOPE_PROFILES
         assert_cors_origins_safe(origins, hard_profile=profile_gate)
         cors_allow_credentials = _cors_allow_credentials_from_env(origins, env_name=env_name)
         # Pilot/production are fail-closed: env cannot weaken required gates.
@@ -1225,7 +1207,7 @@ class Settings:
                 or "json_schema",
                 llm_base_url=settings.llm_base_url or "https://llm.api.cloud.yandex.net/v1",
             )
-        if settings.signoff_profile in {"customer_pilot", "production"}:
+        if settings.signoff_profile in CUSTOMER_HARD_PROFILES:
             if settings.oidc_bff_phase3_credentials_configured():
                 raise RuntimeError(
                     "OIDC BFF Phase 3 is lab-only; unset AEROBIM_OIDC_BFF_* "
@@ -1239,13 +1221,7 @@ class Settings:
             settings = replace(settings, cors_allow_credentials=True)
         if settings.llm_local_enabled and not settings.llm_local_ready():
             if (
-                settings.signoff_profile
-                in {
-                    "customer_pilot",
-                    "customer_pilot_demo",
-                    "moscow_agr_2026",
-                    "production",
-                }
+                settings.signoff_profile in CLOSED_EGRESS_PROFILES
                 or settings.customer_pack_llm_egress_denied
             ):
                 # Profile / customer-pack deny hard-disables advisory egress;

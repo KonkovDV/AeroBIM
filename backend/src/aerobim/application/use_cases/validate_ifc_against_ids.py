@@ -7,6 +7,7 @@ from uuid import uuid4
 
 from aerobim.application.services.capability_policy import build_signoff_policy
 from aerobim.application.services.package_outcome import compute_package_outcome
+from aerobim.core.config.signoff_profiles import SOFT_PROFILES
 from aerobim.domain.models import (
     CapabilityState,
     CapabilityStatus,
@@ -142,7 +143,7 @@ class ValidateIfcAgainstIdsUseCase:
             policy=self._signoff_policy,
         )
         passed = summary_passed_from_outcome(outcome)
-        soft_profile = self._signoff_policy.profile in {"development", "fixture"}
+        soft_profile = self._signoff_policy.profile in SOFT_PROFILES
         report = ValidationReport(
             report_id=uuid4().hex,
             request_id=request.request_id,

@@ -33,6 +33,7 @@ from aerobim.application.services.mep_scope_probe import MepScopeProbe
 from aerobim.application.services.package_ingestion import PackageIngestionService
 from aerobim.application.services.remark_enricher import RemarkEnricher
 from aerobim.application.services.signature_audit_runner import SignatureAuditRunner
+from aerobim.core.config.signoff_profiles import CUSTOMER_HARD_PROFILES, HONEST_SCOPE_PROFILES
 from aerobim.domain.annotation_ifc_matching import AnnotationIfcLink
 from aerobim.domain.architecture import Contour
 from aerobim.domain.llm_advisory import LlmProvider
@@ -157,8 +158,8 @@ class AnalyzeProjectPackageUseCase:
         self._signoff_profile = signoff_profile
         _valid_severities = {"error", "warning", "info"}
         # Hard profiles always escalate cross-doc contradictions to ERROR (RTATOM-G05).
-        hard_profile = signoff_profile in {"customer_pilot", "production"}
-        demo_profile = signoff_profile in {"customer_pilot_demo", "moscow_agr_2026"}
+        hard_profile = signoff_profile in CUSTOMER_HARD_PROFILES
+        demo_profile = signoff_profile in HONEST_SCOPE_PROFILES
         effective_cross_doc = "error" if hard_profile or demo_profile else cross_doc_severity
         self._cross_doc_severity = Severity(
             effective_cross_doc if effective_cross_doc in _valid_severities else "warning"
@@ -471,7 +472,7 @@ class AnalyzeProjectPackageUseCase:
             require_bsi_schema=self._require_bsi_schema,
             raster_analyzer_configured=self._raster_drawing_analyzer is not None,
         )
-        if self._signoff_profile in {"customer_pilot_demo", "moscow_agr_2026"}:
+        if self._signoff_profile in HONEST_SCOPE_PROFILES:
             return apply_demo_scope_honesty(assembled, profile=self._signoff_profile)
         return assembled
 
