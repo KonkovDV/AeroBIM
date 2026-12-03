@@ -61,8 +61,27 @@ def _build_app():
     return app
 
 
+def _without_duplicate_binary_format(node: object) -> object:
+    """Drop ``format: binary`` where ``contentMediaType`` already marks a file.
+
+    FastAPI 0.165.1 writes an upload field both ways; earlier releases wrote
+    ``contentMediaType`` alone. The field is the same file upload either way,
+    and the README install (newest FastAPI) and the lock (older FastAPI) must
+    compare against one snapshot. A lone ``format: binary`` stays.
+    """
+    if isinstance(node, dict):
+        out = {key: _without_duplicate_binary_format(value) for key, value in node.items()}
+        if "contentMediaType" in out and out.get("format") == "binary":
+            del out["format"]
+        return out
+    if isinstance(node, list):
+        return [_without_duplicate_binary_format(item) for item in node]
+    return node
+
+
 def _normalized_openapi(app) -> str:
-    return json.dumps(app.openapi(), ensure_ascii=False, indent=2, sort_keys=True)
+    schema = _without_duplicate_binary_format(app.openapi())
+    return json.dumps(schema, ensure_ascii=False, indent=2, sort_keys=True)
 
 
 def _operations(schema: dict) -> set[str]:
@@ -107,6 +126,17 @@ class OpenApiSnapshotTests(unittest.TestCase):
             f"If this change is intentional, regenerate with "
             f"{UPDATE_ENV}=1 and commit the snapshot diff."
         )
+
+    def test_only_a_duplicate_binary_format_is_dropped(self) -> None:
+        # The two spellings of one upload field (FastAPI 0.165.0 and 0.165.1).
+        older = {"contentMediaType": "application/octet-stream", "type": "string"}
+        newer = {**older, "format": "binary"}
+        schema = {"properties": {"file": newer, "blob": {"format": "binary", "type": "string"}}}
+        self.assertEqual(
+            _without_duplicate_binary_format(schema),
+            {"properties": {"file": older, "blob": {"format": "binary", "type": "string"}}},
+        )
+        self.assertEqual(_without_duplicate_binary_format([newer]), [older])
 
     def test_openapi_version_matches_installed_package(self) -> None:
         from importlib.metadata import version as pkg_version
