@@ -52,6 +52,9 @@ export const RU_COPY = {
   exportPdf: "PDF (черновик покрытия)",
   exportPdfHint: "Простой PDF карты покрытия, не ГОСТ-отчёт и не СОД.",
   exportInProgress: "Выгружаем…",
+  exportBundle: "ZIP: все форматы",
+  exportBundleHint:
+    "ZIP собирает JSON, HTML, PDF и BCF из одного чтения журнала решений и кладёт рядом манифест с SHA-256 каждого файла. Отдельные выгрузки могут застать журнал в разные моменты.",
   exportFailed: (detail: string) => `Экспорт не удался: ${detail}`,
   exportFailedGeneric: "неизвестная ошибка",
   xlsxNotMvp: "XLSX нет на MVP",

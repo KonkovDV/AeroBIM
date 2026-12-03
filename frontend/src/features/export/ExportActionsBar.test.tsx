@@ -59,6 +59,7 @@ describe("ExportActionsBar", () => {
     expect(screen.getByRole("button", { name: "BCF" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "BCF 3.0" })).toBeTruthy();
     expect(screen.getByRole("button", { name: UI_COPY.exportPdf })).toBeTruthy();
+    expect(screen.getByRole("button", { name: UI_COPY.exportBundle })).toBeTruthy();
     // UI3 P0.2: XLSX не рендерим вовсе — эндпоинта нет, фальшивый успех хуже отсутствия.
     expect(screen.queryByRole("button", { name: /XLSX/i })).toBeNull();
   });
@@ -156,6 +157,17 @@ describe("ExportActionsBar", () => {
     await waitFor(() => {
       expect(downloadExportMock).toHaveBeenCalledWith("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "bcf", {
         bcfVersion: "3.0",
+      });
+    });
+  });
+
+  it("downloads every format from one snapshot as the bundle (plan P1.1)", async () => {
+    render(<ExportActionsBar reportId="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" />);
+    expect(screen.getByText(UI_COPY.exportBundleHint)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: UI_COPY.exportBundle }));
+    await waitFor(() => {
+      expect(downloadExportMock).toHaveBeenCalledWith("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "bundle", {
+        bcfVersion: undefined,
       });
     });
   });

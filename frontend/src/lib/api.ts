@@ -293,7 +293,15 @@ export async function fetchAuthSession(): Promise<AuthBffSession | null> {
   }
 }
 
-export type ExportFormat = "json" | "html" | "bcf" | "pdf";
+export type ExportFormat = "json" | "html" | "bcf" | "pdf" | "bundle";
+
+const EXPORT_FILE_SUFFIX: Record<ExportFormat, string> = {
+  json: ".json",
+  html: ".html",
+  bcf: ".bcfzip",
+  pdf: ".pdf",
+  bundle: "-bundle.zip",
+};
 
 export function buildExportUrl(
   reportId: string,
@@ -305,6 +313,10 @@ export function buildExportUrl(
     return `${url}?version=${options.bcfVersion}`;
   }
   return url;
+}
+
+export function exportFileName(reportId: string, format: ExportFormat): string {
+  return `aerobim-report-${reportId}${EXPORT_FILE_SUFFIX[format]}`;
 }
 
 export function buildReportIfcSourceUrl(reportId: string): string {
@@ -469,8 +481,7 @@ export async function downloadExport(
   if (!response.ok) {
     throw await failedResponseError(response);
   }
-  const extension = format === "bcf" ? "bcfzip" : format;
-  await saveResponseDownload(response, `aerobim-report-${reportId}.${extension}`);
+  await saveResponseDownload(response, exportFileName(reportId, format));
 }
 
 export type ReviewEventType =

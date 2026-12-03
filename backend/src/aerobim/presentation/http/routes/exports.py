@@ -1,5 +1,6 @@
-"""Report export routes: JSON, HTML, BCF ZIP and OpenCDE BCF API push."""
+"""Report export routes: JSON, HTML, PDF, BCF ZIP, the bundle of all four and BCF API push."""
 
+from collections.abc import Sequence
 from dataclasses import asdict
 from typing import Annotated, Any
 
@@ -8,7 +9,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, Response
 
 from aerobim.core.di.tokens import Tokens
 from aerobim.domain.check_coverage import coverage_from_report, derive_report_scope
-from aerobim.domain.models import ValidationReport
+from aerobim.domain.models import ReviewEvent, ValidationReport
 from aerobim.domain.object_acl import AuthPrincipal
 from aerobim.presentation.http.context import (
     BCF_PROJECT_ID_RE,
@@ -18,6 +19,11 @@ from aerobim.presentation.http.context import (
 from aerobim.presentation.http.errors import (
     public_export_unavailable_detail,
     public_not_found_detail,
+)
+from aerobim.presentation.http.export_bundle import (
+    BundleFile,
+    build_export_bundle,
+    bundle_manifest,
 )
 from aerobim.presentation.http.report_html import render_report_html
 from aerobim.presentation.http.report_pdf import render_report_pdf_bytes
@@ -75,8 +81,52 @@ def _overlay_export_locale(
     return data
 
 
+def _bcf_version(version: str | None) -> str:
+    normalized = (version or "").strip()
+    if normalized in {"3", "3.0"}:
+        return "3.0"
+    if normalized in {"2.1", "2"}:
+        return "2.1"
+    raise HTTPException(status_code=400, detail="Unsupported BCF version (use 2.1 or 3.0)")
+
+
+def _bcf_bytes(
+    report: ValidationReport,
+    review_events: Sequence[ReviewEvent] | None,
+    version: str,
+) -> bytes:
+    events = tuple(review_events or ())
+    if version == "3.0":
+        from aerobim.infrastructure.adapters.bcf3_exporter import export_bcf3
+
+        return export_bcf3(report, review_events=events)
+    from aerobim.infrastructure.adapters.bcf_report_exporter import export_bcf
+
+    return export_bcf(report, review_events=events)
+
+
 def build_exports_router(ctx: ApiContext) -> APIRouter:
     router = APIRouter()
+
+    # Every export renders from a review snapshot read once by its caller, so
+    # the bundle can hand one snapshot to all four formats.
+    def json_payload(
+        report: ValidationReport,
+        review_events: Sequence[ReviewEvent] | None,
+        locale: str,
+    ) -> dict[str, Any]:
+        data = ctx.serialize_public_report(report, include_review=True, review_events=review_events)
+        return _overlay_export_locale(report, data, locale)
+
+    def document_payload(
+        report: ValidationReport,
+        review_events: Sequence[ReviewEvent] | None,
+        locale: str,
+    ) -> dict[str, Any]:
+        data = ctx.serialize_public_report(report, include_review=True, review_events=review_events)
+        scope = derive_report_scope(report)
+        data["coverage"] = coverage_from_report(report, scope=scope).to_dict(report=report)
+        return _overlay_export_locale(report, data, locale)
 
     @router.get("/v1/reports/{report_id}/export/json")
     def export_report_json(
@@ -87,9 +137,7 @@ def build_exports_router(ctx: ApiContext) -> APIRouter:
         ctx.validate_report_id(report_id)
         report = ctx.load_authorized_report(report_id, principal)
         chosen = _parse_export_locale(locale)
-        payload = _overlay_export_locale(
-            report, ctx.serialize_public_report(report, include_review=True), chosen
-        )
+        payload = json_payload(report, ctx.review_events_snapshot(report_id), chosen)
         return JSONResponse(
             content=payload,
             headers={"Content-Disposition": attachment_content_disposition(f"{report_id}.json")},
@@ -105,10 +153,7 @@ def build_exports_router(ctx: ApiContext) -> APIRouter:
         ctx.validate_report_id(report_id)
         report = ctx.load_authorized_report(report_id, principal)
         chosen = _parse_export_locale(locale)
-        data: dict[str, Any] = ctx.serialize_public_report(report, include_review=True)
-        scope = derive_report_scope(report)
-        data["coverage"] = coverage_from_report(report, scope=scope).to_dict(report=report)
-        data = _overlay_export_locale(report, data, chosen)
+        data = document_payload(report, ctx.review_events_snapshot(report_id), chosen)
         if against:
             ctx.validate_report_id(against)
             if against == report_id:
@@ -132,10 +177,7 @@ def build_exports_router(ctx: ApiContext) -> APIRouter:
         ctx.validate_report_id(report_id)
         report = ctx.load_authorized_report(report_id, principal)
         chosen = _parse_export_locale(locale)
-        data: dict[str, Any] = ctx.serialize_public_report(report, include_review=True)
-        scope = derive_report_scope(report)
-        data["coverage"] = coverage_from_report(report, scope=scope).to_dict(report=report)
-        data = _overlay_export_locale(report, data, chosen)
+        data = document_payload(report, ctx.review_events_snapshot(report_id), chosen)
         pdf_bytes = render_report_pdf_bytes(report_id, data, locale=chosen)
         return Response(
             content=pdf_bytes,
@@ -157,30 +199,62 @@ def build_exports_router(ctx: ApiContext) -> APIRouter:
         """
         ctx.validate_report_id(report_id)
         report = ctx.load_authorized_report(report_id, principal)
-        review_events = ()
-        if ctx.container.is_registered(Tokens.REVIEW_EVENT_STORE):
-            review_events = tuple(
-                ctx.container.resolve(Tokens.REVIEW_EVENT_STORE).list_for_report(report_id)
-            )
-        normalized = (version or "").strip()
-        if normalized in {"3", "3.0"}:
-            from aerobim.infrastructure.adapters.bcf3_exporter import export_bcf3
-
-            bcf_bytes = export_bcf3(report, review_events=review_events)
-        elif normalized in {"2.1", "2"}:
-            from aerobim.infrastructure.adapters.bcf_report_exporter import export_bcf
-
-            bcf_bytes = export_bcf(report, review_events=review_events)
-        else:
-            raise HTTPException(
-                status_code=400,
-                detail="Unsupported BCF version (use 2.1 or 3.0)",
-            )
-
+        chosen_version = _bcf_version(version)
+        bcf_bytes = _bcf_bytes(report, ctx.review_events_snapshot(report_id), chosen_version)
         return Response(
             content=bcf_bytes,
             media_type="application/x-bcfzip",
             headers={"Content-Disposition": attachment_content_disposition(f"{report_id}.bcf")},
+        )
+
+    @router.get("/v1/reports/{report_id}/export/bundle", response_model=None)
+    def export_report_bundle(
+        report_id: str,
+        principal: Annotated[AuthPrincipal, Depends(ctx.require_bearer_auth)],
+        locale: str = Query("ru"),
+        bcf_version: str = Query("2.1"),
+    ) -> Response:
+        """JSON, HTML, PDF and BCF of one report from one review snapshot, with a manifest.
+
+        Each file is rendered by the same code as its own export route, from
+        one read of the review history; four separate requests can each see a
+        different history. ``manifest.json`` holds the SHA-256 of every file.
+        """
+        ctx.validate_report_id(report_id)
+        report = ctx.load_authorized_report(report_id, principal)
+        chosen = _parse_export_locale(locale)
+        chosen_version = _bcf_version(bcf_version)
+        events = ctx.review_events_snapshot(report_id)
+        json_body = JSONResponse(content=json_payload(report, events, chosen)).body
+        html = render_report_html(
+            report_id, document_payload(report, events, chosen), locale=chosen
+        )
+        pdf = render_report_pdf_bytes(
+            report_id, document_payload(report, events, chosen), locale=chosen
+        )
+        files = (
+            BundleFile(f"{report_id}.json", "application/json", bytes(json_body)),
+            BundleFile(f"{report_id}.html", "text/html; charset=utf-8", html.encode("utf-8")),
+            BundleFile(f"{report_id}.pdf", "application/pdf", pdf),
+            BundleFile(
+                f"{report_id}.bcf",
+                "application/x-bcfzip",
+                _bcf_bytes(report, events, chosen_version),
+            ),
+        )
+        manifest = bundle_manifest(
+            report,
+            files,
+            review_events=events or (),
+            locale=chosen,
+            bcf_version=chosen_version,
+        )
+        return Response(
+            content=build_export_bundle(files, manifest),
+            media_type="application/zip",
+            headers={
+                "Content-Disposition": attachment_content_disposition(f"{report_id}-bundle.zip")
+            },
         )
 
     @router.post("/v1/reports/{report_id}/export/bcf-api/push")

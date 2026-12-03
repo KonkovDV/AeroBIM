@@ -1,8 +1,8 @@
 ---
 title: "Remediation plan P0-P2 — evidence before features"
 status: active
-version: "1.2.2"
-last_updated: "2026-10-18"
+version: "1.2.3"
+last_updated: "2026-12-03"
 claim_boundary: >
   Planning document only. Nothing here is customer acceptance, product
   accuracy, SLA evidence, CDE import, or a contractual commitment.
@@ -76,7 +76,7 @@ Misquoting our own evidence is the fastest way to lose a technical reviewer.
    BCF from the same report and review events, with a manifest and a SHA-256
    per artifact. Acceptance: a single request returns a bundle whose files
    agree on report id, revision and review history; PDF verification asserts
-   extracted text, not raw bytes.
+   extracted text, not raw bytes. Delivered: `GET /v1/reports/{id}/export/bundle`, probe `backend/tests/test_export_bundle_atomic.py`.
 2. **Durable worker and queue (delivered at-least-once; per-job sandbox open).**
    `aerobim.worker` with Redis `BLMOVE`, explicit leases/heartbeats, retries and
    `DEAD_LETTER` replaced in-process `BackgroundTasks`. Remaining P1 hardening:

@@ -296,6 +296,7 @@ $$
 | `GET` | `/v1/reports/{id}/drawing-assets/{asset_id}/preview` | Сохранённое превью листа |
 | `GET` | `/v1/reports/{id}/revision-diff` | Дельта находок между двумя отчётами |
 | `GET` | `/v1/reports/{id}/export/{json,html,pdf,bcf}` | Выгрузка; `?version=3` — BCF 3.0 |
+| GET | /v1/reports/{id}/export/bundle | ZIP с выгрузками JSON, HTML, PDF и BCF по одному чтению журнала решений и манифест SHA-256 |
 | `POST` | `/v1/reports/{id}/export/bcf-api/push` | Экспериментальная отправка в хаб OpenCDE BCF API |
 | `POST` | `/v1/reports/{id}/review-events` | Решение эксперта ложится в журнал. Общий токен API только открывает, сортирует и эскалирует. Решение и любое событие по уже решённой находке требуют ревьюера |
 | `GET` | `/v1/reports/{id}/review-events` | История HITL |

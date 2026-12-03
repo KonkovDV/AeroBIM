@@ -2407,6 +2407,80 @@
         "summary": "Push Report Bcf Api"
       }
     },
+    "/v1/reports/{report_id}/export/bundle": {
+      "get": {
+        "description": "JSON, HTML, PDF and BCF of one report from one review snapshot, with a manifest.\n\nEach file is rendered by the same code as its own export route, from\none read of the review history; four separate requests can each see a\ndifferent history. ``manifest.json`` holds the SHA-256 of every file.",
+        "operationId": "export_report_bundle_v1_reports__report_id__export_bundle_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "report_id",
+            "required": true,
+            "schema": {
+              "title": "Report Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "locale",
+            "required": false,
+            "schema": {
+              "default": "ru",
+              "title": "Locale",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "bcf_version",
+            "required": false,
+            "schema": {
+              "default": "2.1",
+              "title": "Bcf Version",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Export Report Bundle"
+      }
+    },
     "/v1/reports/{report_id}/export/html": {
       "get": {
         "operationId": "export_report_html_v1_reports__report_id__export_html_get",

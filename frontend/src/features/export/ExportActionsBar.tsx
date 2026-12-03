@@ -19,6 +19,7 @@ const EXPORT_ACTIONS: readonly LabelledExportRequest[] = [
   { format: "json", label: "JSON" },
   { format: "bcf", label: "BCF" },
   { format: "bcf", bcfVersion: "3.0", label: "BCF 3.0" },
+  { format: "bundle", label: UI_COPY.exportBundle },
 ];
 
 /**
@@ -101,6 +102,7 @@ export default function ExportActionsBar({
           {UI_COPY.exportPdfHint}
         </p>
         <p className="compact-copy">{UI_COPY.exportSavedOnlyHint}</p>
+        <p className="compact-copy">{UI_COPY.exportBundleHint}</p>
         {showLimits ? <p className="compact-copy">{UI_COPY.xlsxNotMvp}</p> : null}
       </aside>
       {errorKind ? (

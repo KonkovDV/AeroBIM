@@ -12,6 +12,7 @@ annotations`` here: FastAPI must evaluate dependency annotations at runtime.
 
 import re as _re
 import secrets
+from collections.abc import Sequence
 from dataclasses import asdict
 from pathlib import Path
 from typing import Annotated, Any
@@ -36,6 +37,7 @@ from aerobim.domain.models import (
     AnalyzeProjectPackageJob,
     DrawingAsset,
     RequirementSource,
+    ReviewEvent,
     SourceKind,
     ValidationReport,
     ValidationRequest,
@@ -601,9 +603,24 @@ class ApiContext:
             "loin_information_level": loin.information_level,
         }
 
+    def review_events_snapshot(self, report_id: str) -> tuple[ReviewEvent, ...] | None:
+        """One read of the review history; None when no review store is wired."""
+        if not self.container.is_registered(Tokens.REVIEW_EVENT_STORE):
+            return None
+        return tuple(self.container.resolve(Tokens.REVIEW_EVENT_STORE).list_for_report(report_id))
+
     def serialize_public_report(
-        self, report: ValidationReport, *, include_review: bool = False
+        self,
+        report: ValidationReport,
+        *,
+        include_review: bool = False,
+        review_events: Sequence[ReviewEvent] | None = None,
     ) -> dict[str, Any]:
+        """Public payload of a stored report.
+
+        ``review_events`` is a snapshot the caller already read. Without it the
+        review store is read here, so two calls may see two histories.
+        """
         data = asdict(report)
         data.pop("ifc_path", None)
         data.pop("ifc_object_key", None)
@@ -617,12 +634,12 @@ class ApiContext:
             self._enrich_issue_export(issue) if isinstance(issue, dict) else issue
             for issue in data.get("issues", ())
         ]
-        if include_review and self.container.is_registered(Tokens.REVIEW_EVENT_STORE):
+        events = review_events
+        if include_review and events is None:
+            events = self.review_events_snapshot(report.report_id)
+        if include_review and events is not None:
             from aerobim.domain.review_projection import attach_review_projection
 
-            events = self.container.resolve(Tokens.REVIEW_EVENT_STORE).list_for_report(
-                report.report_id
-            )
             data["issues"] = attach_review_projection(list(data.get("issues") or []), events)
             data["issues"] = [
                 self._enrich_issue_export(issue) if isinstance(issue, dict) else issue
