@@ -2,21 +2,13 @@
 <p align="center">
   <img src="AeroBIM.png" alt="AeroBIM" width="420">
   <br><br>
-  <b>Presentation · 7 slides</b>
+  <b>Presentation · 3 slides, 30 seconds</b>
   <br><br>
-  <a href="submission/03-presentation/AeroBIM.pptx"><img src="https://img.shields.io/badge/PowerPoint-.pptx-D24726?style=for-the-badge&logo=microsoftpowerpoint&logoColor=white" alt="PowerPoint"></a>
+  <a href="presentation/AeroBIM-pitch.pptx"><img src="https://img.shields.io/badge/PowerPoint-.pptx-D24726?style=for-the-badge&logo=microsoftpowerpoint&logoColor=white" alt="PowerPoint"></a>
   &nbsp;
-  <a href="submission/03-presentation/AeroBIM.pdf"><img src="https://img.shields.io/badge/PDF-.pdf-B30B00?style=for-the-badge&logo=adobeacrobatreader&logoColor=white" alt="PDF"></a>
+  <a href="presentation/AeroBIM-pitch.pdf"><img src="https://img.shields.io/badge/PDF-.pdf-B30B00?style=for-the-badge&logo=adobeacrobatreader&logoColor=white" alt="PDF"></a>
   <br><br>
-  <a href="submission/03-presentation/demo_day_slides.md"><b>Slide text</b></a>
-  <br><br>
-  <b>Full deck · 43 slides</b>
-  <br><br>
-  <a href="submission/03-presentation/AeroBIM-full.pptx"><img src="https://img.shields.io/badge/PowerPoint-full-D24726?style=for-the-badge&logo=microsoftpowerpoint&logoColor=white" alt="PowerPoint full"></a>
-  &nbsp;
-  <a href="submission/03-presentation/AeroBIM-full.pdf"><img src="https://img.shields.io/badge/PDF-full-B30B00?style=for-the-badge&logo=adobeacrobatreader&logoColor=white" alt="PDF full"></a>
-  <br><br>
-  <a href="submission/03-presentation/AeroBIM-full.md"><b>Full deck text</b></a>
+  <a href="presentation/README.md"><b>Slide text and script (Russian)</b></a>
 </p>
 
 # AeroBIM
@@ -37,7 +29,7 @@ Three shelves. AeroBIM is the one where the files meet.
 
 | Shelf | What it does | Its job |
 |---|---|---|
-| CDE (10D, Pilot-BIM, Sarex) | Presence, route, versions | Carries the pack through the life of the project |
+| CDE (Pilot-BIM, Vitro-CAD, Sarex) | Presence, route, versions | Carries the pack through the life of the project |
 | Model checker (Tangl, Solibri) | Model, attributes, clashes in the authoring environment | Looks inside the model |
 | **Pack gateway (AeroBIM)** | Cross-file check; the acceptance profile is IDS | Holds the seam: model, sheet, schedule, calculation |
 
@@ -543,7 +535,8 @@ frontend/     Review shell (Vite + React; IFC 3D viewer)
 samples/      IFC, IDS, drawing and specification fixtures
 docs/         Documentation and evidence
 audit/        Blocker register
-submission/   Presentations: 7 slides and the full 43-slide deck
+presentation/ 30-second deck: PPTX, PDF, text and script
+submission/   Archive of earlier materials
 ```
 
 CI pass counts:
@@ -557,9 +550,8 @@ tests_passed: backend=4144, frontend=430; commit 8315a7f1e639; see docs/evidence
 
 | Topic | Document |
 |---|---|
-| Presentation | [PowerPoint, 7 slides](submission/03-presentation/AeroBIM.pptx) · [PDF](submission/03-presentation/AeroBIM.pdf) · [slide text](submission/03-presentation/demo_day_slides.md) |
-| Full deck | [PowerPoint, 43 slides](submission/03-presentation/AeroBIM-full.pptx) · [PDF](submission/03-presentation/AeroBIM-full.pdf) · [text](submission/03-presentation/AeroBIM-full.md) |
-| Slide numbers | [how the numbers were taken](submission/05-additional/README.md) |
+| Presentation | [PowerPoint, 3 slides](presentation/AeroBIM-pitch.pptx) · [PDF](presentation/AeroBIM-pitch.pdf) · [text and 30-second script, Russian](presentation/README.md) |
+| Slide numbers | [where the numbers come from](presentation/README.md#откуда-цифры) |
 | Decisions | [ADR-001 verdict](docs/architecture/ADR-001-verdict-ownership-2026.md) · [ADR-005 customer data](docs/architecture/ADR-005-customer-data-handling-2026.md) · [ADR-006 evaluation](docs/architecture/ADR-006-evaluation-harness-benchmark.md) · [ADR-007 regulatory model](docs/architecture/ADR-007-regulatory-information-model.md) · [all](docs/architecture/) |
 | Numbers in the pack | [calculation evidence](docs/calculation-evidence-boundary-2026.md) |
 | PDF text layer | [how a line, a hidden glyph and a stamp caption are read](docs/extraction-integrity-2026.md) |

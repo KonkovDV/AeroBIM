@@ -34,6 +34,7 @@ _ALLOW_FILE_REGISTRY = _REPO / "audit" / "claims_allow_file_registry.json"
 _SCAN_ROOTS = (
     _REPO / "README.md",
     _REPO / "README.ru.md",
+    _REPO / "presentation",
     _REPO / "frontend" / "src",
     _REPO / "docs" / "docs.md",
     _REPO / "docs" / "partners",

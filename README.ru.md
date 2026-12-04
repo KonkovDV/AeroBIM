@@ -2,21 +2,13 @@
 <p align="center">
   <img src="AeroBIM.png" alt="AeroBIM" width="420">
   <br><br>
-  <b>Презентация · 7 слайдов</b>
+  <b>Презентация · 3 слайда, 30 секунд</b>
   <br><br>
-  <a href="submission/03-presentation/AeroBIM.pptx"><img src="https://img.shields.io/badge/PowerPoint-.pptx-D24726?style=for-the-badge&logo=microsoftpowerpoint&logoColor=white" alt="PowerPoint"></a>
+  <a href="presentation/AeroBIM-pitch.pptx"><img src="https://img.shields.io/badge/PowerPoint-.pptx-D24726?style=for-the-badge&logo=microsoftpowerpoint&logoColor=white" alt="PowerPoint"></a>
   &nbsp;
-  <a href="submission/03-presentation/AeroBIM.pdf"><img src="https://img.shields.io/badge/PDF-.pdf-B30B00?style=for-the-badge&logo=adobeacrobatreader&logoColor=white" alt="PDF"></a>
+  <a href="presentation/AeroBIM-pitch.pdf"><img src="https://img.shields.io/badge/PDF-.pdf-B30B00?style=for-the-badge&logo=adobeacrobatreader&logoColor=white" alt="PDF"></a>
   <br><br>
-  <a href="submission/03-presentation/demo_day_slides.md"><b>Текст слайдов</b></a>
-  <br><br>
-  <b>Полная версия · 43 слайда</b>
-  <br><br>
-  <a href="submission/03-presentation/AeroBIM-full.pptx"><img src="https://img.shields.io/badge/PowerPoint-full-D24726?style=for-the-badge&logo=microsoftpowerpoint&logoColor=white" alt="PowerPoint full"></a>
-  &nbsp;
-  <a href="submission/03-presentation/AeroBIM-full.pdf"><img src="https://img.shields.io/badge/PDF-full-B30B00?style=for-the-badge&logo=adobeacrobatreader&logoColor=white" alt="PDF full"></a>
-  <br><br>
-  <a href="submission/03-presentation/AeroBIM-full.md"><b>Текст полной версии</b></a>
+  <a href="presentation/README.md"><b>Текст слайдов и речь</b></a>
 </p>
 
 # AeroBIM
@@ -37,7 +29,7 @@
 
 | Полка | Что делает | Своё дело |
 |---|---|---|
-| СОД (10D, Pilot-BIM, Sarex) | Наличие, маршрут, версии | Ведёт комплект по жизни проекта |
+| СОД (Pilot-BIM, Vitro-CAD, Sarex) | Наличие, маршрут, версии | Ведёт комплект по жизни проекта |
 | Проверка модели (Tangl, Solibri) | Модель, атрибуты, коллизии в среде автора | Смотрит внутрь модели |
 | **Шлюз комплекта (AeroBIM)** | Сверка между файлами; профиль приёмки — IDS | Держит шов: модель, лист, ведомость, расчёт |
 
@@ -438,9 +430,8 @@ presentation/    FastAPI
 
 | Тема | Документ |
 |---|---|
-| Презентация | [PowerPoint, 7 слайдов](submission/03-presentation/AeroBIM.pptx) · [PDF](submission/03-presentation/AeroBIM.pdf) · [текст слайдов](submission/03-presentation/demo_day_slides.md) |
-| Полная версия | [PowerPoint, 43 слайда](submission/03-presentation/AeroBIM-full.pptx) · [PDF](submission/03-presentation/AeroBIM-full.pdf) · [текст](submission/03-presentation/AeroBIM-full.md) |
-| Цифры на слайдах | [как сняты цифры](submission/05-additional/README.md) |
+| Презентация | [PowerPoint, 3 слайда](presentation/AeroBIM-pitch.pptx) · [PDF](presentation/AeroBIM-pitch.pdf) · [текст и речь на 30 секунд](presentation/README.md) |
+| Цифры на слайдах | [откуда цифры](presentation/README.md#откуда-цифры) |
 | Решения | [ADR-001 вердикт](docs/architecture/ADR-001-verdict-ownership-2026.md) · [ADR-005 данные заказчика](docs/architecture/ADR-005-customer-data-handling-2026.md) · [ADR-006 оценка](docs/architecture/ADR-006-evaluation-harness-benchmark.md) · [ADR-007 нормативная модель](docs/architecture/ADR-007-regulatory-information-model.md) · [все](docs/architecture/) |
 | Числа в комплекте | [граница расчётных доказательств](docs/calculation-evidence-boundary-2026.md) |
 | Текстовый слой PDF | [как читаются строка, скрытый знак и подпись штампа](docs/extraction-integrity-2026.md) |
@@ -566,7 +557,8 @@ frontend/     Оболочка ревью (Vite + React; просмотр IFC 3D
 samples/      Учебные комплекты IFC, IDS, чертежей и спецификаций
 docs/         Документация и доказательства
 audit/        Реестр блокеров
-submission/   Презентации: 7 слайдов и полная версия на 43
+presentation/ Презентация на 30 секунд: PPTX, PDF, текст и речь
+submission/   Архив ранних материалов
 ```
 
 Счётчики CI:
