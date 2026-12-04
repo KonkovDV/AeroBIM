@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Review shell (API + Vite). Not the jury CLI. Not Next.js.
+# Review shell (API + Vite). Not the demo CLI. Not Next.js.
 # From the clone root: ./start.sh
 # Vite: 127.0.0.1:5173   API: 127.0.0.1:8080
 set -euo pipefail
@@ -12,8 +12,8 @@ fi
 if [[ -x "$python_win" ]]; then
   exec "$python_win" -m aerobim.tools.run_review_stand "$@"
 fi
-echo "backend/.venv not found. Run ./run-jury.sh first, or from AeroBIM/backend:"
+echo "backend/.venv not found. Run ./run-demo.sh first, or from AeroBIM/backend:"
 echo "  python3.12 -m venv .venv"
 echo "  python -m pip install -e \".[dev,raster]\""
-echo "Review shell needs Node 22.22.2+. Jury CLI does not. customer_go false."
+echo "Review shell needs Node 22.22.2+. Demo CLI does not. customer_go false."
 exit 1

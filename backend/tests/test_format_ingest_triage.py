@@ -8,7 +8,7 @@ from pathlib import Path
 
 from aerobim.domain.checkpoint import CHECKPOINT
 from aerobim.domain.format_ingest_triage import (
-    KT3_RECOMMENDED,
+    RECOMMENDED_INGEST,
     STRATEGY_CLASSES,
     TRIAGE_ROWS,
     format_ingest_triage_snapshot,
@@ -30,9 +30,9 @@ class FormatIngestTriageTests(unittest.TestCase):
         self.assertFalse(snap["is_lira_solver"])
         self.assertFalse(snap["navisworks_stock_ifc_export"])
         self.assertEqual(snap["artifact_type"], "format_ingest_red_team_triage")
-        self.assertEqual(snap["kt3_recommended"]["dwg"], "fail_closed_pdf_same_mark")
+        self.assertEqual(snap["recommended_ingest"]["dwg"], "fail_closed_pdf_same_mark")
         self.assertEqual(len(STRATEGY_CLASSES), 7)
-        self.assertEqual(KT3_RECOMMENDED["lir"], "compare_notes_not_parse")
+        self.assertEqual(RECOMMENDED_INGEST["lir"], "compare_notes_not_parse")
         self.assertEqual(
             snap["kill_count"] + snap["hold_count"] + snap["accept_count"],
             len(TRIAGE_ROWS),

@@ -112,7 +112,7 @@ class PackProbeTests(unittest.TestCase):
             self.assertEqual(main([str(root), str(out)]), 0)
             local = json.loads((out / "pack-local.json").read_text(encoding="utf-8"))
             aggregate = json.loads((out / "pack-aggregate.json").read_text(encoding="utf-8"))
-            tsv = (out / "pack-tracker.tsv").read_text(encoding="utf-8-sig")
+            tsv = (out / "pack-inventory.tsv").read_text(encoding="utf-8-sig")
             self.assertTrue((out / "pack-chat-summary.md").is_file())
         self.assertEqual(len(local), 8)
         self.assertIn("sha256", json.dumps(local))

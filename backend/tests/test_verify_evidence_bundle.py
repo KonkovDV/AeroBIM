@@ -17,7 +17,7 @@ from pathlib import Path
 from aerobim.tools.verify_evidence_bundle import verify_evidence_bundle
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
-_PACK = _REPO_ROOT / "samples" / "benchmarks" / "project-package-techlab-demo.json"
+_PACK = _REPO_ROOT / "samples" / "benchmarks" / "project-package-demo.json"
 
 
 class EvidenceBundleVerifierTests(unittest.TestCase):

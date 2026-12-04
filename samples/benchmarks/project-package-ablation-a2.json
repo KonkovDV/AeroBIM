@@ -9,7 +9,7 @@
   "request": {
     "ifc_path": "samples/ifc/walls-multi-entity.ifc",
     "ids_path": "samples/ids/wall-fire-rating.ids",
-    "requirement_path": "samples/requirements/techlab-fire-safety-rules.txt",
+    "requirement_path": "samples/requirements/demo-fire-safety-rules.txt",
     "technical_spec_path": "samples/requirements/russian-fixture-fire-rating.txt"
   }
 }

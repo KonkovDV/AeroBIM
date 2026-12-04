@@ -19,7 +19,7 @@ CLAIM_BOUNDARY: Final = (
 )
 
 # Dated pin for git. Live trees may grow; names and hashes never enter git.
-# Tracker task SIG-02 still uses the phrase «43 GB» as the assigned title —
+# Task SIG-02 still uses the phrase «43 GB» as the assigned title —
 # that is not this measurement.
 PUBLIC_UNPACK_CENSUS: Final[dict[str, Any]] = {
     "census_date": "2026-08-30",

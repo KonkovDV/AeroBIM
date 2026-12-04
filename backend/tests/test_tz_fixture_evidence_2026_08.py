@@ -52,7 +52,7 @@ class DrawingOverlayEvidenceTests(unittest.TestCase):
             / "samples"
             / "demo"
             / "vertical-slice-2026-08-11"
-            / "techlab-a101-wall-thickness.pdf"
+            / "a101-wall-thickness.pdf"
         )
         if not pdf.is_file():
             self.skipTest("vertical-slice PDF missing")

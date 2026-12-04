@@ -9,7 +9,7 @@ the pilot target is a small Kimi-VL served by **vLLM** (tier C), not the
 
 - ``kimi-k3`` API fixes sampling ("cannot be modified") → we do NOT send
   ``temperature`` (sending it would be misleading); reproducibility for the
-  МИК act comes from snapshot pin + full request/response logging + golden-hash
+  acceptance act comes from snapshot pin + full request/response logging + golden-hash
   replay, recorded as ``determinism_basis="sampling_fixed_by_service"``. It also
   supports strict ``json_schema`` and top-level ``reasoning_effort``, and may run
   a billable built-in web-search → we disable server tools explicitly.

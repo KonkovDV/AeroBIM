@@ -31,7 +31,7 @@ TRIAGE_ROWS: Final[tuple[dict[str, str], ...]] = (
     {
         "id": "RT-PACK-43GB",
         "verdict": "KILL",
-        "attack": "Quote the tracker title 43 GB as this measurement or as processed",
+        "attack": "Quote the assigned title 43 GB as this measurement or as processed",
         "brake": "43 GB is the assigned task title; live unpack is a different count",
     },
     {
@@ -68,7 +68,7 @@ TRIAGE_ROWS: Final[tuple[dict[str, str], ...]] = (
         "id": "RT-PACK-STD-DEFECT",
         "verdict": "KILL",
         "attack": "The corporate Standard tree is a PD defect list",
-        "brake": "TechLab task 2 carrier; customer_confirmed_patterns 0",
+        "brake": "Standard tree is a carrier; customer_confirmed_patterns 0",
     },
     {
         "id": "RT-PACK-MAX-EVIDENCE",
@@ -109,13 +109,13 @@ TRIAGE_ROWS: Final[tuple[dict[str, str], ...]] = (
     {
         "id": "RT-PACK-MEETS",
         "verdict": "KILL",
-        "attack": "Family facts license Meets/Does-not on the seven TechLab tasks",
+        "attack": "Family facts license Meets/Does-not on the seven pilot tasks",
         "brake": "seven_task_criterion Uncertain; detected_count 0",
     },
     {
         "id": "RT-PACK-HASH-GIT",
         "verdict": "KILL",
-        "attack": "Commit pack-local.json / pack-tracker.tsv (names and sha256)",
+        "attack": "Commit pack-local.json / pack-inventory.tsv (names and sha256)",
         "brake": "OA-9; require_local_only_output; names_in_git False",
     },
     {
@@ -139,7 +139,7 @@ TRIAGE_ROWS: Final[tuple[dict[str, str], ...]] = (
     {
         "id": "RT-PACK-OA9-SHARE",
         "verdict": "HOLD",
-        "attack": "Paste name-free aggregates to the tracker chat before OA-9 reply",
+        "attack": "Paste name-free aggregates to a shared chat before OA-9 reply",
         "brake": "Owner pastes after written data regime; git already has census pins",
     },
     {

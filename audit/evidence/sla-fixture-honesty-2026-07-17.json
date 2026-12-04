@@ -2,7 +2,7 @@
   "artifact_type": "customer_package_sla",
   "schema_version": "1.2.0",
   "generated_at": "2026-07-16T21:23:07.116448+00:00",
-  "customer_reference": "https://i.moscow/techlab",
+  "customer_reference": "pilot SLA target (30 min per package)",
   "sla_target_minutes": 30.0,
   "sla_pass": true,
   "max_minutes_observed": 0.0096,

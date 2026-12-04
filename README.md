@@ -120,10 +120,10 @@ git clone https://github.com/KonkovDV/AeroBIM.git
 cd AeroBIM\backend
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -e ".[dev,raster]"
-.\.venv\Scripts\python.exe -m aerobim.tools.run_kt3_jury
+.\.venv\Scripts\python.exe -m aerobim.tools.run_fixture_demo
 ```
 
-Or double-click `run-jury.bat` at the **clone root** (quotes around the extra are inside the file; Node is not required). Do not run `python -m aerobim...` with the system interpreter — the package will be missing. Diagnostics: `.\check-launch.bat`.
+Or double-click `run-demo.bat` at the **clone root** (quotes around the extra are inside the file; Node is not required). Do not run `python -m aerobim...` with the system interpreter — the package will be missing. Diagnostics: `.\check-launch.bat`.
 
 `summary.passed=false` on the fixture pack means the planted defects were found. The last line of the output is JSON with `"passed": false`, `"jury_rule_id": "REQ-FIRE-001"` and `"jury_ifc_guid": "1XYVUKGoDDbREfVxRKsHkl"`. Do not set `AEROBIM_SIGNOFF_PROFILE=customer_pilot` on a first clone. `requirements-lock.txt` is the Linux/CI lock — do not install it on Windows.
 
@@ -138,10 +138,10 @@ source .venv/bin/activate
 pip install -e ".[dev,raster]"
 ```
 
-The live CLI is in `backend/`. The fixture pack contains planted defects; the command finds them (`summary.passed=false`). Or from the clone root: `./run-jury.sh`.
+The live CLI is in `backend/`. The fixture pack contains planted defects; the command finds them (`summary.passed=false`). Or from the clone root: `./run-demo.sh`.
 
 ```bash
-python -m aerobim.tools.run_kt3_jury
+python -m aerobim.tools.run_fixture_demo
 python -m aerobim.tools.run_demo_ifc_acceptance_gate
 python -m aerobim.tools.run_demo_vertical_slice
 
@@ -170,7 +170,7 @@ If `py -3.12` is missing, install CPython 3.12 from python.org — not the Micro
 cd AeroBIM\backend
 uv venv --python 3.12
 uv pip install -e ".[dev,raster]"
-.\.venv\Scripts\python.exe -m aerobim.tools.run_kt3_jury
+.\.venv\Scripts\python.exe -m aerobim.tools.run_fixture_demo
 ```
 
 Hashed Windows deps (online, not air-gap): [`backend/requirements-win-lock.txt`](backend/requirements-win-lock.txt), then `.\.venv\Scripts\python.exe -m pip install -e . --no-deps`. Do not install the Linux [`requirements-lock.txt`](backend/requirements-lock.txt) on Windows (`uvloop`). This is not a wheelhouse.

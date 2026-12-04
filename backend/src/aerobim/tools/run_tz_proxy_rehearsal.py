@@ -317,7 +317,7 @@ def render_markdown(payload: dict[str, Any]) -> str:
         "closes_rt003: false",
         "---",
         "",
-        "# TZ proxy rehearsal (без корпуса «заказчика канала»)",
+        "# TZ proxy rehearsal (без корпуса заказчика)",
         "",
         f"- checkpoint: **{payload.get('checkpoint')}**",
         f"- closes_rt001: **{payload.get('closes_rt001')}**",

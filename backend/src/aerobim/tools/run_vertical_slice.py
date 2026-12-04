@@ -302,7 +302,7 @@ def run_vertical_slice(
         if not report.summary.passed
         else "PASS_FIXTURE_ONLY_NOT_CUSTOMER"
     )
-    kt2_release = {
+    run_release = {
         "git_sha": git_sha or None,
         "working_tree_dirty": git_dirty,
         "package_id": pack.pack_id,
@@ -323,7 +323,7 @@ def run_vertical_slice(
         "customer_accuracy": False,
         "fixture_demo": True,
     }
-    public["kt2_release"] = kt2_release
+    public["run_release"] = run_release
 
     html_path = output_dir / "report.html"
     html_path.write_text(

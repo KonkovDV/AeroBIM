@@ -3,7 +3,7 @@
 
 Patterns live in ``.nda/gate-patterns.local`` (gitignored). This module never
 embeds protected literals. Hits report relative paths only, never the match.
-Jury clones without the file skip the scan (exit 0).
+Fresh clones without the file skip the scan (exit 0).
 """
 
 from __future__ import annotations

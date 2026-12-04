@@ -19,7 +19,7 @@ CLAIM_BOUNDARY: Final = (
     "SPF cap stays 256 MiB. Checkpoint GO (regulatory_measurement_mvp; customer_go false)."
 )
 
-# Pack letters match docs/quality/TECHLAB_SEVEN_TASKS_CARTOGRAPHY_2026_08.md.
+# Pack letters A/B/C name the unpacked carrier packs in the deep-study notes.
 PUBLIC_DEEP_STUDY: Final[dict[str, Any]] = {
     "study_date": "2026-08-30",
     "study_pass": "evening",

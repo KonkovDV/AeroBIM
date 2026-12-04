@@ -1070,14 +1070,14 @@ input:focus-visible,
   font-weight: 700;
 }
 
-.kt2-slice {
+.evidence-slice {
   margin: 1rem 0 1.25rem;
   padding: 0.75rem 1rem;
   border: 1px solid var(--border, #d0d7de);
   border-radius: 8px;
 }
 
-.kt2-slice-quote {
+.evidence-slice-quote {
   margin: 0.25rem 0 0;
   padding: 0.5rem 0.75rem;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -1086,24 +1086,24 @@ input:focus-visible,
   border-left: 3px solid var(--border, #d0d7de);
 }
 
-.kt2-overlay {
+.slice-overlay {
   margin: 0.35rem 0 0;
 }
 
-.kt2-overlay img {
+.slice-overlay img {
   display: block;
   max-width: 100%;
   height: auto;
   border: 1px solid var(--border, #d0d7de);
 }
 
-.kt2-overlay figcaption {
+.slice-overlay figcaption {
   margin-top: 0.35rem;
   font-size: 0.8rem;
   color: var(--muted, #57606a);
 }
 
-.kt2-overlay-sheet {
+.slice-overlay-sheet {
   position: relative;
   width: 100%;
   max-width: 28rem;
@@ -1112,7 +1112,7 @@ input:focus-visible,
   border: 1px solid var(--border, #d0d7de);
 }
 
-.kt2-overlay-rect {
+.slice-overlay-rect {
   position: absolute;
   box-sizing: border-box;
   border: 2px solid var(--danger, #cf222e);

@@ -2,7 +2,7 @@
   "artifact_type": "customer_package_sla",
   "schema_version": "1.4.0",
   "generated_at": "2026-12-03T06:45:19.191726+00:00",
-  "customer_reference": "https://i.moscow/techlab",
+  "customer_reference": "pilot SLA target (30 min per package)",
   "sla_target_minutes": 30.0,
   "sla_pass": true,
   "sla_gate_metric": "p95_minutes_observed",
@@ -20,13 +20,13 @@
   "advisory_budget_minutes": 2.0,
   "advisory_budget_within_sla": true,
   "llm_advisory_enabled_env": false,
-  "package_sha256": "d892d072b038fa134b6e7369cb049b6c078c14a8c0f424b337f74199b6094ae1",
-  "pack_hash": "d892d072b038fa134b6e7369cb049b6c078c14a8c0f424b337f74199b6094ae1",
+  "package_sha256": "d1c869b1f1f0ee0da922ea34f6755c2b4d1e42fe4e2f74f61de21ae442d6f681",
+  "pack_hash": "d1c869b1f1f0ee0da922ea34f6755c2b4d1e42fe4e2f74f61de21ae442d6f681",
   "file_inventory": [
     {
       "path": "samples/benchmarks/project-package-sla-representative.json",
       "bytes": 745,
-      "sha256": "d892d072b038fa134b6e7369cb049b6c078c14a8c0f424b337f74199b6094ae1"
+      "sha256": "d1c869b1f1f0ee0da922ea34f6755c2b4d1e42fe4e2f74f61de21ae442d6f681"
     },
     {
       "path": "samples/ifc/wall-fire-rating-rei60.ifc",
@@ -39,9 +39,9 @@
       "sha256": "d6c01a1ea030ba4862cae748ebe0c6acbb0d6cd7c0b4412912e492995ee5ad99"
     },
     {
-      "path": "samples/requirements/techlab-demo-rules.txt",
+      "path": "samples/requirements/demo-package-rules.txt",
       "bytes": 1163,
-      "sha256": "e83a27e9b04ba582be4ff4b577dc07cc9b01f44707cd9ede2b5e9a4b4d11ac45"
+      "sha256": "66d09d384c60d3035dc3f28baea85c28dc785a2f7d3f5f5bff66965a79a520be"
     },
     {
       "path": "samples/xsd/minstroy/explanatorynote-01-05.xsd",

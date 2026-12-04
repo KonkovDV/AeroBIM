@@ -9,7 +9,7 @@ rem   CMD:      deploy\demo\setup-demo.bat [cli|ui|docker|airgap]
 rem   PowerShell: .\deploy\demo\setup-demo.bat [cli|ui|docker|airgap]
 rem
 rem Режимы:
-rem   cli    -- Режим A: CLI жюри (только Python 3.12, без Node, без Docker)
+rem   cli    -- Режим A: CLI-демо (только Python 3.12, без Node, без Docker)
 rem   ui     -- Режим B: UI оболочка (Python 3.12 + Node 22.22.2+)
 rem   docker -- Режим C: Docker demo (API, анонимный доступ)
 rem   airgap -- Режим D: air-gap Docker из tar-бандла
@@ -71,11 +71,11 @@ pause
 exit /b 1
 
 :: -----------------------------------------------------------------------
-:: Режим A: CLI жюри
+:: Режим A: CLI-демо
 :: -----------------------------------------------------------------------
 :mode_cli
-echo [Mode A] CLI jury demo (Python 3.12 only).
-call run-jury.bat
+echo [Mode A] CLI demo (Python 3.12 only).
+call run-demo.bat
 goto :end
 
 :: -----------------------------------------------------------------------

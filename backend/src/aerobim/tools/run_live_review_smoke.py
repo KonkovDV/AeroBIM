@@ -277,8 +277,8 @@ def ensure_frontend_dependencies(*, env: Mapping[str, str] | None = None) -> Non
     npm = npm_command()
     if shutil.which(npm) is None:
         raise RuntimeError(
-            "Node.js / npm not found on PATH. The jury CLI "
-            "(python -m aerobim.tools.run_kt3_jury) does not need Node. "
+            "Node.js / npm not found on PATH. The demo CLI "
+            "(python -m aerobim.tools.run_fixture_demo) does not need Node. "
             "The review shell needs Node 22.22.2+ (Windows: npm.cmd). "
             "Install an LTS Node, then retry .\\start.bat from the clone root."
         )
@@ -507,7 +507,7 @@ def run_live_review_smoke(
 
         return {
             "stack": "vite-dev",
-            "jury_cli": "python -m aerobim.tools.run_kt3_jury",
+            "demo_cli": "python -m aerobim.tools.run_fixture_demo",
             "demo_seed_ui": "vite-dev-only",
             "backend": {
                 "base_url": backend_base_url,

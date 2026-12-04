@@ -697,7 +697,7 @@ def _write_brief_aliases(
         if out_json.is_relative_to(repo)
         else str(out_json),
         "alias_note": (
-            "Thin wrapper / twin of sprint2-baseline-report.json for tracker filename lock. "
+            "Thin wrapper / twin of sprint2-baseline-report.json for a filename lock. "
             "Same synthetic payload; not a second measurement."
         ),
         "canonical_artifact_type": report.get("artifact_type"),

@@ -1,4 +1,4 @@
-"""Finding volume table — tracker SIG-01 metric shape.
+"""Finding volume table — SIG-01 metric shape.
 
 A raw machine-record count is not product accuracy, not TZ >90%, not
 «пакет обработан», and not a customer defect list.
@@ -143,7 +143,7 @@ def classify_volume_record(item: Mapping[str, Any]) -> str:
 
 
 def volume_from_findings(findings: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
-    """Build the tracker table from finding dicts (gate JSON or HTTP report)."""
+    """Build the volume table from finding dicts (gate JSON or HTTP report)."""
 
     by_type: Counter[str] = Counter()
     by_severity: Counter[str] = Counter()

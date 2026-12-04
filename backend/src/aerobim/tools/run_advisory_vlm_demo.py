@@ -288,10 +288,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--pdf",
         type=Path,
-        default=Path("../samples/demo/vertical-slice-2026-08-11/techlab-a101-wall-thickness.pdf"),
+        default=Path("../samples/demo/vertical-slice-2026-08-11/a101-wall-thickness.pdf"),
         help="Open-data sheet PDF",
     )
-    parser.add_argument("--sheet-id", default="TECHLAB-A101")
+    parser.add_argument("--sheet-id", default="DEMO-A101")
     parser.add_argument("--tenant-id", default=None)
     parser.add_argument(
         "--output",

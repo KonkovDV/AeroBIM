@@ -1,5 +1,5 @@
 @echo off
-rem Review shell (API + Vite). Not the jury CLI.
+rem Review shell (API + Vite). Not the demo CLI.
 rem PowerShell:  .\start.bat     (the leading .\ is required)
 rem Do not type: start           (PowerShell alias for Start-Process)
 rem Do not type: start.bat       (PowerShell does not run cwd .bat without .\)
@@ -14,10 +14,10 @@ echo AeroBIM review shell. PowerShell: .\start.bat  (not "start")
 echo Vite 127.0.0.1:5173  API 127.0.0.1:8080  (not Next.js)
 
 if not exist "backend\.venv\Scripts\python.exe" (
-  echo backend\.venv not found. Double-click run-jury.bat first, or from AeroBIM\backend:
+  echo backend\.venv not found. Double-click run-demo.bat first, or from AeroBIM\backend:
   echo   py -3.12 -m venv .venv
   echo   .venv\Scripts\python.exe -m pip install -e ".[dev,raster]"
-  echo Review shell needs Node 22.22.2+. Jury CLI does not. customer_go false.
+  echo Review shell needs Node 22.22.2+. Demo CLI does not. customer_go false.
   pause
   exit /b 1
 )

@@ -11,7 +11,7 @@ Vite is ``127.0.0.1:5173``; API is ``127.0.0.1:8080``. Not Next.js.
 If the frontend tree was copied without backend, set ``AEROBIM_BACKEND_DIR``
 to the clone's ``backend`` directory (do not leave the API only under ``/tmp``).
 
-Not the jury CLI (``python -m aerobim.tools.run_kt3_jury``).
+Not the fixture demo CLI (``python -m aerobim.tools.run_fixture_demo``).
 Not a customer pack. Checkpoint GO; customer_go false.
 """
 

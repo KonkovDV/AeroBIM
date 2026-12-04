@@ -114,7 +114,7 @@ class KitchenDenylistHygieneTests(unittest.TestCase):
         self.assertNotIn("AEROBIM_KITCHEN_ALLOW_UPLOADS", frontend_plan)
         self.assertNotIn("AEROBIM_KITCHEN_ALLOW_UPLOADS", action)
 
-    def test_ci_readme_extras_job_matches_jury_clone_install(self) -> None:
+    def test_ci_readme_extras_job_matches_first_clone_install(self) -> None:
         workflow = (_REPO / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
         start = workflow.find("pytest-readme-extras:")
         end = workflow.find("\n  test:", start)

@@ -36,11 +36,8 @@ _SCAN_ROOTS = (
     _REPO / "README.ru.md",
     _REPO / "presentation",
     _REPO / "frontend" / "src",
-    _REPO / "docs" / "docs.md",
+    _REPO / "docs" / "README.md",
     _REPO / "docs" / "partners",
-    _REPO / "docs" / "demo",
-    _REPO / "docs" / "TIER0_INDEX.md",
-    _REPO / "submission",
 )
 
 _EXCLUDE_SUFFIXES = {".min.js"}
@@ -57,7 +54,6 @@ _EXCLUDE_PATH_FRAGMENTS = (
     # HDX-LINT-01: no directory blinds. Quote-inventory files stay fragment-excluded.
     "FINDINGS_RECLASSIFICATION",
     "docs/evidence/local/",
-    "kt2-handoff-2026-08-11/wall-guid/",
 )
 
 _ALLOW_RE = re.compile(
@@ -205,33 +201,17 @@ _KITCHEN_PATH_PREFIXES = (
     "docs/customer-discovery/",
     "docs/plans/",
     "docs/quality/RED_TEAM",
-    "docs/demo/TRACKER_MEETING",
-    "docs/demo/KT2_HOSTILE_QA",
-    "docs/demo/KT2_VIDEO_SCRIPT",
     "docs/quality/HEAD_TRIAGE",
-    "docs/quality/FRONTEND_MENTOR",
     "docs/quality/FRONTEND_DEVELOPMENT_PLAN",
     "docs/quality/FRONTEND_UI_EXTERNAL",
     "docs/quality/OWNER_AI_PLAN",
-    "docs/quality/KT3_IN_REPO_WORKPLAN",
-    "docs/quality/KT3_INTERROGATION",
-    "docs/quality/KT3_HYPERPLAN",
-    "docs/quality/KT3_WINDOW_CRITICAL",
-    "docs/quality/KT3_PLAN_B",
-    "docs/quality/CALL_09_09",
     "docs/quality/AI_TRACE_",
     "docs/quality/CLOSING_CHECKLIST",
     "docs/quality/CUSTOMER_REPORT_RECONCILIATION",
-    "docs/quality/TECHLAB_POST_CARTOGRAPHY",
     "docs/OWNER_ACTIONS",
     "docs/ai/ACADEMIC_",
     "docs/ai/AI_ARTEFACT",
-    "docs/partners/KT3_CUSTOMER_DELIVERY",
-    "docs/partners/KT3_ORGANIZER_REPLY",
     "docs/partners/HTTPS_DEMO_STAND",
-    "docs/partners/MIK_OPERATOR_LETTER",
-    "docs/partners/I_MOSCOW_APPLICATION",
-    "backend/src/aerobim/tools/run_it_mentor_stand.py",
 )
 
 
@@ -820,7 +800,11 @@ def main(argv: list[str] | None = None) -> int:
     if args.matrix_guard:
         errors.extend(matrix_guard(args.tz_matrix, registry_path=args.blocked_registry))
     elif args.claim_boundary_guard:
-        targets = [_REPO / "docs" / "docs.md"]
+        targets = [
+            _REPO / "README.md",
+            _REPO / "README.ru.md",
+            _REPO / "presentation" / "README.md",
+        ]
         for path in targets:
             if path.is_file():
                 errors.extend(

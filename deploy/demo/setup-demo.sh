@@ -5,7 +5,7 @@
 #
 # Использование:
 #   ./deploy/demo/setup-demo.sh               # авто-выбор режима
-#   ./deploy/demo/setup-demo.sh cli           # Режим A: CLI жюри (Python only)
+#   ./deploy/demo/setup-demo.sh cli           # Режим A: CLI-демо (Python only)
 #   ./deploy/demo/setup-demo.sh ui            # Режим B: UI оболочка (Python + Node)
 #   ./deploy/demo/setup-demo.sh docker        # Режим C: Docker (API без сборки)
 #   ./deploy/demo/setup-demo.sh docker-full   # Режим C+: Docker API + Vite UI
@@ -53,12 +53,12 @@ if [[ "$MODE" == "auto" ]]; then
 fi
 
 # -----------------------------------------------------------------------
-# Режим A: CLI жюри (только Python 3.12)
+# Режим A: CLI-демо (только Python 3.12)
 # -----------------------------------------------------------------------
 if [[ "$MODE" == "cli" ]]; then
-  info "Mode A: CLI jury demo (Python 3.12, no Node, no Docker)"
+  info "Mode A: CLI demo (Python 3.12, no Node, no Docker)"
   command -v python3.12 &>/dev/null || die "python3.12 not found. Install CPython 3.12."
-  exec "$REPO_ROOT/run-jury.sh"
+  exec "$REPO_ROOT/run-demo.sh"
 fi
 
 # -----------------------------------------------------------------------

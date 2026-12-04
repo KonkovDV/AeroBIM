@@ -55,7 +55,7 @@ def _mapping(value: object) -> Mapping[str, Any]:
 
 
 def assemble_accuracy_answer(repo: Path) -> dict[str, Any]:
-    """Build the jury-facing accuracy answer from committed evidence files."""
+    """Build the public accuracy answer from committed evidence files."""
 
     clash = _load_json(repo, _CLASH_PR)
     micro = _mapping(clash.get("micro"))

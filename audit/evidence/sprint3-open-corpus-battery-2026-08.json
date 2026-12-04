@@ -316,7 +316,7 @@
               "ok": true
             },
             "requirement": {
-              "path": "samples/requirements/techlab-demo-rules.txt",
+              "path": "samples/requirements/demo-package-rules.txt",
               "expected_sha256": "ff331a2056124811b0460679bcc16cbfbde22256e0cf6a5d717fd79b708bf0a3",
               "actual_sha256": "ff331a2056124811b0460679bcc16cbfbde22256e0cf6a5d717fd79b708bf0a3",
               "ok": true

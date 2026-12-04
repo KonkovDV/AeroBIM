@@ -6,7 +6,6 @@ Mirrors the quick jobs in .github/workflows/ci.yml:
 - lint_claims (default, --full-docs, --matrix-guard, --claim-boundary-guard)
 - runtime baseline README + committed-artifact drift (--check-readme --check-complete)
 - docs metadata integrity, markdown links, ai-trace meta/chat, ruff S-band inventory
-- KT#2 handoff self-check
 
 Usage from the repo root with the backend venv python:
 
@@ -73,7 +72,6 @@ _STEPS_BASE: list[tuple[str, list[str], Path]] = [
         [PY, "scripts/verify_ruff_s_band_inventory.py"],
         BACKEND,
     ),
-    ("kt2 handoff", [PY, "-m", "aerobim.tools.verify_kt2_handoff"], REPO),
     (
         "nda gate patterns",
         [PY, str(REPO / "scripts" / "scan_nda_gate_patterns.py")],

@@ -9,7 +9,7 @@
       "status": "skeleton",
       "entries": [
         {
-          "path": "samples/specifications/techlab-tz.txt",
+          "path": "samples/specifications/demo-tz.txt",
           "role": "pd-spec-standin",
           "expected_issue_classes": ["CROSS_DOCUMENT", "IFC_VALIDATION"]
         },
@@ -26,7 +26,7 @@
       "status": "skeleton",
       "entries": [
         {
-          "path": "samples/drawings/techlab-annotations.txt",
+          "path": "samples/drawings/demo-annotations.txt",
           "role": "rd-drawing-annotations",
           "expected_issue_classes": ["DRAWING_VALIDATION"]
         },
@@ -91,7 +91,7 @@
       "status": "partial",
       "entries": [
         {
-          "path": "samples/calculations/techlab-area-calc.txt",
+          "path": "samples/calculations/demo-area-calc.txt",
           "role": "area-calc",
           "expected_issue_classes": ["CROSS_DOCUMENT"]
         },

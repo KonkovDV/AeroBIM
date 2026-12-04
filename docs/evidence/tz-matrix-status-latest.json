@@ -12,7 +12,6 @@
   "deployment_go": false,
   "interpretation_use": {
     "licensed_use": "engine_regression",
-    "ledger": "docs/quality/INTERPRETATION_USE_LEDGER_2026_08.md",
     "closes_rt001": false
   },
   "corpus_kind": "fixture",

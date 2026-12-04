@@ -1,7 +1,7 @@
 /**
  * Shared helpers for the expert-workplace rehearsal scripts.
  *
- * Local Vite-dev stack only. Not the KT#3 jury CLI (`run_kt3_jury`).
+ * Local Vite-dev stack only. Not the fixture demo CLI (`run_fixture_demo`).
  * Not a customer pack, not SSO, not product accuracy.
  */
 import { readFile } from "node:fs/promises";

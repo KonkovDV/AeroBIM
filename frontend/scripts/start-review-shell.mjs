@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * npm start — same stand as `python scripts/run_review_shell.py`.
- * API + Vite on 8080 / 5173. Not Next.js. Not the jury CLI.
+ * API + Vite on 8080 / 5173. Not Next.js. Not the demo CLI.
  * `npm run dev` stays Vite-only (needs the API already up).
  *
  * If this frontend tree was copied without backend, set AEROBIM_BACKEND_DIR

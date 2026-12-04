@@ -23,7 +23,7 @@ Example::
     python -m aerobim.tools.evaluate_injection_recall \
         --manifest var/e2-injection/injected/injection_manifest.json \
         --ids samples/ids/wall-fire-rating.ids \
-        --rules samples/requirements/techlab-demo-rules.txt
+        --rules samples/requirements/demo-package-rules.txt
 """
 
 from __future__ import annotations

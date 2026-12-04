@@ -4,7 +4,7 @@
 #
 # Использование:
 #   .\deploy\demo\setup-demo.ps1              # авто-выбор
-#   .\deploy\demo\setup-demo.ps1 -Mode cli   # CLI жюри
+#   .\deploy\demo\setup-demo.ps1 -Mode cli   # CLI-демо
 #   .\deploy\demo\setup-demo.ps1 -Mode ui    # UI оболочка
 #   .\deploy\demo\setup-demo.ps1 -Mode docker        # Docker API
 #   .\deploy\demo\setup-demo.ps1 -Mode docker-full   # Docker API + Vite UI
@@ -53,11 +53,11 @@ if ($Mode -eq 'auto') {
 }
 
 # ---------------------------------------------------------------------------
-# Режим A: CLI жюри
+# Режим A: CLI-демо
 # ---------------------------------------------------------------------------
 if ($Mode -eq 'cli') {
-  Info "Mode A: CLI jury demo (Python 3.12 only)"
-  & "$RepoRoot\run-jury.bat"
+  Info "Mode A: CLI demo (Python 3.12 only)"
+  & "$RepoRoot\run-demo.bat"
   exit $LASTEXITCODE
 }
 

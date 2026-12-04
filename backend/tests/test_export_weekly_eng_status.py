@@ -26,10 +26,6 @@ class WeeklyEngStatusTests(unittest.TestCase):
                 "2026-08-05"
             )
         )
-        self.assertEqual(
-            payload["interpretation_use"]["ledger"],
-            "docs/quality/INTERPRETATION_USE_LEDGER_2026_08.md",
-        )
         ceiling = payload["ifc_cache_ram_ceiling"]
         self.assertEqual(ceiling["ceiling_bytes"], 8 * 256 * 1024 * 1024)
         self.assertIsNone(ceiling["measured_rss_delta_bytes"])

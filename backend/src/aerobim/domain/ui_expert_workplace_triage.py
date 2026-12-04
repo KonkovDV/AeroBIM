@@ -16,7 +16,7 @@ CLAIM_BOUNDARY: Final = (
     "UI expert-workplace Red Team triage. Current git is a review shell over "
     "persisted reports. TZ wants upload → run → triage → remark → export. "
     "Natives stay fail-closed. UI does not write summary.passed. "
-    "Not a 10D/Tangl connector. Checkpoint GO (regulatory_measurement_mvp; customer_go false)."
+    "Not a CDE/Tangl connector. Checkpoint GO (regulatory_measurement_mvp; customer_go false)."
 )
 
 # Eight-screen IA. git is the honest status, not a delivery claim.
@@ -107,13 +107,13 @@ TRIAGE_ROWS: Final[tuple[dict[str, str], ...]] = (
     {
         "id": "RT-UI-NATIVE-RVT",
         "verdict": "KILL",
-        "attack": "UI copy says RVT/NWD/DWG ingest is the KT#3 exchange",
+        "attack": "UI copy says RVT/NWD/DWG ingest is the pilot exchange",
         "brake": "IFC + PDF/A; natives fail-closed before upload",
     },
     {
-        "id": "RT-UI-CDE-10D",
+        "id": "RT-UI-CDE-LIVE",
         "verdict": "KILL",
-        "attack": "Ship live 10D / Tangl / CADLib buttons on MVP",
+        "attack": "Ship live CDE / Tangl / CADLib buttons on MVP",
         "brake": "Customer wrote file import/export; connectors stay unbuilt",
     },
     {
@@ -212,7 +212,7 @@ TRIAGE_ROWS: Final[tuple[dict[str, str], ...]] = (
     {
         "id": "RT-UI-SEAM",
         "verdict": "ACCEPT",
-        "attack": "Pitch as a model checker against Tangl/10D",
+        "attack": "Pitch as a model checker against Tangl",
         "brake": "Pack seam: model sheets TZ calculations; BCF file out",
     },
     {
@@ -264,10 +264,10 @@ TRIAGE_ROWS: Final[tuple[dict[str, str], ...]] = (
         "brake": "Matrix row is partial; this pin is the SSOT",
     },
     {
-        "id": "RT-UI-JURY-VITE",
+        "id": "RT-UI-DEMO-VITE",
         "verdict": "KILL",
-        "attack": "Open Vite as the default KT#3 sitting-member laptop track",
-        "brake": "Jury laptop stays run_kt3_jury; UI is the optional review shell",
+        "attack": "Open Vite as the default first-clone laptop track",
+        "brake": "First-clone laptop stays run_fixture_demo; UI is the optional review shell",
     },
     {
         "id": "RT-UI-STORE-NOISE",
@@ -400,7 +400,7 @@ def ui_expert_workplace_triage_snapshot() -> dict[str, object]:
         "stack_shipped": False,
         "demo_seed_is_customer": False,
         "demo_seed_writes_passed": False,
-        "jury_track_is_cli": True,
+        "demo_track_is_cli": True,
         "screens": [dict(row) for row in SCREEN_ROWS],
         "rows": [dict(row) for row in TRIAGE_ROWS],
         "kill_count": sum(1 for row in TRIAGE_ROWS if row["verdict"] == "KILL"),

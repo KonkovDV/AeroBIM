@@ -1,7 +1,7 @@
-"""Build tracker IFC2x3 / IFC4 / IFC4x3 matrix from a schema-suite payload.
+"""Build the IFC2x3 / IFC4 / IFC4x3 release matrix from a schema-suite payload.
 
 Numbers come from the measured run only. fixture_only. Not product accuracy.
-Tracker paste format for the 14.08.2026 meeting.
+Ends with a compact paste-ready summary table.
 """
 
 from __future__ import annotations
@@ -193,8 +193,8 @@ def build_ifc_release_matrix(suite_payload: dict[str, Any]) -> dict[str, Any]:
             "and raster/MEP SKIPPED/NOT_VERIFIED are honesty, not a silent pass. "
             "DWG native remains FAILED."
         ),
-        "tracker_task": (
-            "Dmitry 14.08 #2: elements / fired rules / wall-clock / refusals. "
+        "summary_scope": (
+            "Per schema: elements / fired rules / wall-clock / refusals. "
             "summary.passed is Shared-gate, not customer GO."
         ),
     }
@@ -267,10 +267,10 @@ def _suite_banner(matrix: dict[str, Any]) -> str:
     )
 
 
-def render_tracker_paste_markdown(matrix: dict[str, Any]) -> str:
-    """Compact table for the tracker chat (elements / rules / time / refusals)."""
+def render_summary_paste_markdown(matrix: dict[str, Any]) -> str:
+    """Compact paste-ready table (elements / rules / time / refusals)."""
     lines = [
-        "## Tracker paste (Dmitry 14.08 #2)",
+        "## Summary paste",
         "",
         _suite_banner(matrix),
         "",
@@ -307,7 +307,7 @@ def render_tracker_paste_markdown(matrix: dict[str, Any]) -> str:
 def render_ifc_release_matrix_markdown(matrix: dict[str, Any]) -> str:
     lines = [
         _CLAIMS_HEADER,
-        "# IFC release matrix (tracker 2.1)",
+        "# IFC release matrix",
         "",
         f"**claim_level:** `{matrix.get('claim_level')}`",
         f"**customer_accuracy_not_established:** `{matrix.get('customer_accuracy_not_established')}`",
@@ -354,7 +354,7 @@ def render_ifc_release_matrix_markdown(matrix: dict[str, Any]) -> str:
             "fail-closed); geom-init FAILED remains honesty, not a silent pass. "
             "Native DWG is **not claimed** DWG-ready.",
             "",
-            render_tracker_paste_markdown(matrix).rstrip(),
+            render_summary_paste_markdown(matrix).rstrip(),
             "",
             f"Generated at: `{matrix.get('generated_at')}`",
             f"content_sha256: `{matrix.get('content_sha256')}`",

@@ -31,7 +31,7 @@ CLAIM_BOUNDARY = (
 )
 
 INTERIM_CONFIRMED_FINDING_RATE_TARGET = 0.60
-"""Interim pilot target: TP/(TP+FP) ≥ 0.60 (MIK / the appointing party contract interim)."""
+"""Interim pilot target: TP/(TP+FP) ≥ 0.60 (the appointing party contract interim)."""
 
 
 def _confidence_to_alpha(confidence: float) -> float:
@@ -200,7 +200,6 @@ def build_quality_protocol_stats(
                 "corpus_kind=customer on this CLI is a label only. "
                 "PrecisionClaim.publishable remains the product-accuracy gate."
             ),
-            "ledger": "docs/quality/INTERPRETATION_USE_LEDGER_2026_08.md",
         },
         "ranking_quality_reference": {
             "tool": "python -m aerobim.tools.evaluate_ranking_quality",

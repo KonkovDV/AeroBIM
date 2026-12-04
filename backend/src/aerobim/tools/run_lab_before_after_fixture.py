@@ -2,8 +2,8 @@
 
 Protocol: ``docs/partners/BEFORE_AFTER_MEASUREMENT_PROTOCOL_2026_09.md``.
 This runner fills ``t_tool_ms`` only. ``t_manual_s`` stays null until a human
-timer and HITL confirm. It does not fill A1–A8, is not partner B4, and is not
-the published analog −72.1%. Checkpoint ``NO_GO``.
+timer and HITL confirm. It is not a partner baseline and not a published
+analog labor cut. Checkpoint ``NO_GO``.
 """
 
 from __future__ import annotations
@@ -20,17 +20,13 @@ from typing import Any
 from aerobim.core.config.settings import Settings
 from aerobim.core.di.tokens import Tokens
 from aerobim.domain.checkpoint import CHECKPOINT
-from aerobim.domain.mik_commission_scoring import (
-    foreign_labor_cut_as_ours,
-    k4_revenue_claimed,
-)
 from aerobim.domain.models import RequirementSource, ValidationRequest
 from aerobim.infrastructure.di.bootstrap import bootstrap_container
 from aerobim.tools._cli_base import run_cli
 
 CLAIM_BOUNDARY = (
-    "Fixture tool elapsed only. t_manual_s is null. Not partner B4. "
-    "Not A1-A8. Not the published analog labor cut. Checkpoint GO (regulatory_measurement_mvp; customer_go false)."
+    "Fixture tool elapsed only. t_manual_s is null. Not a partner baseline. "
+    "Not the published analog labor cut. Checkpoint GO (regulatory_measurement_mvp; customer_go false)."
 )
 SCHEMA_VERSION = "1.0.0"
 DEFAULT_IFC_REL = "samples/ifc/wall-fire-rating-rei60.ifc"
@@ -112,9 +108,8 @@ def build_journal(
         "closes_rt002": False,
         "closes_rt003": False,
         "complete_for_formula": False,
-        "fills_a1_a8": False,
-        "k4_revenue_claimed": k4_revenue_claimed(),
-        "foreign_labor_cut_as_ours": foreign_labor_cut_as_ours(),
+        "fills_partner_baseline": False,
+        "foreign_labor_cut_as_ours": False,
         "generated_at": generated_at or datetime.now(UTC).isoformat(),
         "pack_path": ifc_rel.replace("\\", "/"),
         "ids_path": ids_rel.replace("\\", "/"),

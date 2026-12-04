@@ -56,7 +56,7 @@ def _advisory_audit_event(
         tenant_id="advisory-compose",
         task_type="compose_advisory_remark",
         decision=decision,
-        policy_version="grant-kt2-1.0",
+        policy_version="grant-1.0",
         failure_reason=failure_reason,
         model_provider=getattr(response, "provider", None),
         model_id=getattr(response, "model", None),

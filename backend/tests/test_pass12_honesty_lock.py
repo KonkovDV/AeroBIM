@@ -11,20 +11,7 @@ from __future__ import annotations
 import unittest
 from pathlib import Path
 
-from aerobim.domain.live_tree_triage import TRIAGE_ROWS
-
 _REPO = Path(__file__).resolve().parents[2]
-
-PASS12_KILL_IDS = (
-    "RT-KIT-PTR",
-    "RT-KIT-ROOTS",
-    "RT-POS-VERDIFF",
-    "RT-POS-IDSADV",
-    "RT-POS-FOREIGN-METRIC",
-    "RT-AI-IMPACT",
-    "RT-NORM-MARKET",
-    "RT-PUB-SURFACE",
-)
 
 PASS12_FORBIDDEN_PHRASES = (
     "пакет заказчика проверен",
@@ -53,23 +40,7 @@ IMPACT_HEADINGS = (
     "план пересмотра",
 )
 
-POINTER_CATEGORY_LEAKS = (
-    "топоним",
-    "фамил",
-    "surname",
-    "toponym",
-    "tracker surname",
-)
-
-
 class Pass12HonestyLockTests(unittest.TestCase):
-    def test_pass12_kill_ids_exist(self) -> None:
-        by_id = {row["id"]: row for row in TRIAGE_ROWS}
-        for row_id in PASS12_KILL_IDS:
-            self.assertIn(row_id, by_id)
-            self.assertEqual(by_id[row_id]["verdict"], "KILL")
-            self.assertTrue(by_id[row_id]["brake"])
-
     def test_pass12_phrases_are_in_wording_ssot(self) -> None:
         import json
 
@@ -133,28 +104,12 @@ class Pass12HonestyLockTests(unittest.TestCase):
         self.assertIn("class defect", source.lower())
         self.assertNotRegex(source, r"_CONTENT_ROOTS|_KITCHEN_SCAN_ROOTS")
 
-    def test_guard_and_kit_rows_do_not_describe_token_categories(self) -> None:
-        kit = next(row for row in TRIAGE_ROWS if row["id"] == "RT-KIT-01")
-        blob = "\n".join((kit["attack"], kit["brake"]))
-        for row in TRIAGE_ROWS:
-            if row["id"].startswith("RT-KIT-"):
-                blob += "\n" + row["attack"] + "\n" + row["brake"]
-        lowered = blob.lower()
-        for leak in POINTER_CATEGORY_LEAKS:
-            self.assertNotIn(leak, lowered, msg=leak)
-
-    def test_iua_ledger_names_licensed_use(self) -> None:
-        iua = (
-            (_REPO / "docs" / "quality" / "INTERPRETATION_USE_LEDGER_2026_08.md")
-            .read_text(encoding="utf-8")
-            .lower()
-        )
+    def test_native_cad_fork_names_sustaining(self) -> None:
         cad = (
             (_REPO / "docs" / "quality" / "NATIVE_CAD_LICENSE_FORK_OSINT_2026_08.md")
             .read_text(encoding="utf-8")
             .lower()
         )
-        self.assertIn("licensed", iua)
         self.assertIn("sustaining", cad)
 
 

@@ -1,6 +1,6 @@
 """Bind committed demo-TZ clauses onto known fixture IDS specs.
 
-Source: ``samples/specifications/techlab-tz.txt`` (п. 4.1–4.5). Not SP 2.13130,
+Source: ``samples/specifications/demo-tz.txt`` (п. 4.1–4.5). Not SP 2.13130,
 not customer class II/C0, not a signed the appointing party profile.
 Checkpoint GO (regulatory_measurement_mvp; customer_go false).
 """
@@ -17,7 +17,7 @@ from aerobim.domain.models import ValidationIssue
 
 _BIND_REL = Path("samples") / "ids" / "fixture-norm-bind.json"
 _CLAIM = (
-    "Fixture IDS implements demo TZ clauses from techlab-tz.txt. "
+    "Fixture IDS implements demo TZ clauses from demo-tz.txt. "
     "Not SP 2.13130. Not customer class II/C0. Checkpoint GO "
     "(regulatory_measurement_mvp; customer_go false)."
 )

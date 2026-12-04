@@ -6,7 +6,6 @@ import json
 import unittest
 from pathlib import Path
 
-from aerobim.domain.live_tree_triage import TRIAGE_ROWS
 from aerobim.domain.rase_sp63_demo import (
     HJELSETH_NISBET_URL,
     IDS_1_0_FINAL,
@@ -16,13 +15,6 @@ from aerobim.domain.rase_sp63_demo import (
 )
 
 _REPO = Path(__file__).resolve().parents[2]
-
-PASS13_KILL_IDS = (
-    "RT-GATE-90",
-    "RT-SP63-APPR",
-    "RT-BSI-REPL",
-    "RT-REMARK-SHAPE",
-)
 
 PASS13_FORBIDDEN_PHRASES = (
     "заменяем валидатор buildingsmart",
@@ -56,13 +48,6 @@ RASE_NEEDLES = (
 
 
 class Pass13HonestyLockTests(unittest.TestCase):
-    def test_pass13_kill_ids_exist(self) -> None:
-        by_id = {row["id"]: row for row in TRIAGE_ROWS}
-        for row_id in PASS13_KILL_IDS:
-            self.assertIn(row_id, by_id)
-            self.assertEqual(by_id[row_id]["verdict"], "KILL")
-            self.assertTrue(by_id[row_id]["brake"])
-
     def test_pass13_phrases_are_in_wording_ssot(self) -> None:
         payload = json.loads(
             (_REPO / "audit" / "claims_forbidden_wording.json").read_text(encoding="utf-8")

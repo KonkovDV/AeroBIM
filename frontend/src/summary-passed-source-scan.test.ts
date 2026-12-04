@@ -70,7 +70,7 @@ describe("ADR-001 UI assignment guard: summary.passed source-scan", () => {
     const rel = files.map((file) => relative(SRC_ROOT, file).replaceAll("\\", "/"));
     expect(rel.length).toBeGreaterThan(20);
     expect(rel).toContain("App.tsx");
-    expect(rel).toContain("components/VerticalSliceKt2.tsx");
+    expect(rel).toContain("components/VerticalSlice.tsx");
     expect(rel).toContain("features/workplace/MachineGatewayStrip.tsx");
     expect(rel).toContain("features/workplace/PackCycleStrip.tsx");
     expect(rel).toContain("features/honesty/RoleHonestyBanner.tsx");

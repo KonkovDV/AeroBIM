@@ -69,7 +69,7 @@ class DemoSeedFixtureTests(unittest.TestCase):
             self.assertTrue(dest_ifc.is_file())
             dest_ids = Path(tmp) / "demo-fixture" / "walls-multi-entity.ids"
             self.assertTrue(dest_ids.is_file())
-            dest_pdf = Path(tmp) / "demo-fixture" / "techlab-a101-wall-thickness.pdf"
+            dest_pdf = Path(tmp) / "demo-fixture" / "a101-wall-thickness.pdf"
             self.assertTrue(dest_pdf.is_file())
             listed = client.get("/v1/reports")
             self.assertEqual(listed.status_code, 200)

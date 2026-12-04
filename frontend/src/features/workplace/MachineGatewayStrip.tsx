@@ -1,5 +1,5 @@
 import { UI_COPY } from "../../lib/ui-copy";
-import { formatPackageOutcome, outcomeClass } from "../../components/VerticalSliceKt2";
+import { formatPackageOutcome, outcomeClass } from "../../components/VerticalSlice";
 import type { ValidationReport } from "../../lib/types";
 
 export type HitlDecisionState = "idle" | "saving" | "accepted" | "rejected" | "failed";

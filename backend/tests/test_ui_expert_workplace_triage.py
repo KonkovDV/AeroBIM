@@ -33,7 +33,7 @@ class UiExpertWorkplaceTriageTests(unittest.TestCase):
         self.assertFalse(snap["stack_shipped"])
         self.assertFalse(snap["demo_seed_is_customer"])
         self.assertFalse(snap["demo_seed_writes_passed"])
-        self.assertTrue(snap["jury_track_is_cli"])
+        self.assertTrue(snap["demo_track_is_cli"])
         self.assertEqual(snap["artifact_type"], "ui_expert_workplace_red_team_triage")
         self.assertEqual(len(snap["screens"]), 8)
         self.assertEqual(
@@ -75,7 +75,7 @@ class UiExpertWorkplaceTriageTests(unittest.TestCase):
     def test_tier0_lists_ui_pin(self) -> None:
         text = (self._repo() / "docs" / "TIER0_INDEX.md").read_text(encoding="utf-8")
         self.assertIn("UI_EXPERT_WORKPLACE_TRIAGE_2026_09.md", text)
-        self.assertIn("run_kt3_jury", text)
+        self.assertIn("run_fixture_demo", text)
         self.assertIn("оболочка ревью", text.lower())
 
     def test_tz_matrix_web_ui_is_partial_not_done(self) -> None:

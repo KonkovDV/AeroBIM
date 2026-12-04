@@ -13,7 +13,7 @@ class ExportEvidenceBundleTests(unittest.TestCase):
         from aerobim.tools.export_evidence_bundle import export_evidence_bundle
 
         repo_root = Path(__file__).resolve().parents[2]
-        pack_path = repo_root / "samples" / "benchmarks" / "project-package-techlab-demo.json"
+        pack_path = repo_root / "samples" / "benchmarks" / "project-package-demo.json"
         if not pack_path.is_file():
             self.skipTest("techlab-demo pack missing")
 
@@ -27,7 +27,7 @@ class ExportEvidenceBundleTests(unittest.TestCase):
             )
 
             self.assertEqual(manifest["artifact_type"], "aerobim_evidence_bundle")
-            self.assertEqual(manifest["pack_id"], "project-package-techlab-demo")
+            self.assertEqual(manifest["pack_id"], "project-package-demo")
             self.assertIn("summary_passed", manifest)
             self.assertIn("derived_outcome", manifest)
             self.assertIn(manifest["derived_outcome"], {"PASS", "BLOCKED", "FAILED"})
@@ -59,7 +59,7 @@ class ExportEvidenceBundleTests(unittest.TestCase):
                 (output_dir / "package_source_hash_chain.json").read_text(encoding="utf-8")
             )
             self.assertEqual(chain.get("artifact_type"), "package_source_hash_chain")
-            self.assertEqual(chain.get("package_id"), "project-package-techlab-demo")
+            self.assertEqual(chain.get("package_id"), "project-package-demo")
             self.assertGreaterEqual(int(chain.get("entry_count") or 0), 1)
             self.assertTrue((output_dir / "report.html").read_text(encoding="utf-8"))
             self.assertIn(

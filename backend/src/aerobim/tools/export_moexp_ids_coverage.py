@@ -1,7 +1,7 @@
 """Coverage of official MosoblGosExpertiza IDS against IfcTester.
 
 Numbers come from the measured run only. Engine coverage ≠ CIM compliance
-and ≠ customer accuracy. Needed for tracker 14.08.2026 (brief part 2.1).
+and ≠ customer accuracy (brief part 2.1).
 
 Source: https://www.moexp.ru/services/tekhnologii-informatsionnogo-modelirovaniya/
 """

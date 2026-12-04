@@ -131,7 +131,7 @@ class CheckLocalLaunchTests(unittest.TestCase):
         checks = self._base(in_venv=False)
         item = next(row for row in checks if row.id == "venv")
         self.assertFalse(item.ok)
-        self.assertIn("run-jury.bat", item.message)
+        self.assertIn("run-demo.bat", item.message)
 
     def test_ifcopenshell_import_failure_is_fatal(self) -> None:
         checks = self._base(ifcopenshell_ok=False, ifcopenshell_error="DLL load failed")

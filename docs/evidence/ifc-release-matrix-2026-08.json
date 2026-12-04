@@ -268,6 +268,6 @@
     }
   ],
   "refusals_and_degradations_note": "Schema-suite packs are IFC+IDS wall Pset fixtures. Clash SKIPPED/FAILED and raster/MEP SKIPPED/NOT_VERIFIED are honesty, not a silent pass. DWG native remains FAILED.",
-  "tracker_task": "Dmitry 14.08 #2: elements / fired rules / wall-clock / refusals. summary.passed is Shared-gate, not customer GO.",
-  "content_sha256": "559dcd91f3bde3a485a6d5d8d77679586a1e13de079975e0cb36e010a6346391"
+  "summary_scope": "Per schema: elements / fired rules / wall-clock / refusals. summary.passed is Shared-gate, not customer GO.",
+  "content_sha256": "27ba47a0d603fbd8bb3c9f46ec6f3cab6f857414acdd1bc7af753fd116fe8393"
 }

@@ -37,7 +37,7 @@ from aerobim.domain.models import (
 COVERAGE_ALGORITHM_VERSION = "1.2.0"
 """Bump when the coverage derivation changes so frozen snapshots stay interpretable."""
 
-# WP-R4 / KT#2: four honest gap states (TZ matrix holes). Per-source cells also use
+# WP-R4: four honest gap states (TZ matrix holes). Per-source cells also use
 # operator alias ``findings`` when a check ran with deterministic hits — that is an
 # execution outcome, not a fifth gap state (see OPERATOR_STATUS_LEGEND).
 PRESENTATION_STATES: frozenset[str] = frozenset(
@@ -88,20 +88,20 @@ TZ_GAP_ROWS: tuple[dict[str, str], ...] = (
         "label": "Эффективность использования пространства",
         "status": "not_checked",
         "reason": (
-            "заказчик канала 25.08: продаваемая площадь, избыточные техпомещения, "
+            "вводные заказчика 25.08: продаваемая площадь, избыточные техпомещения, "
             "широкие коридоры, мёртвые зоны МОП. Пороги не подписаны; "
             "advisory inventory ≠ delivered metric"
         ),
         "tz_matrix": "§2 целевые задачи / space efficiency",
-        "kt3_scope": "advisory_unsigned",
-        "jury_speech": ("IfcSpace inventory as INFO; no signed sellable-area KPI; not delivered"),
+        "claim_scope": "advisory_unsigned",
+        "public_wording": ("IfcSpace inventory as INFO; no signed sellable-area KPI; not delivered"),
     },
     {
         "gap_id": "calculation_solver",
         "label": "Решатель LIRA / расчётная корректность",
         "status": "not_checked",
         "reason": (
-            "заказчик канала 25.08: сверка объявленных PDF/Excel с РД/BIM, не solver; "
+            "вводные заказчика 25.08: сверка объявленных PDF/Excel с РД/BIM, не solver; "
             "native LIR NOT_IMPLEMENTED; calculation_correctness=NOT_IMPLEMENTED"
         ),
         "tz_matrix": "§3.2 vs calculation results / ТР-13",
@@ -124,7 +124,7 @@ class CoverageStatus(StrEnum):
     """Только advisory-находки — требуется подтверждение эксперта."""
 
 
-# Operator-facing labels (WP-R4 / KT#2): aliases over CoverageStatus, not a second SSOT.
+# Operator-facing labels (WP-R4): aliases over CoverageStatus, not a second SSOT.
 _OPERATOR_STATUS: dict[CoverageStatus, str] = {
     CoverageStatus.CHECKED_OK: "no_findings",
     CoverageStatus.CHECKED_FINDINGS: "findings",

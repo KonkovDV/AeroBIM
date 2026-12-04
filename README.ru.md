@@ -120,10 +120,10 @@ git clone https://github.com/KonkovDV/AeroBIM.git
 cd AeroBIM\backend
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -e ".[dev,raster]"
-.\.venv\Scripts\python.exe -m aerobim.tools.run_kt3_jury
+.\.venv\Scripts\python.exe -m aerobim.tools.run_fixture_demo
 ```
 
-Либо из **корня клона** двойной щелчок `run-jury.bat` (кавычки extras уже внутри файла; Node не нужен). Не `python -m aerobim...` системным Python — не найдёт пакет. Диагностика: `.\check-launch.bat`.
+Либо из **корня клона** двойной щелчок `run-demo.bat` (кавычки extras уже внутри файла; Node не нужен). Не `python -m aerobim...` системным Python — не найдёт пакет. Диагностика: `.\check-launch.bat`.
 
 `summary.passed=false` на учебном комплекте — программа нашла посаженные дефекты. Последняя строка вывода — JSON с `"passed": false`, `"jury_rule_id": "REQ-FIRE-001"` и `"jury_ifc_guid": "1XYVUKGoDDbREfVxRKsHkl"`. Не задавайте `AEROBIM_SIGNOFF_PROFILE=customer_pilot` на первом клоне. `requirements-lock.txt` — lock Linux/CI, на Windows его не ставить.
 
@@ -138,10 +138,10 @@ source .venv/bin/activate
 pip install -e ".[dev,raster]"
 ```
 
-Демо-прогон — из `backend/`. В учебном комплекте посажены дефекты, команда их находит (`summary.passed=false`). Либо из корня клона: `./run-jury.sh`.
+Демо-прогон — из `backend/`. В учебном комплекте посажены дефекты, команда их находит (`summary.passed=false`). Либо из корня клона: `./run-demo.sh`.
 
 ```bash
-python -m aerobim.tools.run_kt3_jury
+python -m aerobim.tools.run_fixture_demo
 python -m aerobim.tools.run_demo_ifc_acceptance_gate
 python -m aerobim.tools.run_demo_vertical_slice
 
@@ -170,7 +170,7 @@ python -m aerobim.main   # http://127.0.0.1:8080/health
 cd AeroBIM\backend
 uv venv --python 3.12
 uv pip install -e ".[dev,raster]"
-.\.venv\Scripts\python.exe -m aerobim.tools.run_kt3_jury
+.\.venv\Scripts\python.exe -m aerobim.tools.run_fixture_demo
 ```
 
 Hashed Windows-зависимости (онлайн, не air-gap): [`backend/requirements-win-lock.txt`](backend/requirements-win-lock.txt), затем `.\.venv\Scripts\python.exe -m pip install -e . --no-deps`. Linux [`requirements-lock.txt`](backend/requirements-lock.txt) на Windows не ставить (`uvloop`). Это не wheelhouse.

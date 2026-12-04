@@ -19,7 +19,7 @@ from aerobim.infrastructure.adapters.template_remark_generator import TemplateRe
 REPO = Path(__file__).resolve().parents[2]
 WALL_IFC = REPO / "samples" / "ifc" / "wall-pset-qto-pass.ifc"
 DRAWING = REPO / "samples" / "drawings" / "wall-pset-annotation-with-guid.txt"
-REQ = REPO / "samples" / "requirements" / "techlab-demo-rules.txt"
+REQ = REPO / "samples" / "requirements" / "demo-package-rules.txt"
 WALL_GUID = "3ZAR7ASd14MuxcHc7_fqIb"
 BOGUS_GUID = "ZZZZZZZZZZZZZZZZZZZZZZ"
 

@@ -37,7 +37,7 @@ function colorSchemePropertyValues(text: string): string[] {
   return values;
 }
 
-describe("forced light color-scheme for jury laptops", () => {
+describe("forced light color-scheme for first-clone laptops", () => {
   it("does not advertise dark color-scheme on the color-scheme property", () => {
     const files = [ROOT_CSS, ...walkCss(STYLES_ROOT)];
     const hits: string[] = [];

@@ -7,10 +7,6 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from aerobim.domain.mik_commission_scoring import (
-    foreign_labor_cut_as_ours,
-    k4_revenue_claimed,
-)
 from aerobim.tools.run_lab_before_after_fixture import (
     DEFAULT_EVIDENCE_REL,
     DEFAULT_IDS_REL,
@@ -23,7 +19,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
 class LabBeforeAfterFixtureJournalTests(unittest.TestCase):
-    def test_stub_journal_leaves_manual_empty_and_does_not_claim_k4(self) -> None:
+    def test_stub_journal_leaves_manual_empty_and_claims_no_savings(self) -> None:
         payload = build_journal(
             repo=REPO_ROOT,
             measured={"t_tool_ms": 42, "machine_issue_count": 0},
@@ -31,7 +27,7 @@ class LabBeforeAfterFixtureJournalTests(unittest.TestCase):
         )
         self.assertEqual(payload["claim_level"], "fixture_only")
         self.assertFalse(payload["complete_for_formula"])
-        self.assertFalse(payload["fills_a1_a8"])
+        self.assertFalse(payload["fills_partner_baseline"])
         self.assertIsNone(payload["t_manual_s"])
         self.assertIsNone(payload["n_remarks_manual"])
         self.assertIsNone(payload["n_remarks_tool_confirmed"])
@@ -39,10 +35,7 @@ class LabBeforeAfterFixtureJournalTests(unittest.TestCase):
         self.assertIsNone(payload["discrepancy"])
         self.assertEqual(payload["t_tool_ms"], 42)
         self.assertEqual(payload["t_tool_s"], 0)
-        self.assertFalse(payload["k4_revenue_claimed"])
         self.assertFalse(payload["foreign_labor_cut_as_ours"])
-        self.assertFalse(k4_revenue_claimed())
-        self.assertFalse(foreign_labor_cut_as_ours())
         self.assertFalse(payload["closes_rt001"])
         ifc = REPO_ROOT / DEFAULT_IFC_REL
         ids = REPO_ROOT / DEFAULT_IDS_REL
@@ -56,7 +49,7 @@ class LabBeforeAfterFixtureJournalTests(unittest.TestCase):
         self.assertEqual(payload["claim_level"], "fixture_only")
         self.assertIsNone(payload["t_manual_s"])
         self.assertFalse(payload["complete_for_formula"])
-        self.assertFalse(payload["fills_a1_a8"])
+        self.assertFalse(payload["fills_partner_baseline"])
         self.assertIsInstance(payload["t_tool_ms"], int)
         self.assertGreaterEqual(payload["t_tool_ms"], 0)
         self.assertEqual(

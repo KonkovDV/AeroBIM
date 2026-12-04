@@ -13,7 +13,7 @@ from aerobim.tools.export_evidence_bundle import export_evidence_bundle
 
 def test_bundle_writes_frozen_coverage_snapshot(tmp_path: Path) -> None:
     repo_root = Path(__file__).resolve().parents[2]
-    pack = repo_root / "samples" / "benchmarks" / "project-package-techlab-demo.json"
+    pack = repo_root / "samples" / "benchmarks" / "project-package-demo.json"
     assert pack.is_file(), f"missing pack: {pack}"
 
     manifest = export_evidence_bundle(

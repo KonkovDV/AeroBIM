@@ -138,7 +138,7 @@ class ReviewShellLauncherTests(unittest.TestCase):
             with self.assertRaises(RuntimeError) as raised:
                 ensure_frontend_dependencies()
         self.assertIn("Node.js / npm not found", str(raised.exception))
-        self.assertIn("run_kt3_jury", str(raised.exception))
+        self.assertIn("run_fixture_demo", str(raised.exception))
 
     def test_wrapper_stays_in_foreground_via_subprocess(self) -> None:
         module = _load_review_shell_wrapper()
@@ -153,12 +153,12 @@ class ReviewShellLauncherTests(unittest.TestCase):
         self.assertEqual(command[1:3], ["-m", "aerobim.tools.run_review_stand"])
         self.assertEqual(command[-1], "--help")
 
-    def test_root_run_jury_bat_is_the_windows_first_clone(self) -> None:
-        text = (repo_root() / "run-jury.bat").read_text(encoding="utf-8")
+    def test_root_run_demo_bat_is_the_windows_first_clone(self) -> None:
+        text = (repo_root() / "run-demo.bat").read_text(encoding="utf-8")
         self.assertIn("py -3.12 -m venv .venv", text)
         self.assertIn('pip install -e ".[dev,raster]"', text)
         self.assertIn("-m aerobim.tools.check_local_launch", text)
-        self.assertIn("-m aerobim.tools.run_kt3_jury", text)
+        self.assertIn("-m aerobim.tools.run_fixture_demo", text)
         self.assertNotIn("run_review_stand", text)
         self.assertIn("customer_go false", text)
         self.assertIn("is not CPython 3.12", text)
@@ -166,10 +166,10 @@ class ReviewShellLauncherTests(unittest.TestCase):
         check = (repo_root() / "check-launch.bat").read_text(encoding="utf-8")
         self.assertIn("backend\\.venv\\Scripts\\python.exe", check)
         self.assertIn("check_local_launch", check)
-        self.assertIn("run-jury.bat", check)
+        self.assertIn("run-demo.bat", check)
         self.assertIn("pause", check)
         self.assertNotIn("run_review_stand", check)
-        sh = (repo_root() / "run-jury.sh").read_text(encoding="utf-8")
+        sh = (repo_root() / "run-demo.sh").read_text(encoding="utf-8")
         self.assertIn("python3.12 -m venv .venv", sh)
         self.assertIn("is not CPython 3.12", sh)
         self.assertIn('pip install -e ".[dev,raster]"', sh)
@@ -180,9 +180,9 @@ class ReviewShellLauncherTests(unittest.TestCase):
     def test_readme_points_diagnostics_at_check_launch_bat(self) -> None:
         for name in ("README.md", "README.ru.md"):
             text = (repo_root() / name).read_text(encoding="utf-8")
-            self.assertIn("run-jury.bat", text, msg=name)
+            self.assertIn("run-demo.bat", text, msg=name)
             self.assertIn(".\\check-launch.bat", text, msg=name)
-            self.assertIn("./run-jury.sh", text, msg=name)
+            self.assertIn("./run-demo.sh", text, msg=name)
             self.assertIn("VC++ 2015-2022", text, msg=name)
             self.assertNotIn("один путь в коде", text, msg=name)
             self.assertNotIn("same code path", text, msg=name)
@@ -200,8 +200,8 @@ class ReviewShellLauncherTests(unittest.TestCase):
         self.assertIn(".\\start.bat", text)
         self.assertIn("python.exe -m pip install", text)
         self.assertIn("Node 22.22.2+", text)
-        self.assertIn("run-jury.bat", text)
-        self.assertNotIn("run_kt3_jury", text)
+        self.assertIn("run-demo.bat", text)
+        self.assertNotIn("run_fixture_demo", text)
 
     def test_root_start_ps1_calls_the_review_stand(self) -> None:
         text = (repo_root() / "start.ps1").read_text(encoding="utf-8")
@@ -210,14 +210,14 @@ class ReviewShellLauncherTests(unittest.TestCase):
         self.assertIn(".\\start.bat", text)
         self.assertIn("python.exe -m pip install", text)
         self.assertIn("Node 22.22.2+", text)
-        self.assertIn("run-jury.bat", text)
-        self.assertNotIn("run_kt3_jury", text)
+        self.assertIn("run-demo.bat", text)
+        self.assertNotIn("run_fixture_demo", text)
 
     def test_root_start_sh_and_vite_identity(self) -> None:
         sh = (repo_root() / "start.sh").read_text(encoding="utf-8")
         self.assertIn("aerobim.tools.run_review_stand", sh)
         self.assertIn("backend/.venv/bin/python", sh)
-        self.assertIn("run-jury.sh", sh)
+        self.assertIn("run-demo.sh", sh)
         self.assertNotIn("next.config", sh)
         from aerobim.tools.run_review_stand import run_review_stand
 
@@ -246,7 +246,7 @@ class ReviewShellLauncherTests(unittest.TestCase):
                 msg=name,
             )
             self.assertIn(
-                r".\.venv\Scripts\python.exe -m aerobim.tools.run_kt3_jury",
+                r".\.venv\Scripts\python.exe -m aerobim.tools.run_fixture_demo",
                 text,
                 msg=name,
             )
@@ -262,7 +262,7 @@ class ReviewShellLauncherTests(unittest.TestCase):
             encoding="utf-8"
         )
         self.assertIn(r".\.venv\Scripts\python.exe -m pip", text)
-        self.assertIn("run-jury.bat", text)
+        self.assertIn("run-demo.bat", text)
         self.assertIn(r".\start.bat", text)
         self.assertIn("не из `frontend/`", text)
         self.assertNotIn("cd frontend", text)
@@ -270,7 +270,7 @@ class ReviewShellLauncherTests(unittest.TestCase):
             encoding="utf-8"
         )
         self.assertIn(r".\.venv\Scripts\python.exe -m pip", repository)
-        self.assertIn("run-jury.bat", repository)
+        self.assertIn("run-demo.bat", repository)
 
 
 if __name__ == "__main__":

@@ -1,5 +1,5 @@
 import { startTransition } from "react";
-import { formatPackageOutcome, outcomeClass } from "../../components/VerticalSliceKt2";
+import { formatPackageOutcome, outcomeClass } from "../../components/VerticalSlice";
 import type { ReportSummaryEntry } from "../../lib/types";
 import type {
   PersistedReportFilters,

@@ -1,6 +1,6 @@
 """Review shell: dedicated storage + Vite-dev UI.
 
-Sitting-member track remains ``python -m aerobim.tools.run_kt3_jury``.
+The command-line demo remains ``python -m aerobim.tools.run_fixture_demo``.
 Does not seed the overlay fixture. Click «Загрузить демонстрационный комплект».
 Not a customer pack. Checkpoint GO; customer_go false.
 """
@@ -35,7 +35,7 @@ from aerobim.tools.seed_smoke_report import repo_root
 CLAIM_BOUNDARY = (
     "Review-shell Vite-dev stand. Dedicated .local storage (reused, not wiped), "
     "then POST /v1/demo/seed-fixture. "
-    "Not jury CLI. Not a customer pack. Not product accuracy. "
+    "Not demo CLI. Not a customer pack. Not product accuracy. "
     "Checkpoint GO; customer_go false."
 )
 
@@ -137,7 +137,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(
         description=(
             "One-command review shell: API + Vite. "
-            "Dedicated .local storage, no overlay seed. Not the jury CLI."
+            "Dedicated .local storage, no overlay seed. Not the demo CLI."
         )
     )
     parser.add_argument("--storage-dir", type=Path, default=None)

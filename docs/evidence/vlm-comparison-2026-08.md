@@ -1,5 +1,5 @@
 <!-- claims-lint: allow-file reason="VLM fixture statuses; comparison_not_run; not a bake-off" -->
-# VLM stamp comparison (tracker 2.2)
+# VLM stamp comparison
 
 **status:** `LIVE`
 **comparison_status:** `comparison_not_run`

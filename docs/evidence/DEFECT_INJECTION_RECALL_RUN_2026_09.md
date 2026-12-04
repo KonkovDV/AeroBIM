@@ -27,7 +27,7 @@ CLI склейки: `python -m aerobim.tools.evaluate_injection_recall`
 
 Прокси детекции: мутант **убит**, если мультимножество находок контура
 (IFC + IDS `samples/ids/wall-fire-rating.ids` + правила
-`samples/requirements/techlab-demo-rules.txt`) отличается от CONTROL
+`samples/requirements/demo-package-rules.txt`) отличается от CONTROL
 (появились или исчезли находки). Исчезнувший сигнал записывается как
 сокрытие, не как подтверждение целевого дефекта. CONTROL и классы с
 `applied=false` вне знаменателя. Детерминизм:
@@ -110,7 +110,7 @@ python -m aerobim.tools.inject_defects --source <mini-pack> --output var/injecte
 python -m aerobim.tools.evaluate_injection_recall \
   --manifest var/injected/injection_manifest.json \
   --ids samples/ids/wall-fire-rating.ids \
-  --rules samples/requirements/techlab-demo-rules.txt \
+  --rules samples/requirements/demo-package-rules.txt \
   --source-label inject_defects_mini_ifc_fixture
 ```
 

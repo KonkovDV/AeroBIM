@@ -1,7 +1,7 @@
 """Deterministic VLM response cache for act-grade replay (§2.1, domain-pure).
 
 The kimi-k3 API fixes sampling and does not document determinism, so it cannot
-be relied on for the МИК act. Reproducibility is instead guaranteed by caching
+be relied on for an acceptance act. Reproducibility is instead guaranteed by caching
 the structured response keyed by ``sha256(image) + sha256(prompt) + model
 snapshot``: the first live read populates the cache; every replay returns the
 byte-identical stored content, integrity-checked against a golden content hash.

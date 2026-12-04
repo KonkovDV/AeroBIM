@@ -6,7 +6,6 @@ import unittest
 from pathlib import Path
 
 from aerobim.domain.checkpoint import CHECKPOINT
-from aerobim.domain.kt3_without_customer import assemble_kt3_without_customer
 from aerobim.domain.rt_blocker_volumes import (
     VOLUME_RE_SCOPE_DATE,
     RtBlockerVolumeError,
@@ -102,17 +101,3 @@ class RtBlockerVolumeTests(unittest.TestCase):
             self.assertIn("b_protocol_rehearsal", text)
             self.assertIn("RT-001b", text)
             self.assertNotIn("closes_rt001: true", text)
-
-    def test_kt3_without_customer_embeds_volume_split(self) -> None:
-        payload = assemble_kt3_without_customer(REPO_ROOT, generated_at="2026-09-04T00:00:00+00:00")
-        self.assertEqual(payload["schema_version"], "1.6.0")
-        self.assertEqual(payload["rt001_split"]["a_content_pairing"], "CLOSED")
-        self.assertEqual(payload["rt001_split"]["b_criterion_dual_rater"], "OPEN")
-        self.assertEqual(payload["rt001_split"]["b_protocol_rehearsal"], "CLOSED")
-        self.assertEqual(payload["rt003_split"]["a_federated_geometric_rehearsal"], "CLOSED")
-        self.assertEqual(payload["rt003_split"]["b_navis_federation_carrier"], "CLOSED")
-        self.assertEqual(payload["rt003_split"]["b_ifc_system_graph_rehearsal"], "CLOSED")
-        self.assertEqual(payload["rt003_split"]["b_mep_system_clash"], "OPEN")
-        self.assertEqual(payload["rt002_split"]["a_regulatory"], "CLOSED")
-        self.assertEqual(payload["rt002_split"]["b_eir_carrier"], "CLOSED")
-        self.assertFalse(payload["closes_rt001"])

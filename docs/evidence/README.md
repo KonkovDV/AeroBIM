@@ -87,7 +87,7 @@ Legacy techlab demo:
 
 ```bash
 python -m aerobim.tools.export_evidence_bundle \
-  --pack ../samples/benchmarks/project-package-techlab-demo.json \
+  --pack ../samples/benchmarks/project-package-demo.json \
   --output ../artifacts/evidence-bundle/techlab-demo
 ```
 

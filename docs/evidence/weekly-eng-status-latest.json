@@ -170,11 +170,6 @@
     ],
     "claim_boundary": "sizes the dual-expert labeling effort only; predicts no precision value; fixture evidence never becomes customer evidence (RT-001)"
   },
-  "interpretation_use": {
-    "ledger": "docs/quality/INTERPRETATION_USE_LEDGER_2026_08.md",
-    "cli": "python -m aerobim.tools.export_interpretation_use_ledger",
-    "checkpoint": "GO"
-  },
   "ifc_cache_ram_ceiling": {
     "schema_version": "1.0.0",
     "artifact_type": "ifc_cache_ram_ceiling",

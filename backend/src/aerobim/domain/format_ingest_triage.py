@@ -14,12 +14,12 @@ from aerobim.domain.checkpoint import CHECKPOINT
 CLAIM_LEVEL: Final = "coverage_map_only"
 CLAIM_BOUNDARY: Final = (
     "Format-ingest Red Team triage after the 01.09 academic option map. "
-    "KT#3 exchange object is IFC + PDF/A. Closed Autodesk CAD and .lir stay "
+    "Pilot exchange object is IFC + PDF/A. Closed Autodesk CAD and .lir stay "
     "fail-closed. ODA trial is measurement, not a product. Checkpoint GO "
     "(regulatory_measurement_mvp; customer_go false)."
 )
 
-KT3_RECOMMENDED: Final[dict[str, str]] = {
+RECOMMENDED_INGEST: Final[dict[str, str]] = {
     "ifc": "primary_shared_gate",
     "pdf": "vector_text_plus_hitl_scans",
     "dxf": "optional_ezdxf_not_dwg",
@@ -97,14 +97,14 @@ TRIAGE_ROWS: Final[tuple[dict[str, str], ...]] = (
     {
         "id": "RT-FMT-ODA-PRODUCT",
         "verdict": "KILL",
-        "attack": "A 60-day ODA trial is a DWG product feature on the jury map",
+        "attack": "A 60-day ODA trial is a DWG product feature on the public map",
         "brake": "ADR-003: trial is fact-finding; claim_allowed stays false",
     },
     {
         "id": "RT-FMT-ADSK-BUY",
         "verdict": "KILL",
         "attack": "Buy Revit/Navisworks API for a Russian legal entity this window",
-        "brake": "Autodesk channel paused 2022+; not a KT#3 procurement path",
+        "brake": "Autodesk channel paused 2022+; not a pilot procurement path",
     },
     {
         "id": "RT-FMT-RAISE-SPF",
@@ -173,7 +173,7 @@ def format_ingest_triage_snapshot() -> dict[str, object]:
         "is_native_nwd": False,
         "is_lira_solver": False,
         "navisworks_stock_ifc_export": False,
-        "kt3_recommended": dict(KT3_RECOMMENDED),
+        "recommended_ingest": dict(RECOMMENDED_INGEST),
         "strategy_classes": list(STRATEGY_CLASSES),
         "rows": [dict(row) for row in TRIAGE_ROWS],
         "kill_count": sum(1 for row in TRIAGE_ROWS if row["verdict"] == "KILL"),
@@ -185,7 +185,7 @@ def format_ingest_triage_snapshot() -> dict[str, object]:
 __all__ = [
     "CLAIM_BOUNDARY",
     "CHECKPOINT",
-    "KT3_RECOMMENDED",
+    "RECOMMENDED_INGEST",
     "STRATEGY_CLASSES",
     "TRIAGE_ROWS",
     "format_ingest_triage_snapshot",

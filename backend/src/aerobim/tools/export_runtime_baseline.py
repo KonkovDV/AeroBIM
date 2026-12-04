@@ -28,7 +28,7 @@ _ALLOWED_GATE_VALUES = frozenset({"PASS", "FAIL", "SKIPPED", "UNKNOWN", "NOT_RUN
 _COMPLETE_GATE_VALUE = "PASS"
 # Jobs whose *artifacts* mint the runtime baseline (JUnit from ``test``,
 # vitest from ``frontend``, plus the other listed gates).
-# ``pytest-readme-extras`` is a *need* of baseline-integrity (jury-clone
+# ``pytest-readme-extras`` is a *need* of baseline-integrity (first-clone
 # install path) but is not attested here — it produces no JUnit/vitest pin.
 # HD20-CI-01: keep this set and ci.yml AEROBIM_GATES_ATTESTED in lockstep.
 _REQUIRED_GATES_ATTESTED = frozenset(
@@ -1514,19 +1514,16 @@ def _check_readme_numeric_claims(repo: Path, live: dict[str, object]) -> list[st
     return errors
 
 
-_JURY_PIN_SURFACES = (
+_PIN_ECHO_SURFACES = (
     "audit/reports/CRITICAL_BLOCKERS.md",
-    "docs/TIER0_INDEX.md",
+    "docs/README.md",
     "docs/pilot-claim-boundary-2026.md",
-    "docs/quality/KT3_FIXTURE_VALIDATION_COVER_2026_08.md",
     "docs/capability-claim-matrix-2026.md",
-    "submission/README.md",
-    "submission/01-repository/README.md",
 )
 
 
-def _check_jury_surfaces_pin_echo(repo: Path) -> list[str]:
-    """Jury markdown must point at the JSON pin, not duplicate its integers."""
+def _check_pin_echo_surfaces(repo: Path) -> list[str]:
+    """Public markdown must point at the JSON pin, not duplicate its integers."""
 
     artifact = repo / "docs" / "evidence" / "runtime-baseline-latest.json"
     if not artifact.is_file():
@@ -1553,10 +1550,10 @@ def _check_jury_surfaces_pin_echo(repo: Path) -> list[str]:
     if isinstance(collected, int):
         needles.extend((f"**{collected}**", f"{collected} collected"))
     errors: list[str] = []
-    for rel in _JURY_PIN_SURFACES:
+    for rel in _PIN_ECHO_SURFACES:
         path = repo / rel
         if not path.is_file():
-            errors.append(f"missing jury surface {rel}")
+            errors.append(f"missing pin surface {rel}")
             continue
         text = path.read_text(encoding="utf-8")
         if "runtime-baseline-latest.json" not in text:
@@ -1665,7 +1662,7 @@ def _check_readme_markers(repo: Path, *, compare_artifact: bool = True) -> list[
     errors.extend(_check_architecture_inventory(repo, compare_artifact=compare_artifact))
     live = export_runtime_baseline(backend_root=repo / "backend")
     errors.extend(_check_readme_numeric_claims(repo, live))
-    errors.extend(_check_jury_surfaces_pin_echo(repo))
+    errors.extend(_check_pin_echo_surfaces(repo))
     return errors
 
 
@@ -1770,7 +1767,7 @@ def main(argv: list[str] | None = None) -> int:
             "Fail if README.md / README.ru.md lack AEROBIM_RUNTIME_BASELINE markers, "
             "documented-env name *sets* disagree (symmetric difference, not counts), "
             "live architecture_inventory (ports/adapters/tokens) missing from README/artifact, "
-            "jury markdown embeds the JSON pin integers, "
+            "public markdown embeds the JSON pin integers, "
             "or committed artifact drifts beyond ±50 on loc/test_functions"
         ),
     )

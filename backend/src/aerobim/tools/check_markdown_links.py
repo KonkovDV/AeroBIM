@@ -1,4 +1,4 @@
-"""CI markdown link checker — fail on dead relative links in jury-facing Markdown."""
+"""CI markdown link checker — fail on dead relative links in public Markdown."""
 
 from __future__ import annotations
 

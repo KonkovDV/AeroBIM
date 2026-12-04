@@ -22,7 +22,7 @@ from aerobim.infrastructure.adapters.template_remark_generator import TemplateRe
 REPO = Path(__file__).resolve().parents[2]
 MEP_IFC = REPO / "samples" / "mep" / "hvac-sprinkler-systems.ifc"
 VERIFIED_SCOPE = REPO / "samples" / "mep" / "federated-scope-verified-fixture.json"
-REQ = REPO / "samples" / "requirements" / "techlab-demo-rules.txt"
+REQ = REPO / "samples" / "requirements" / "demo-package-rules.txt"
 
 
 def _minimal_uc(**kwargs: object) -> AnalyzeProjectPackageUseCase:

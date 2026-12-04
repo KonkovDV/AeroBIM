@@ -1,9 +1,9 @@
-"""Local pack probe (operator tool) — tracker SIG-02 columns, git-safe aggregate.
+"""Local pack probe (operator tool) — SIG-02 inventory columns, git-safe aggregate.
 
 Runs fully offline against a local quarantine copy of the pack. Writes:
 - ``pack-local.json`` — per-file rows WITH relative paths and sha256
   (quarantine only; never commit, never show on camera);
-- ``pack-tracker.tsv`` — tracker columns (file / format / processed / priority /
+- ``pack-inventory.tsv`` — inventory columns (file / format / processed / priority /
   legal flag) plus MIME and hash; same quarantine rule;
 - ``pack-aggregate.json`` — counts by bucket / section; no names, no paths,
   no hashes. Not a claim that the channel pack was processed.
@@ -104,7 +104,7 @@ _MIME_OVERRIDE = {
     ".lir": "application/octet-stream",
 }
 BUCKETS = ("ifc", "pdf", "rvt", "nwd", "dwg", "office", "archive", "other")
-TRACKER_COLUMNS = (
+INVENTORY_COLUMNS = (
     "file",
     "format",
     "processed_now",
@@ -381,9 +381,9 @@ def probe_pack(
     return rows, aggregate
 
 
-def write_tracker_tsv(path: Path, rows: list[dict[str, Any]]) -> None:
+def write_inventory_tsv(path: Path, rows: list[dict[str, Any]]) -> None:
     with path.open("w", encoding="utf-8-sig", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=TRACKER_COLUMNS, delimiter="\t")
+        writer = csv.DictWriter(handle, fieldnames=INVENTORY_COLUMNS, delimiter="\t")
         writer.writeheader()
         for row in rows:
             writer.writerow(
@@ -471,7 +471,7 @@ def main(argv: list[str] | None = None) -> int:
         json.dumps(aggregate, ensure_ascii=False, indent=1),
         encoding="utf-8",
     )
-    write_tracker_tsv(args.out / "pack-tracker.tsv", rows)
+    write_inventory_tsv(args.out / "pack-inventory.tsv", rows)
     write_chat_summary(args.out / "pack-chat-summary.md", aggregate)
     print(json.dumps(aggregate, ensure_ascii=False, indent=1))
     return 0

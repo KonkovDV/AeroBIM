@@ -4,7 +4,7 @@
 
 The browser is the expert's table: the model, the sheet, the finding, and a hand on the remark ([ADR-001](../docs/architecture/ADR-001-verdict-ownership-2026.md)).
 
-The command-line check (`python -m aerobim.tools.run_kt3_jury` from `backend/`) runs without a browser. This shell is the same clone, with the light on.
+The command-line check (`python -m aerobim.tools.run_fixture_demo` from `backend/`) runs without a browser. This shell is the same clone, with the light on.
 
 ## What you can open today
 
@@ -43,7 +43,7 @@ python scripts/run_review_shell.py
 
 Linux/macOS from the repo root: `./start.sh`. Windows PowerShell: `.\start.bat` (the `.\` is required). Do not type `start` (Start-Process) or `start.bat` without the prefix. Explorer: double-click `start.bat`. CMD: `start.bat`. If 8080 or 5173 is held by a leftover process, stop it and retry.
 
-Same stand from `backend/` (venv active): `python -m aerobim.tools.run_review_stand`. From this directory: `npm start`. Ctrl+C stops both processes. Dedicated storage; click «Загрузить демонстрационный комплект». Not the jury CLI.
+Same stand from `backend/` (venv active): `python -m aerobim.tools.run_review_stand`. From this directory: `npm start`. Ctrl+C stops both processes. Dedicated storage; click «Загрузить демонстрационный комплект». Not the demo CLI.
 
 The API tree is `<clone>/backend`, not a `/tmp`-only copy of this UI. If the frontend was copied elsewhere, set `AEROBIM_BACKEND_DIR` to that `backend` directory and `AEROBIM_FRONTEND_DIR` to this tree. The combined launcher runs `backend/.venv/Scripts/python.exe -m aerobim.main` on Windows and `backend/.venv/bin/python -m aerobim.main` on Linux.
 

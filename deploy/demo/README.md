@@ -18,7 +18,7 @@
 
 ---
 
-## Режим A — CLI жюри (Python 3.12 only, без Node, без Docker)
+## Режим A — CLI-демо (Python 3.12 only, без Node, без Docker)
 
 **Требуется:** Python 3.12, git.
 
@@ -26,17 +26,17 @@
 # Linux / macOS
 ./deploy/demo/setup-demo.sh cli
 # или напрямую:
-./run-jury.sh
+./run-demo.sh
 ```
 
 ```bat
 rem Windows
 deploy\demo\setup-demo.bat cli
 rem или напрямую:
-run-jury.bat
+run-demo.bat
 ```
 
-Вывод: CLI-протокол фиксации KT#3 (`summary.passed=false` ожидаемо).
+Вывод: CLI-протокол фиксации демо (`summary.passed=false` ожидаемо).
 
 ---
 

@@ -25,7 +25,7 @@ from aerobim.domain.tz_proxy_constructs import typical_remark_taxonomy_proxy
 
 VOLUME_RE_SCOPE_DATE: Final = "2026-09-04"
 SCHEMA_VERSION: Final = "1.5.0"
-# Speech letters (jury): RT-001b := humans (OPEN). Never utter «RT-001b CLOSED».
+# Speech letters (public): RT-001b := humans (OPEN). Never utter «RT-001b CLOSED».
 # Machine b-keys are not a single letter. b1/b2/b3 are the unambiguous ids.
 CLAIM_LEVEL: Final = "measurement_proxy_not_customer"
 

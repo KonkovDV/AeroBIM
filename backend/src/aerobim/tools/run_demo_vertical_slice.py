@@ -1,6 +1,6 @@
-"""KT#2 one-command vertical slice. Fail-loud. fixture_only. No new ports.
+"""One-command vertical slice. Fail-loud. fixture_only. No new ports.
 
-Needed for demo 20.08: one CLI a clean machine can run from README.
+One CLI a clean machine can run from README.
 """
 
 from __future__ import annotations
@@ -36,7 +36,7 @@ def run_demo_vertical_slice(
     out = (output_dir or _DEFAULT_OUTPUT).expanduser().resolve()
     _require_file(pack, "manifest")
     pdf = (
-        _REPO / "samples" / "demo" / "vertical-slice-2026-08-11" / "techlab-a101-wall-thickness.pdf"
+        _REPO / "samples" / "demo" / "vertical-slice-2026-08-11" / "a101-wall-thickness.pdf"
     )
     _require_file(pdf, "demo PDF")
 
