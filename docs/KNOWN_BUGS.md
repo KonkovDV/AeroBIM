@@ -65,7 +65,7 @@
 
 | ID | Kind | Honesty |
 |----|------|---------|
-| JOB-01 | Production HTTP is producer-only; dedicated `aerobim.worker` reserves Redis JSON deliveries with `BLMOVE`, retains them until terminal ACK, and recovers expired leases. | Delivery is at-least-once, not physically exactly-once. Redis remains a single-node failure domain and the long-lived container is not a fresh per-job sandbox. |
+| JOB-01 | Production HTTP is producer-only; dedicated `aerobim.worker` reads Redis stream deliveries through one consumer group, retains them until terminal ACK, reclaims idle ones with `XAUTOCLAIM`, recovers expired leases, and runs each job in a fresh child process. | Delivery is at-least-once, not physically exactly-once. Redis remains a single-node failure domain. The child process is process isolation inside the worker container, not a formally verified sandbox or a microVM. |
 | XML-POSTPARSE-01 | Element/depth/text caps run after defusedxml builds a tree. Byte cap (16 MiB) applies **before** parse. | Availability inside the cap, not XXE. |
 | IFC-ISO-01 | Production async IfcOpenShell runs in a dedicated long-lived worker container (1.5 GB disk band); the synchronous API path is disabled by production compose. PDFium crop and the drawing-text extract (PDFium, pdfminer.six only if PDFium cannot open the file) run in a child process with wall-clock kill. | Worker limits are not a fresh per-job sandbox. Crash/OOM ≠ silent `summary.passed=true`. Not MEP delivered. |
 | UPLOAD-OS-01 | Upload object-store path uses `put_file` + `asyncio.to_thread`. RSS of this branch was not measured. | Not an OOM-closed claim. IFC caps unchanged. |

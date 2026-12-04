@@ -325,7 +325,7 @@ infrastructure/  IfcOpenShell, IfcTester, BCF, storage; IfcClash and Docling are
 presentation/    FastAPI
 ```
 
-Artifacts sit behind an `ObjectStore` port: a local disk or an S3-compatible bucket. That is one port and two adapters. Report summaries are indexed in Postgres when `AEROBIM_DB_URL` is set. Heavy package jobs submitted through `/v1/analyze/project-package/submit` are queued in Redis and executed by `aerobim.worker` over `BLMOVE` with leases, heartbeats, fencing tokens and a dead-letter queue (at-least-once delivery).
+Artifacts sit behind an `ObjectStore` port: a local disk or an S3-compatible bucket. That is one port and two adapters. Report summaries are indexed in Postgres when `AEROBIM_DB_URL` is set. Heavy package jobs submitted through `/v1/analyze/project-package/submit` are queued in Redis and executed by `aerobim.worker`: a Redis stream read through one consumer group, idle deliveries reclaimed with `XAUTOCLAIM`, each job in a fresh child process, with leases, heartbeats, fencing tokens and a dead-letter state (at-least-once delivery).
 
 ## Configuration
 

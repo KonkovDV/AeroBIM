@@ -1,8 +1,8 @@
 ---
 title: "Remediation plan P0-P2 — evidence before features"
 status: active
-version: "1.2.3"
-last_updated: "2026-12-03"
+version: "1.2.4"
+last_updated: "2026-12-04"
 claim_boundary: >
   Planning document only. Nothing here is customer acceptance, product
   accuracy, SLA evidence, CDE import, or a contractual commitment.
@@ -65,10 +65,12 @@ Misquoting our own evidence is the fastest way to lose a technical reviewer.
   box overlaps, the ring is bounded and off by default, and geometric
   intersection is not claimed;
 - production HTTP is producer-only and `aerobim.worker` executes package jobs
-  over Redis `BLMOVE` with leases, heartbeats, fencing tokens and `DEAD_LETTER`
+  from a Redis stream consumer group (`XREADGROUP`, idle deliveries reclaimed
+  with `XAUTOCLAIM`) with leases, heartbeats, fencing tokens and `DEAD_LETTER`
   ([`JOB_DELIVERY_AT_LEAST_ONCE_2026_10.md`](../architecture/JOB_DELIVERY_AT_LEAST_ONCE_2026_10.md));
-  delivery is at-least-once, not physically exactly-once, and the long-lived
-  worker container is not a fresh per-job microVM sandbox.
+  delivery is at-least-once, not physically exactly-once, and each job runs in
+  a fresh child process inside the worker container, which is process
+  isolation, not a microVM sandbox.
 
 ## P1 — make the delivery defensible
 
@@ -77,11 +79,18 @@ Misquoting our own evidence is the fastest way to lose a technical reviewer.
    per artifact. Acceptance: a single request returns a bundle whose files
    agree on report id, revision and review history; PDF verification asserts
    extracted text, not raw bytes. Delivered: `GET /v1/reports/{id}/export/bundle`, probe `backend/tests/test_export_bundle_atomic.py`.
-2. **Durable worker and queue (delivered at-least-once; per-job sandbox open).**
-   `aerobim.worker` with Redis `BLMOVE`, explicit leases/heartbeats, retries and
-   `DEAD_LETTER` replaced in-process `BackgroundTasks`. Remaining P1 hardening:
-   migrating from single-list `BLMOVE` to Redis Streams (`XAUTOCLAIM`) before
-   multi-worker scale-out and isolating each IFC job in a fresh child sandbox.
+2. **Durable worker and queue (delivered at-least-once).**
+   `aerobim.worker` with explicit leases/heartbeats, retries and `DEAD_LETTER`
+   replaced in-process `BackgroundTasks`. Delivered for multi-worker scale-out:
+   the queue is a Redis stream read through one consumer group; a dead worker's
+   idle delivery is reclaimed with `XAUTOCLAIM`, and two workers retrying one
+   job publish once. Each job runs in a fresh `spawn` child process, so a crash
+   in IFC parsing ends the child and lease recovery retries the job. The old
+   `BLMOVE` lists drain onto the stream on every recovery pass. Probes:
+   `backend/tests/test_redis_analyze_job_queue.py`,
+   `backend/tests/test_worker_job_isolation.py`, and against a real server
+   `backend/tests/test_redis_stream_queue_live.py`. Not claimed: a formally
+   verified sandbox or a microVM per job.
 3. **Zero-egress on-prem package.** IDS 1.0 XSD validation and `ifctester.ids.open`
    now resolve W3C base schemas strictly from local `xmlschema` copies with
    `allow="local"`. Remaining acceptance: full clean-host rehearsal

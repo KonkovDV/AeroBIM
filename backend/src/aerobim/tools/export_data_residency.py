@@ -91,14 +91,17 @@ def build_payload(*, generated_at: str | None = None) -> dict[str, object]:
                 "durable_workers_claimed": True,
                 "delivery": "at_least_once",
                 "payload_format": "json",
-                "reservation": "redis_blmove_right_left_ready_to_processing",
+                "reservation": "redis_stream_consumer_group_xreadgroup",
+                "recovery": "xautoclaim_idle_delivery_then_job_lease_state",
+                "job_isolation": "fresh_spawned_child_process_per_job",
                 "ack": "terminal_state_only",
                 "honesty": (
                     "Production HTTP is producer-only; aerobim.worker is the executor. "
                     "Redis retains the JSON payload until terminal ACK. Job-store CAS, "
                     "lease ownership and fencing reject duplicate claims or commits. "
-                    "Container limits are an isolation boundary, not a formally verified "
-                    "fresh per-job sandbox. Exact OOMKilled attribution remains with the runtime."
+                    "Each job runs in a fresh spawned child process inside the worker "
+                    "container: process isolation, not a formally verified per-job sandbox "
+                    "or microVM. Exact OOMKilled attribution remains with the runtime."
                 ),
                 "code_refs": [
                     "backend/src/aerobim/presentation/http/routes/analyze.py",

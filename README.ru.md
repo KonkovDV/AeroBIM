@@ -325,7 +325,7 @@ infrastructure/  IfcOpenShell, IfcTester, BCF, хранилище; IfcClash и D
 presentation/    FastAPI
 ```
 
-Артефакты за портом `ObjectStore`: локальный диск или бакет, совместимый с S3. Это один порт и два адаптера. При `AEROBIM_DB_URL` сводки отчётов индексируются в Postgres. Тяжёлые задания `/v1/analyze/project-package/submit` ставятся в очередь Redis и выполняются отдельным воркером `aerobim.worker` через `BLMOVE` с арендой, heartbeat, fencing-токенами и очередью `DEAD_LETTER` (доставка at-least-once).
+Артефакты за портом `ObjectStore`: локальный диск или бакет, совместимый с S3. Это один порт и два адаптера. При `AEROBIM_DB_URL` сводки отчётов индексируются в Postgres. Тяжёлые задания `/v1/analyze/project-package/submit` ставятся в очередь Redis и выполняются отдельным воркером `aerobim.worker`: поток Redis с одной группой потребителей, зависшие доставки забирает `XAUTOCLAIM`, каждое задание идёт в свежем дочернем процессе, с арендой, heartbeat, fencing-токенами и состоянием `DEAD_LETTER` (доставка at-least-once).
 
 Локальный клон работает на значениях по умолчанию. Таблица ниже на английском: CI сверяет её с `settings.py` в обе стороны. Та же таблица — в [README.md](README.md).
 

@@ -32,7 +32,10 @@ class DataResidencyHonestyTests(unittest.TestCase):
         self.assertNotIn("BackgroundTasks", analyze)
         self.assertIn("RedisAnalyzeJobQueue", analyze)
         self.assertIn("queue.reserve", worker)
-        self.assertIn('"BLMOVE"', queue)
+        self.assertIn("xreadgroup", queue)
+        self.assertIn("xautoclaim", queue)
+        self.assertIn("run_job_in_child", worker)
+        self.assertEqual(job["job_isolation"], "fresh_spawned_child_process_per_job")
 
 
 class SubstitutionTokenCountTests(unittest.TestCase):

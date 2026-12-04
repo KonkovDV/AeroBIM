@@ -1,8 +1,8 @@
 ---
 title: "План передачи работ, декабрь 2026"
 status: active
-version: "1.0.0"
-last_updated: "2026-12-03"
+version: "1.1.0"
+last_updated: "2026-12-04"
 tags: [aerobim, plan, handoff, agents]
 claim_boundary: >
   Документ планирования. Здесь нет приёмки заказчиком, точности продукта,
@@ -11,46 +11,50 @@ claim_boundary: >
 
 # План передачи работ, декабрь 2026
 
-Здесь порядок следующих шагов для исполнителя, который продолжит работу с
-ветки `claude/jolly-volta-5zm5dy`. Файл задаёт очередь, а статус по-прежнему
-живёт в issues: под каждый шаг заведите issue с меткой `agent-bus` по
-[протоколу очереди](../GH_AGENT_BUS.md) и отмечайте ход работы там. Закрытые
-находки и их пробы перечислены в [аудите RTA](../../audit/reports/RTA_AUDIT_2026_12.md),
-критерии приёмки P1 — в [плане исправлений](REMEDIATION_PLAN_P0_P2_2026_09.md).
+Здесь порядок следующих шагов для исполнителя, который продолжит работу от
+`main`. Файл задаёт очередь, а статус по-прежнему живёт в issues: под каждый
+шаг заведите issue с меткой `agent-bus` по [протоколу очереди](../GH_AGENT_BUS.md)
+и отмечайте ход работы там. Закрытые находки и их пробы перечислены в
+[аудите RTA](../../audit/reports/RTA_AUDIT_2026_12.md), критерии приёмки P1 — в
+[плане исправлений](REMEDIATION_PLAN_P0_P2_2026_09.md).
 
-## Исходная точка на 2026-12-03
+## Исходная точка на 2026-12-04
 
-Ветка сессии содержит слияния PR и веток, открытых на начало работы, и
-коммиты ниже. Каждый коммит закрывает одну находку, поэтому его можно
-перенести в main отдельным PR.
+В `main` влиты PR #219–#227, ветки `fix/WP-A11-green-main` и
+`claude/jolly-volta-5zm5dy` (RTA-16, RTA-15, RTA-10, X-01, индекс Postgres,
+1.2, P1.1, снимок OpenAPI), цвет исхода в пакете доказательств и P1.2: очередь
+на потоке Redis с группой потребителей и `XAUTOCLAIM`, каждое задание в
+свежем дочернем процессе. Версии из PR dependabot перенесены в локи коммитом
+`6146f65`.
 
-| Коммит | Тема | Проба |
-|---|---|---|
-| `5a47cd1` | fix(RTA-16): an empty reviewer text stays, severity is identity, unknown never closes | `backend/tests/test_finding_lifecycle_unknown_stays_unknown.py` |
-| `fd35073` | fix(RTA-15): the revision diff lists a finding whose severity moved | `backend/tests/test_revision_diff_severity.py` |
-| `ed3f8d9` | fix(RTA-10): one tenant-id rule for the API, the ACL and every store | `backend/tests/test_tenant_id_one_rule.py` |
-| `53254a8` | fix(X-01): accept OpenRebar report v2 and carry its review flags to the outcome | `backend/tests/test_openrebar_report_v2.py` |
-| `476d2fe` | fix: keep the Postgres report index working past its first call | `backend/tests/test_postgres_audit_store_shape.py` |
-| `3f895f9` | fix(1.2): the report list carries the package outcome | `backend/tests/test_postgres_audit_store_shape.py`, `backend/tests/test_report_list_outcome.py` |
-| `5650fc7` | fix(1.2): the HTML and PDF headline is the package outcome | `backend/tests/test_report_headline_outcome.py` |
-| `7fac141` | docs: close RTA-16, RTA-15, RTA-10, X-01 and 1.2 in the RTA audit report | — |
-| `82d1f79` | fix: one OpenAPI snapshot for the locked and the newest FastAPI | `backend/tests/test_api_contract_invariants.py` |
-| `5ac0d8a` | docs: note the unlocked README install as a process seam in the RTA audit | — |
-| `3ec1c4f` | fix: commit the CI runtime baseline for the session branch | — |
-| `a937a97` | feat(P1.1): one review snapshot behind the export bundle | `backend/tests/test_export_bundle_atomic.py` |
+## Сначала: окно подписей
 
-## Шаг 1. Пин базовой линии
+`supply-chain-audit` смотрит последние 50 коммитов и требует, чтобы два из них
+были подписаны доверенным ключом автора (`governance/commit_signing_policy.json`).
+Самая новая доверенная подпись — у `0dbba42`, и каждый новый неподписанный
+коммит выталкивает из окна одну из старых. Сколько осталось, печатает
+проверка:
+
+```bash
+cd backend && python scripts/import_trusted_signing_keys.py --keys-dir ../governance/trusted_signing_keys && python scripts/verify_commit_signatures.py --policy ../governance/commit_signing_policy.json
+```
+
+Строка `commits_until_ratio_break` дошла до однозначного числа. Следующие
+коммиты в `main` подписывает владелец ключом из
+`governance/trusted_signing_keys`. Подпись платформы GitHub в счёт не идёт.
+Слияние PR merge-коммитом добавляет ещё один коммит в окно.
+
+## Пин базовой линии
 
 Коммит, который сдвигает код или тесты больше чем на 50 строк или меняет
 число тестов, делает `baseline-integrity` красным, пока пин не взят из
-артефакта CI. После `a937a97` это так; прогон CI для него — 47207853100.
-Числа вручную не переписываются.
+артефакта CI. Числа вручную не переписываются.
 
 1. Запустите CI на ветке и дождитесь задания `baseline-integrity`: оно
    выгружает артефакт `ci-runtime-baseline`, даже когда сравнение упало.
 
    ```bash
-   gh api -X POST repos/KonkovDV/AeroBIM/actions/workflows/ci.yml/dispatches -f ref=claude/jolly-volta-5zm5dy
+   gh api -X POST repos/KonkovDV/AeroBIM/actions/workflows/ci.yml/dispatches -f ref=<ветка>
    ```
 
 2. Найдите артефакт прогона и распакуйте его в новую пустую папку.
@@ -87,47 +91,41 @@ claim_boundary: >
 Политика — `governance/baseline_integrity_policy.json`: не больше 50 коммитов
 отставания; пин, `README.md` и `README.ru.md` можно менять после пина.
 
-## Шаг 2. Доставка в main
+## Живые артефакты
 
-- Ветка `fix/<ID>-<кратко>` или `feat/<ID>-<кратко>` от main, один PR —
-  одна находка, заголовок `fix(<ID>): что меняется`. Коммиты переносятся
-  cherry-pick; ветку сессии целиком в main не вливают, в ней слияния чужих PR.
-- Первым идёт `82d1f79`. Задание `pytest-readme-extras` ставит пакет без лока
-  и с 2026-12-03 получает FastAPI 0.165.1, которая меняет снимок OpenAPI. Без
-  этого коммита задание красное на любой ветке, и на main тоже, а красный main
-  останавливает остальные задачи.
-- Затем находки RTA по одной, 1.2 и P1.1. Пин main берётся из артефакта CI
-  на main после слияний, отдельным PR.
-- Свой PR не одобряйте: мерджит merge queue после одобрения ревьюера.
-- PR dependabot, чьи версии уже в локах (#207–#211, #213, #215–#218),
-  закрываются с согласия владельца после сверки версии с
-  `backend/requirements-dev-lock.txt` и `frontend/package-lock.json`.
-- #212 (PyMuPDF 2.1) не вливается: его исключает правило LIC-001.
+Шесть файлов `docs/evidence/*-latest.json` стареют за семь дней, и тогда
+`docs-links` краснеет на любой ветке. Обновление — ручной workflow
+`live-evidence-refresh.yml` на `main`; его артефакт коммитится без правок со
+ссылкой на прогон. Поле `job_queue.reservation` в
+`data-residency-inventory-latest.json` догонит код очереди на потоке при
+следующем обновлении.
 
-## Шаг 3. Работа в коде
+## Работа в коде
 
 1. **P1.3, репетиция на чистом хосте.** Пакет выгрузки уже несёт манифест
-   SHA-256 (`GET /v1/reports/{id}/export/bundle`). Остаток приёмки —
-   репетиция с записью отказа сети и контрольных сумм пакета. Правки в
-   `.github/` — только по задаче `owner-only`.
-2. **P1.2, очередь.** Перейти с `BLMOVE` на Redis Streams (`XAUTOCLAIM`) до
-   запуска нескольких воркеров и запускать каждую задачу IFC в отдельной
-   дочерней песочнице.
-3. **P1.4, контракт обмена в HTTP.** Приёмка: полезная нагрузка отчёта по
+   SHA-256 (`GET /v1/reports/{id}/export/bundle`), а `offline_bundle smoke`
+   поднимает образ с `--network none`. Остаток приёмки — репетиция, которая
+   внутри такого контейнера выгружает пакет, сверяет его контрольные суммы и
+   записывает отказ сети. Нужен Docker; правки в `.github/` — только по задаче
+   `owner-only`.
+2. **P1.4, контракт обмена в HTTP.** Приёмка: полезная нагрузка отчёта по
    HTTP равна проекции `exchange_contract.py`. `origin` в нагрузке уже
    вычисляет `resolve_issue_origin`. Форму (поменять нагрузку отчёта или дать
    отдельный маршрут проекции) выбирает владелец API; до его решения не начинать.
-4. **Цвет исхода в `export_evidence_bundle.py`.** Инструмент красит
-   `REVIEW_REQUIRED` красным, хотя пишет `derived_outcome` текстом. Выровнять
-   с `presentation/http/verdict_headline.py` и закрепить пробой по образцу
-   `backend/tests/test_report_headline_outcome.py`.
 
 ## Что решает владелец
 
+- Подпись следующих коммитов в `main` (см. «Окно подписей»).
 - 1.3: протокол измерения (κ, α) в воротах выпуска.
 - P1.5 и P1.6: подписанный профиль приёмки до замера и демонстрационный набор.
-- `.github/`: расписание `live-evidence-refresh.yml` и остальные workflow.
-- Закрытие PR dependabot.
+- `.github/`: расписание `live-evidence-refresh.yml` и пина базовой линии.
+- Dependabot: его прогоны не видят секретов репозитория, поэтому `lint` и
+  `test` в его PR красные (`kitchen denylist B64 secret missing`). Либо
+  секреты `AEROBIM_KITCHEN_*` в секретах Dependabot, либо перенос версий
+  отдельным коммитом, как в `6146f65`.
+- #212 (PyMuPDF 2.1): LIC-001 держит PyMuPDF ниже 2.0, а 2.1 тянет
+  неприколотую зависимость, и установка с `--require-hashes` падает.
+  Закрыть и добавить `ignore` для мажорной версии 2 в `.github/dependabot.yml`.
 
 ## Что снаружи репозитория
 
@@ -141,6 +139,11 @@ claim_boundary: >
 
 - Postgres с ролью только на DML: перед выкаткой примените `002_reports_outcome.sql`.
 - RTA-10: задачи, начатые до обновления, не входят в лимит арендатора, пока не завершатся.
+- Очередь: API и воркер обновляются одним образом. Воркер на каждом проходе
+  восстановления переносит записи старых списков `ready`/`processing` в поток.
+  `AEROBIM_WORKER_ISOLATION=inline` возвращает выполнение в процесс воркера,
+  `AEROBIM_WORKER_JOB_TIMEOUT_SECONDS` ограничивает время одного задания
+  ([доставка заданий](../architecture/JOB_DELIVERY_AT_LEAST_ONCE_2026_10.md)).
 
 ## Приёмы, которые окупились
 
@@ -152,5 +155,11 @@ claim_boundary: >
 - Снимок OpenAPI обновляется прогоном
   `AEROBIM_UPDATE_OPENAPI_SNAPSHOT=1 pytest tests/test_api_contract_invariants.py`.
   Сверяйте его и с новейшей FastAPI в отдельном venv, как ставит `pytest-readme-extras`.
+- Очередь проверяется на двойнике Redis (`tests/_fake_redis_streams.py`) в
+  каждом прогоне и на настоящем сервере в `tests/test_redis_stream_queue_live.py`,
+  где есть клиент `redis` и `redis-server`.
+- Цель дочернего процесса `spawn` импортируется по имени модуля: тестовые
+  цели лежат в `tests/_worker_child_targets.py`, а скрипт, который сам
+  запускает воркер, держит код под `if __name__ == "__main__":`.
 - `gh api --paginate` может остановиться на первой странице: листайте
   `per_page=100&page=N`.
