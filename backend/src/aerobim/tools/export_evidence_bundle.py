@@ -38,6 +38,7 @@ from aerobim.domain.package_outcome import (
 )
 from aerobim.domain.package_source_integrity import build_package_source_hash_chain
 from aerobim.domain.run_manifest import build_run_manifest
+from aerobim.presentation.http.verdict_headline import summary_headline
 from aerobim.tools._cli_base import bootstrap_container
 from aerobim.tools.benchmark_project_package import load_benchmark_pack, repo_root
 
@@ -127,16 +128,10 @@ def _derived_outcome(
     summary_outcome = getattr(getattr(report, "summary", None), "outcome", None)
     if summary_outcome is not None:
         raw = getattr(summary_outcome, "value", summary_outcome)
-        text = str(raw).strip().lower()
-        mapping = {
-            "pass": "PASS",
-            "pass_with_warnings": "PASS_WITH_WARNINGS",
-            "review_required": "REVIEW_REQUIRED",
-            "blocked": "BLOCKED",
-            "failed": "FAILED",
-        }
-        if text in mapping:
-            return mapping[text]
+        try:
+            return PackageOutcome(str(raw).strip().lower()).name
+        except ValueError:
+            pass
 
     effective_passed = (
         bool(passed) if passed is not None else bool(getattr(report.summary, "passed", False))
@@ -154,8 +149,6 @@ def _derived_outcome(
             break
     if blocking_non_ok and int(getattr(report.summary, "error_count", 0) or 0) == 0:
         return "BLOCKED"
-    if int(getattr(report.summary, "issue_count", 0) or 0) > 0:
-        return "FAILED"
     return "FAILED"
 
 
@@ -196,6 +189,9 @@ def _render_bundle_html(
 ) -> str:
     esc = html.escape
     status = "PASSED" if enforced_passed else "FAILED"
+    # The colour follows the outcome, as in the report headline: a package that
+    # waits for a person is not painted as a failure.
+    _label, headline_class = summary_headline({"outcome": derived, "passed": enforced_passed})
     rows: list[str] = []
     for issue in list(report.issues)[:200]:
         rows.append(
@@ -228,7 +224,7 @@ def _render_bundle_html(
 <title>AeroBIM evidence — {esc(pack_id)}</title>
 <style>
 body {{ font-family: Segoe UI, sans-serif; margin: 1.5rem; color: #1a1a1a; }}
-.pass {{ color: #0a7a32; }} .fail {{ color: #b00020; }}
+.pass {{ color: #0a7a32; }} .fail {{ color: #b00020; }} .review-required {{ color: #664d03; }}
 table {{ border-collapse: collapse; width: 100%; margin: 1rem 0; }}
 th, td {{ border: 1px solid #ccc; padding: 0.4rem 0.6rem; text-align: left; vertical-align: top; }}
 th {{ background: #f4f4f4; }}
@@ -237,7 +233,7 @@ small {{ color: #555; }}
 <h1>AeroBIM evidence bundle</h1>
 <p><small>code: {esc(code_version)} · Shared-gate only (ADR-001)</small></p>
 <p>Pack: <code>{esc(pack_id)}</code> · Report: <code>{esc(report.report_id)}</code></p>
-<p class="{"pass" if enforced_passed else "fail"}">
+<p class="{headline_class}">
   summary.passed={status} · derived_outcome={esc(derived)} ·
   errors={report.summary.error_count} warnings={report.summary.warning_count}
   issues={report.summary.issue_count}

@@ -26,8 +26,9 @@ def summary_headline(summary: Mapping[str, Any]) -> tuple[str, str]:
     """Return the headline label and its CSS class for a serialized summary."""
 
     raw = summary.get("outcome")
+    # Case-blind: the evidence-bundle tool writes the outcome in upper case.
     try:
-        outcome = PackageOutcome(str(getattr(raw, "value", raw)))
+        outcome = PackageOutcome(str(getattr(raw, "value", raw)).strip().lower())
     except ValueError:
         return ("PASSED", "pass") if summary.get("passed") else ("FAILED", "fail")
     return _HEADLINES[outcome]
