@@ -23,6 +23,7 @@ class Tokens:
         "get_analyze_project_package_job_status_use_case"
     )
     ANALYZE_PROJECT_PACKAGE_JOB_RUNNER = "analyze_project_package_job_runner"
+    LOCAL_ANALYZE_JOB_QUEUE = "local_analyze_job_queue"
     EXTERNAL_EVIDENCE_VERIFIER = "external_evidence_verifier"
     IFC_SCHEMA_VALIDATOR = "ifc_schema_validator"
     IDS_DOCUMENT_AUDITOR = "ids_document_auditor"

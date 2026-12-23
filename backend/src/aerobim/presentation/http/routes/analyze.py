@@ -240,13 +240,15 @@ def build_analyze_router(ctx: ApiContext) -> APIRouter:
                         detail=public_service_unavailable_detail(),
                     ) from exc
             elif ctx.settings.environment == "test":
-                # Test-only compatibility path. Deployed profiles require Redis and
-                # never execute analysis from the HTTP process.
+                # Test-only compatibility path: the job is finished when the call returns.
                 ctx.container.resolve(Tokens.ANALYZE_PROJECT_PACKAGE_JOB_RUNNER).run(
                     job.job_id, request
                 )
                 job = job_store.get(job.job_id) or job
+            elif ctx.settings.runs_analyze_jobs_in_process:
+                ctx.container.resolve(Tokens.LOCAL_ANALYZE_JOB_QUEUE).enqueue(job.job_id, request)
             else:
+                # Deployed contours need Redis and a worker; the API never analyzes there.
                 job_store.mark_failed(job.job_id, "durable_queue_unavailable")
                 raise HTTPException(
                     status_code=503,

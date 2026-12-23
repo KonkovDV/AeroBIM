@@ -135,6 +135,9 @@ def _build_object_store(settings: Settings) -> ObjectStore:
     )
 
 
+_LOCAL_QUEUE_TTL_SECONDS = 24 * 60 * 60
+
+
 def _build_job_store(settings: Settings) -> AnalyzeProjectPackageJobStore:
     if not settings.is_dev_environment:
         if not settings.redis_url:
@@ -149,7 +152,10 @@ def _build_job_store(settings: Settings) -> AnalyzeProjectPackageJobStore:
         except RuntimeError:
             pass
     return InMemoryAnalyzeProjectPackageJobStore(
-        snapshot_path=settings.storage_dir / "analyze_project_package_jobs.snapshot.json"
+        snapshot_path=settings.storage_dir / "analyze_project_package_jobs.snapshot.json",
+        # The queue lives in the same process, so a waiting job is never orphaned; it may
+        # wait for a long analysis ahead of it.
+        queued_ttl_seconds=_LOCAL_QUEUE_TTL_SECONDS,
     )
 
 

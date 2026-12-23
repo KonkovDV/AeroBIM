@@ -286,7 +286,7 @@ $$
 | `POST` | `/v1/validate/ifc` | IFC против требований и IDS |
 | `POST` | `/v1/analyze/project-package` | Полный анализ комплекта |
 | `POST` | `/v1/analyze/project-package/reinforcement-digest` | Дайджест SHA-256 отчёта OpenRebar |
-| `POST` | `/v1/analyze/project-package/submit` | Постановка крупного комплекта в Redis; выполнение отдельным `aerobim.worker` |
+| `POST` | `/v1/analyze/project-package/submit` | Постановка комплекта в очередь: в Redis для отдельного `aerobim.worker`, а при локальном запуске без Redis – в самом процессе API |
 | `GET` | `/v1/analyze/project-package/jobs/{job_id}` | Статус задания |
 | `POST` | `/v1/analyze/project-package/jobs/{job_id}/cancel` | Отмена |
 | `GET` | `/v1/reports` | Список отчётов |
@@ -325,7 +325,7 @@ infrastructure/  IfcOpenShell, IfcTester, BCF, хранилище; IfcClash и D
 presentation/    FastAPI
 ```
 
-Артефакты за портом `ObjectStore`: локальный диск или бакет, совместимый с S3. Это один порт и два адаптера. При `AEROBIM_DB_URL` сводки отчётов индексируются в Postgres. Тяжёлые задания `/v1/analyze/project-package/submit` ставятся в очередь Redis и выполняются отдельным воркером `aerobim.worker` через `BLMOVE` с арендой, heartbeat, fencing-токенами и очередью `DEAD_LETTER` (доставка at-least-once).
+Артефакты за портом `ObjectStore`: локальный диск или бакет, совместимый с S3. Это один порт и два адаптера. При `AEROBIM_DB_URL` сводки отчётов индексируются в Postgres. Тяжёлые задания `/v1/analyze/project-package/submit` ставятся в очередь Redis и выполняются отдельным воркером `aerobim.worker` через `BLMOVE` с арендой, heartbeat, fencing-токенами и очередью `DEAD_LETTER` (доставка at-least-once). При локальном запуске без Redis комплекты проверяются в процессе API, по одному.
 
 Локальный клон работает на значениях по умолчанию. Таблица ниже на английском: CI сверяет её с `settings.py` в обе стороны. Та же таблица — в [README.md](README.md).
 
@@ -429,7 +429,7 @@ presentation/    FastAPI
 | `AEROBIM_OIDC_BFF_TOKEN_URL` | *(unset)* | Lab-only token endpoint; required for Phase 3; SSRF-gated at boot |
 | `AEROBIM_OIDC_BFF_CLIENT_SECRET` | *(unset)* | Confidential BFF client secret (lab); never a production SSO claim |
 | `AEROBIM_OIDC_BFF_COOKIE_SECRET` | *(unset)* | HMAC secret for the lab session cookie; unset keeps Phase 3 off |
-| `AEROBIM_REDIS_URL` | *(unset in dev)* | Required outside development/test for job records, the reliable ready/processing queue, and shared rate limits. `submit` publishes to Redis; dedicated `aerobim.worker` executes with at-least-once delivery |
+| `AEROBIM_REDIS_URL` | *(unset in dev)* | Вне development/test обязателен: записи заданий, надёжная очередь и общие лимиты запросов. `submit` ставит задание в Redis, его выполняет отдельный `aerobim.worker` с доставкой at-least-once. При локальном запуске не задан: комплекты проверяются в процессе API по одному, перезапуск останавливает текущую проверку |
 | `AEROBIM_VLM_ENABLED` | `false` | Opt-in advisory VLM drawing read; never sets `summary.passed` |
 
 </details>

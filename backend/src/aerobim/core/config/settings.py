@@ -765,6 +765,20 @@ class Settings:
         return bool(getattr(self, "oidc_bff_phase3_ready", False))
 
     @property
+    def runs_analyze_jobs_in_process(self) -> bool:
+        """A local launch without Redis checks a submitted package in the API process.
+
+        Customer-hard profiles never do, even under ``AEROBIM_ENV=development``:
+        a restart there must not lose a job.
+        """
+
+        return (
+            self.is_dev_environment
+            and not (self.redis_url or "").strip()
+            and self.signoff_profile not in CUSTOMER_HARD_PROFILES
+        )
+
+    @property
     def disable_sync_package_analyze(self) -> bool:
         """Force async submit for heavy analyze under pilot/production."""
 
