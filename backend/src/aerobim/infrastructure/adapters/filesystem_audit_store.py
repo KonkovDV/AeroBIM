@@ -817,6 +817,7 @@ class FilesystemAuditStore:
             tenant_id=data.get("tenant_id"),
             project_id=data.get("project_id"),
             origin=data.get("origin"),
+            match_method=data.get("match_method"),
             storey_name=data.get("storey_name"),
             grid_axis=data.get("grid_axis"),
             gate_class=data.get("gate_class"),
