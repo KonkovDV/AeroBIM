@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 from customer_files import pdf_file, pdf_table
 
+from aerobim.domain.document_cells import text_from_page_cells
 from aerobim.domain.mark_tables import scan_tables
 from aerobim.domain.page_text_layout import PageChar, Rulings, rows_of_text
 from aerobim.infrastructure.adapters.pdf_text_reader import IsolatedPdfTextReader
@@ -34,6 +35,27 @@ def test_wide_gap_separates_cells_and_a_word_space_does_not() -> None:
     assert _texts(_chars("Стена наружная", 0, 0) + _chars("250", 100, 0)) == [
         ["Стена наружная", "250"]
     ]
+
+
+def _stretched(words: str, gap: float) -> list[PageChar]:
+    chars: list[PageChar] = []
+    left = 0.0
+    for word in words.split():
+        chars.extend(_chars(word, left, 0, spaced=bool(chars)))
+        left = chars[-1].right + gap
+    return chars
+
+
+@pytest.mark.parametrize("gap", [4.0, 12.0, 25.0])
+def test_justified_line_is_one_piece_of_text(gap: float) -> None:
+    line = "Толщина несущих стен должна быть не менее 200 мм"
+
+    assert _texts(_stretched(line, gap)) == [[line]]
+
+
+@pytest.mark.parametrize("row", ["СТ-1 Наружная 250 25", "101 Гостиная 25,3 В2", "1 2 3 4 5 6"])
+def test_row_of_a_table_without_lines_is_cut_at_every_gap(row: str) -> None:
+    assert _texts(_stretched(row, 25)) == [row.split()]
 
 
 def test_drawn_line_separates_cells_that_stand_close() -> None:
@@ -109,3 +131,45 @@ def test_labels_of_the_drawing_below_a_table_are_not_its_rows(tmp_path: Path) ->
 
 def test_empty_page_gives_no_cells(tmp_path: Path) -> None:
     assert IsolatedPdfTextReader().read_many([pdf_file(tmp_path / "empty.pdf")]) == [()]
+
+
+def _paragraphs(path: Path) -> list[str]:
+    [cells] = IsolatedPdfTextReader().read_many([path])
+    assert not isinstance(cells, Exception)
+    return [line for line in text_from_page_cells(cells).splitlines() if not line.startswith("#")]
+
+
+def test_wrapped_lines_are_joined_and_neighbouring_items_are_not(tmp_path: Path) -> None:
+    lines = [
+        "Требования к помещениям",
+        "Общая площадь квартиры 101 должна быть не менее 42 м2, при этом",
+        "расстановка мебели показывается на планах всех этажей здания с",
+        "указанием размеров",
+        "Высота помещений не менее 2,7 м",
+        "Предел огнестойкости несущих стен здания не менее REI 120",
+        "Перегородки толщиной не менее 80 мм",
+    ]
+
+    assert _paragraphs(pdf_file(tmp_path / "tz.pdf", lines)) == [
+        lines[0],
+        " ".join(lines[1:4]),
+        *lines[4:],
+    ]
+
+
+def test_indent_opens_a_new_paragraph(tmp_path: Path) -> None:
+    path = pdf_file(
+        tmp_path / "tz.pdf",
+        texts=[
+            (200, 700, "Задание на проектирование"),
+            (95, 684, "Стены подвала выполняются из"),
+            (60, 670, "монолитного железобетона класса"),
+            (95, 656, "Перекрытия выполняются там же"),
+        ],
+    )
+
+    assert _paragraphs(path) == [
+        "Задание на проектирование",
+        "Стены подвала выполняются из монолитного железобетона класса",
+        "Перекрытия выполняются там же",
+    ]

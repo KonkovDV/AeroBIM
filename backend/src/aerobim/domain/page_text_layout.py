@@ -8,13 +8,16 @@ cut where a wide gap or a drawn vertical line stands between two words.
 from __future__ import annotations
 
 from collections import defaultdict
-from collections.abc import Iterable, Sequence
+from collections.abc import Collection, Iterable, Sequence
+from statistics import median
 from typing import NamedTuple
 
 # A gap wider than this share of the letter height separates two table cells.
-# A word space is about a third of the height, even in justified text it is less.
 _CELL_GAP = 1.1
 _WORD_GAP = 0.2
+# Justified text stretches every space of a line alike, so equal gaps are spaces.
+_EVEN_GAPS = 0.4
+_WIDEST_SPACE = 3.0
 _SAME_ROW = 0.5
 _RULING_REACH = 0.15
 _MIN_RULING_LENGTH = 4.0
@@ -173,11 +176,14 @@ def _cells_of_row(row: Sequence[_Run], rulings: Rulings) -> list[PlacedText]:
         ((char, index) for index, run in enumerate(row) for char in run.chars),
         key=lambda item: item[0].left,
     )
-    cells: list[list[PageChar]] = []
+    chars: list[PageChar] = []
+    gaps: list[float] = []
+    ruled: set[int] = set()
     previous: tuple[PageChar, int] | None = None
     for char, index in placed:
         if previous is None:
-            cells.append([char])
+            chars.append(char)
+            gaps.append(0.0)
             previous = (char, index)
             continue
         last, last_index = previous
@@ -188,15 +194,42 @@ def _cells_of_row(row: Sequence[_Run], rulings: Rulings) -> list[PlacedText]:
         gap = char.left - last.right
         word_ends = char.spaced if index == last_index else gap > _WORD_GAP * size
         reach = _RULING_REACH * size
-        ruled = word_ends and rulings.between(
+        if word_ends and rulings.between(
             last.right - reach, char.left + reach, (last.middle + char.middle) / 2
-        )
-        if gap > _CELL_GAP * size or ruled:
+        ):
+            ruled.add(len(chars))
+        chars.append(char._replace(spaced=word_ends))
+        gaps.append(gap)
+        previous = (char, index)
+    space = _stretched_space(chars, gaps, ruled)
+    cells: list[list[PageChar]] = []
+    for number, (char, gap) in enumerate(zip(chars, gaps, strict=True)):
+        size = max(chars[number - 1].height, char.height, 1.0) if number else 1.0
+        if not cells or number in ruled or gap > max(_CELL_GAP * size, space):
             cells.append([char])
         else:
-            cells[-1].append(char._replace(spaced=word_ends))
-        previous = (char, index)
+            cells[-1].append(char)
     return [_as_cell(cell) for cell in cells]
+
+
+def _stretched_space(
+    chars: Sequence[PageChar], gaps: Sequence[float], ruled: Collection[int]
+) -> float:
+    """The widest gap that is still a word space. Zero when the line is not justified prose."""
+
+    starts = [number for number, char in enumerate(chars) if char.spaced]
+    spaces = [gaps[number] for number in starts if number not in ruled]
+    if len(spaces) < 2:
+        return 0.0
+    # A row of a table holds marks, numbers and names. Prose is mostly small letters.
+    small = sum(chars[number].text.islower() for number in starts)
+    heights = [char.height for char in chars]
+    size = min(max(heights), 1.6 * median(heights))
+    middle = median(spaces)
+    even = max(spaces) - min(spaces) <= _EVEN_GAPS * size
+    if 2 * small < len(starts) or middle > _WIDEST_SPACE * size or (len(spaces) < 4 and not even):
+        return 0.0
+    return middle + _EVEN_GAPS * size
 
 
 def _is_same_glyph(first: PageChar, second: PageChar) -> bool:

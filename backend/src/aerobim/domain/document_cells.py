@@ -8,7 +8,8 @@ from __future__ import annotations
 
 import csv
 import re
-from collections.abc import Sequence
+from bisect import bisect_left
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from itertools import groupby
 
@@ -25,7 +26,14 @@ _PAGE = re.compile(r"^page:(?P<number>\d+)$")
 # the joining of wrapped PDF lines into one paragraph.
 _SENTENCE_END = re.compile(r"[.;:!?]$")
 _LIST_ITEM = re.compile(r"^(?:\d+(?:\.\d+)*[.)]?\s|[-–—•*]\s)")
+# "… не менее REI 120" and "Перегородки …" are two items without a full stop.
+_VALUE_END = re.compile(r"(?:\d|\d\s?(?:мм|см|м|м2|м²|м3|м³|%|кг|т|мин))$", re.IGNORECASE)
+_NEW_SENTENCE = re.compile(r"^[А-ЯЁA-Z][а-яёa-z]")
 _LINE_PITCH = 1.9
+# Lines of one column start close to each other: an indent is narrower than this.
+_COLUMN_WIDTH = 60.0
+_WIDEST_INDENT = 45.0
+_NARROWEST_INDENT = 10.0
 # A longer paragraph above a table is a paragraph, not the title of the table.
 _MAX_CAPTION = 160
 _CAPTION_WIDTH = 100.0
@@ -165,6 +173,7 @@ def text_from_page_cells(cells: Sequence[TextCell]) -> str:
     paragraph = ""
     page = ""
     previous: TextCell | None = None
+    columns = _Columns(cells)
 
     def flush() -> None:
         nonlocal paragraph
@@ -180,7 +189,7 @@ def text_from_page_cells(cells: Sequence[TextCell]) -> str:
             for cell in row:
                 lines.extend((f"{PROVENANCE_PREFIX} {cell.block}", cell.text))
             continue
-        if not (previous is not None and _continues_paragraph(previous, first)):
+        if not (previous is not None and _continues_paragraph(previous, first, columns)):
             flush()
             page = first.block
             paragraph = first.text
@@ -195,10 +204,52 @@ def text_from_page_cells(cells: Sequence[TextCell]) -> str:
     return "\n".join(lines)
 
 
-def _continues_paragraph(previous: TextCell, current: TextCell) -> bool:
+class _Columns:
+    """How far to the right the lines of each column of each page reach."""
+
+    def __init__(self, cells: Iterable[TextCell]) -> None:
+        self._edges: dict[tuple[str, int], list[float]] = {}
+        for cell in cells:
+            key = (cell.block, int(cell.left // _COLUMN_WIDTH))
+            self._edges.setdefault(key, []).append(cell.right)
+        for edges in self._edges.values():
+            edges.sort()
+
+    def of(self, *lines: TextCell) -> tuple[float, bool]:
+        """The right edge of the text around the lines, and whether it is justified."""
+
+        near = {int(line.left // _COLUMN_WIDTH) + step for line in lines for step in (-1, 0, 1)}
+        edges = [self._edges.get((lines[0].block, column), []) for column in near]
+        edge = max((column[-1] for column in edges if column), default=0.0)
+        reaching = sum(len(column) - bisect_left(column, edge - 1.5) for column in edges)
+        return edge, reaching >= 3
+
+
+def _broken_on_purpose(previous: TextCell, current: TextCell, columns: _Columns) -> bool:
+    """A line wraps when the next word does not fit. A heading ends long before that."""
+
+    shift = current.left - previous.left
+    if shift < -_WIDEST_INDENT:
+        # A centred heading above the text.
+        return True
+    if shift > _NARROWEST_INDENT and not _LIST_ITEM.match(previous.text):
+        # The first line of the next paragraph. Under a list item it is the item itself.
+        return True
+    edge, justified = columns.of(previous, current)
+    letter = (current.right - current.left) / max(len(current.text), 1)
+    word = current.text.split(maxsplit=1)[0] if current.text.strip() else ""
+    needed = 0.5 if justified else 1.1 * (len(word) + 1)
+    return edge - previous.right > needed * letter
+
+
+def _continues_paragraph(previous: TextCell, current: TextCell, columns: _Columns) -> bool:
     if previous.block != current.block:
         return False
     if _SENTENCE_END.search(previous.text) or _LIST_ITEM.match(current.text):
+        return False
+    if _VALUE_END.search(previous.text) and _NEW_SENTENCE.match(current.text):
+        return False
+    if not previous.text.endswith("-") and _broken_on_purpose(previous, current, columns):
         return False
     before, after = previous.zone, current.zone
     if before is None or after is None or before.y is None or after.y is None:
