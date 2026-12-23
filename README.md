@@ -313,7 +313,7 @@ Package analysis takes an OpenRebar reinforcement report (contract v1 or v2) wit
 
 ## Architecture
 
-**48 domain Protocol ports** wire to **77 infrastructure adapter modules** through **63 DI tokens** in `bootstrap_container()`. Counts: [`docs/evidence/runtime-baseline-latest.json`](docs/evidence/runtime-baseline-latest.json).
+**51 domain Protocol ports** wire to **83 infrastructure adapter modules** through **67 DI tokens** in `bootstrap_container()`. Counts: [`docs/evidence/runtime-baseline-latest.json`](docs/evidence/runtime-baseline-latest.json).
 
 Five layers, dependencies pointing inward only:
 

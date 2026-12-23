@@ -313,7 +313,7 @@ $$
 
 ## Архитектура
 
-**48 Protocol ports** связаны с **77 adapter modules** через **63 DI tokens** в `bootstrap_container()`. Счётчики: [`docs/evidence/runtime-baseline-latest.json`](docs/evidence/runtime-baseline-latest.json).
+**51 Protocol ports** связаны с **83 adapter modules** через **67 DI tokens** в `bootstrap_container()`. Счётчики: [`docs/evidence/runtime-baseline-latest.json`](docs/evidence/runtime-baseline-latest.json).
 
 Пять слоёв, зависимости только внутрь:
 
