@@ -50,6 +50,16 @@
             ],
             "title": "Doc Status"
           },
+          "document_paths": {
+            "description": "Further Word, Excel, PDF and text files of the package: schedules, room lists, explanatory notes. Read in full, in addition to the three named documents.",
+            "items": {
+              "maxLength": 2048,
+              "type": "string"
+            },
+            "maxItems": 64,
+            "title": "Document Paths",
+            "type": "array"
+          },
           "drawings": {
             "items": {
               "$ref": "#/components/schemas/DrawingPayload"
