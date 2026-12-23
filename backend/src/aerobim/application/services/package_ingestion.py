@@ -618,6 +618,7 @@ class PackageIngestionService:
             request.requirement_source,
             request.technical_spec_source,
             request.calculation_source,
+            *request.other_documents,
         ):
             if source is None:
                 continue

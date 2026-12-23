@@ -835,6 +835,7 @@ def _advisory_object_kind(request: ValidationRequest) -> str:
         getattr(request, "requirement_source", None),
         getattr(request, "technical_spec_source", None),
         getattr(request, "calculation_source", None),
+        *(getattr(request, "other_documents", None) or ()),
     ):
         path = getattr(source, "path", None) if source is not None else None
         if path is not None:

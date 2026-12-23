@@ -396,6 +396,9 @@ class AnalyzeProjectPackageUseCase:
                 _add_document(calc.path)
             elif (calc.text or "").strip():
                 _add("calculation.inline.txt", disposition="read", reason="inline text ingested")
+        for other in request.other_documents:
+            if other.path is not None:
+                _add_document(other.path)
         rejected_drawings = {
             (issue.source_id or "")
             for issue in getattr(ingested, "raster_issues", ())

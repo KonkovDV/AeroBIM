@@ -219,6 +219,7 @@ def check_package(
     *,
     ifc: Path | None,
     drawings: Sequence[Path | DrawingSource] = (),
+    others: Sequence[Path] = (),
     revision: str | None = None,
     **documents: Path | RequirementSource,
 ) -> ValidationReport:
@@ -242,6 +243,14 @@ def check_package(
         ValidationRequest(
             request_id="customer-files",
             ifc_path=ifc,
+            other_documents=tuple(
+                RequirementSource(
+                    path=path,
+                    source_kind=SourceKind.TECHNICAL_SPECIFICATION,
+                    source_id=f"document-{number}",
+                )
+                for number, path in enumerate(others, start=1)
+            ),
             drawing_sources=sheets,
             revision=revision,
             **sources,

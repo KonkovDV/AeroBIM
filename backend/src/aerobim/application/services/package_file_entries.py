@@ -96,6 +96,10 @@ def collect_file_entries(request: ValidationRequest) -> tuple[PackageFileEntry, 
         (request.requirement_source, FileRole.SPECIFICATION_TEXT, "text/plain"),
         (request.technical_spec_source, FileRole.SPECIFICATION_TEXT, "text/plain"),
         (request.calculation_source, FileRole.CALCULATION, "application/octet-stream"),
+        *(
+            (source, FileRole.SPECIFICATION_TEXT, "application/octet-stream")
+            for source in request.other_documents
+        ),
     ):
         entry = _from_named_source(
             source,

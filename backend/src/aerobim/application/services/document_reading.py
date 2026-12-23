@@ -148,6 +148,7 @@ class PackageDocumentReader:
             sources.append((DocumentRole.TECHNICAL_SPEC, request.technical_spec_source))
         if request.calculation_source is not None:
             sources.append((DocumentRole.CALCULATION, request.calculation_source))
+        sources.extend((DocumentRole.OTHER, source) for source in request.other_documents)
         sheets: list[RequirementSource] = []
         for drawing in request.drawing_sources:
             if drawing.path is None:
@@ -193,7 +194,7 @@ class PackageDocumentReader:
                 continue
             if document.structured:
                 taken = self._from_placed_text(document)
-            elif document.role is DocumentRole.REQUIREMENT:
+            elif document.role in (DocumentRole.REQUIREMENT, DocumentRole.OTHER):
                 taken = self._from_plain_requirement(document)
             else:
                 sentences = self._sentences(document.source)

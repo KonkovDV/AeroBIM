@@ -57,6 +57,7 @@ class DocumentRole(StrEnum):
     REQUIREMENT = "requirement"
     TECHNICAL_SPEC = "technical-spec"
     CALCULATION = "calculation"
+    OTHER = "document"
     DRAWING = "drawing"
 
 
@@ -64,6 +65,7 @@ _ROLE_LABELS: dict[DocumentRole, str] = {
     DocumentRole.REQUIREMENT: "требования",
     DocumentRole.TECHNICAL_SPEC: "спецификация",
     DocumentRole.CALCULATION: "расчёт",
+    DocumentRole.OTHER: "документ",
     DocumentRole.DRAWING: "чертёж",
 }
 

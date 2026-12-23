@@ -569,6 +569,8 @@ class ValidationRequest:
     requirement_source: RequirementSource
     technical_spec_source: RequirementSource | None = None
     calculation_source: RequirementSource | None = None
+    other_documents: tuple[RequirementSource, ...] = ()
+    """Further text documents: schedules, room lists, notes. Read like a specification."""
     drawing_sources: tuple[DrawingSource, ...] = ()
     ids_path: Path | None = None
     reinforcement_report_path: Path | None = None
