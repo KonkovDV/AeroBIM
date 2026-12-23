@@ -32,6 +32,11 @@ class Item(NamedTuple):
     layers: tuple[float, ...] = ()
     area: float | None = None
     type_name: str | None = None
+    properties: Mapping[str, Mapping[str, object]] | None = None
+    quantities: Mapping[str, Mapping[str, float]] | None = None
+    attributes: Mapping[str, object] | None = None
+    material: str | None = None
+    zone: str | None = None
 
 
 def model_file(
@@ -45,6 +50,7 @@ def model_file(
     run("unit.assign_unit", model, length={"is_metric": True, "raw": unit})
     storey = run("root.create_entity", model, ifc_class="IfcBuildingStorey", name="Этаж 1")
     run("aggregate.assign_object", model, relating_object=project, products=[storey])
+    zones: dict[str, object] = {}
     for item in items:
         product = run("root.create_entity", model, ifc_class=item.ifc_class, name=item.name)
         if item.ifc_class == "IfcSpace":
@@ -64,6 +70,22 @@ def model_file(
             type_class = f"{item.ifc_class}Type"
             kind = run("root.create_entity", model, ifc_class=type_class, name=item.type_name)
             run("type.assign_type", model, related_objects=[product], relating_type=kind)
+        for name, properties in (item.properties or {}).items():
+            texts = run("pset.add_pset", model, product=product, name=name)
+            run("pset.edit_pset", model, pset=texts, properties=dict(properties))
+        for name, quantities in (item.quantities or {}).items():
+            _quantity(model, product, name, quantities)
+        if item.attributes:
+            attributes = dict(item.attributes)
+            run("attribute.edit_attributes", model, product=product, attributes=attributes)
+        if item.material is not None:
+            material = run("material.add_material", model, name=item.material)
+            run("material.assign_material", model, products=[product], material=material)
+        if item.zone is not None:
+            if item.zone not in zones:
+                zones[item.zone] = run("group.add_group", model, name=item.zone)
+                zones[item.zone] = _as_zone(model, zones[item.zone])
+            run("group.assign_group", model, products=[product], group=zones[item.zone])
     model.write(str(path))
     return path
 
@@ -73,6 +95,12 @@ def _quantity(model: object, product: object, name: str, values: Mapping[str, fl
 
     quantities = ifcopenshell.api.run("pset.add_qto", model, product=product, name=name)
     ifcopenshell.api.run("pset.edit_qto", model, qto=quantities, properties=dict(values))
+
+
+def _as_zone(model: object, group: object) -> object:
+    from ifcopenshell.util.schema import reassign_class
+
+    return reassign_class(model, group, "IfcZone")
 
 
 def _layers(model: object, product: object, thicknesses: Sequence[float]) -> None:
