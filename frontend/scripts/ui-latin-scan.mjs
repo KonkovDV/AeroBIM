@@ -20,7 +20,7 @@ export const ALLOWED_WORDS = new Set([
   // enum/статусные токены API, показываемые как машинные значения
   "pass", "fail", "passed", "failed", "true", "false",
   // имена собственные и инструменты
-  "vite", "aerobim", "navisworks", "autodesk", "tangl", "office", "word", "excel",
+  "vite", "aerobim", "navisworks", "autodesk", "tangl", "office", "word", "excel", "revit",
   // протокольные и доменные термины проекта
   "bearer", "authorization", "accept", "checkpoint", "bbox",
   // клавиши клавиатуры в подсказках хоткеев (как enum-токены)

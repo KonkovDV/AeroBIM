@@ -28,6 +28,21 @@ describe("pack-kind", () => {
     expect(packKindHonesty("office_old")).toMatch(/сохраните его как \.docx или \.xlsx/);
   });
 
+  it("stops files the check would never see, before they are sent", () => {
+    for (const name of ["комплект.zip", "модель.step", "без расширения"]) {
+      expect([name, packKindVerdict(detectPackKind(name))]).toEqual([name, "fail_closed"]);
+    }
+    expect(packKindHonesty("zip")).toMatch(/Распакуйте/);
+    expect(packKindHonesty("other")).toMatch(/Подойдут IFC/);
+  });
+
+  it("takes a photo of a sheet, and says that its Russian text is not read", () => {
+    expect(detectPackKind("Лист.PNG")).toBe("image");
+    expect(detectPackKind("скан.jpeg")).toBe("image");
+    expect(packKindVerdict("image")).toBe("upload_ok");
+    expect(packKindHonesty("image")).toMatch(/не читает/);
+  });
+
   it("treats .ifczip as the IFC slot kind", () => {
     expect(detectPackKind("model.ifczip")).toBe("ifc");
     expect(detectPackKind("MODEL.IFCZIP")).toBe("ifc");

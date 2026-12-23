@@ -1,8 +1,16 @@
 import { useState, type DragEvent } from "react";
 import { UI_COPY } from "../lib/ui-copy";
-import { packCompositionLine, packDraftHasAny, type PackDocumentRole, type PackDraft } from "../lib/pack-draft";
-import { useUploads } from "../hooks/useUploads";
-import type { PackRoleChoice } from "../hooks/usePackDraft";
+import {
+  EMPTY_PACK_DRAFT,
+  packDraftGap,
+  packFiles,
+  packRoleLabel,
+  rolesForFilename,
+  type PackDocumentRole,
+  type PackDraft,
+  type PackFile,
+} from "../lib/pack-draft";
+import { useUploads, type UploadsState } from "../hooks/useUploads";
 
 export type PackUploadPanelProps = {
   onUploadedPath?: (path: string, filename: string) => void;
@@ -11,25 +19,73 @@ export type PackUploadPanelProps = {
   draftApplyNote?: string | null;
   /** Текущий draft комплекта: состав виден до перехода к прогону. */
   packDraft?: PackDraft;
-  pendingRole?: PackRoleChoice | null;
-  onChooseRole?: (role: PackDocumentRole) => void;
+  onChooseRole?: (file: PackFile, role: PackDocumentRole) => void;
+  onRemoveFile?: (file: PackFile) => void;
+  /** Поднятая очередь загрузок: переживает уход с экрана. Без пропа хук живёт в панели. */
+  uploads?: UploadsState;
 };
+
+function PackFileRow({
+  file,
+  onChooseRole,
+  onRemoveFile,
+}: {
+  file: PackFile;
+  onChooseRole?: PackUploadPanelProps["onChooseRole"];
+  onRemoveFile?: PackUploadPanelProps["onRemoveFile"];
+}) {
+  const roles = rolesForFilename(file.filename);
+  return (
+    <li className="pack-file">
+      <span className="pack-file-name">{file.filename}</span>
+      {onChooseRole && roles.length > 1 ? (
+        <select
+          className="pack-file-role"
+          aria-label={UI_COPY.packRoleFor(file.filename)}
+          value={file.role}
+          onChange={(event) => onChooseRole(file, event.target.value as PackDocumentRole)}
+        >
+          {roles.map((role) => (
+            <option key={role} value={role}>
+              {packRoleLabel(role)}
+            </option>
+          ))}
+        </select>
+      ) : (
+        <span className="pack-file-role">{packRoleLabel(file.role)}</span>
+      )}
+      {onRemoveFile ? (
+        <button
+          type="button"
+          className="toolbar-button"
+          aria-label={UI_COPY.packRemoveFor(file.filename)}
+          onClick={() => onRemoveFile(file)}
+        >
+          {UI_COPY.packRemove}
+        </button>
+      ) : null}
+    </li>
+  );
+}
 
 export default function PackUploadPanel({
   onUploadedPath,
   onContinueToRun,
   draftApplyNote,
-  packDraft,
-  pendingRole = null,
+  packDraft = EMPTY_PACK_DRAFT,
   onChooseRole,
+  onRemoveFile,
+  uploads,
 }: PackUploadPanelProps) {
-  const { status, detail, progress, honesty, startFile, cancel } = useUploads({ onUploadedPath });
+  const owned = useUploads({ onUploadedPath });
+  const { current, problems, startFiles, cancel } = uploads ?? owned;
   const [dragging, setDragging] = useState(false);
+  const files = packFiles(packDraft);
+  const gap = packDraftGap(packDraft);
 
-  function onDrop(event: DragEvent<HTMLDivElement>): void {
+  function onDrag(event: DragEvent<HTMLDivElement>, over: boolean): void {
     event.preventDefault();
-    setDragging(false);
-    void startFile(event.dataTransfer.files?.[0]);
+    setDragging(over);
   }
 
   return (
@@ -41,103 +97,94 @@ export default function PackUploadPanel({
         </div>
       </div>
       <p className="compact-copy">{UI_COPY.uploadHint}</p>
-      <p className="compact-copy" data-testid="upload-size-honesty">
-        {UI_COPY.uploadSizeHonesty}
-      </p>
       <div
         className={`pack-dropzone ${dragging ? "dragging" : ""}`}
         data-testid="pack-dropzone"
-        onDragEnter={(event) => {
-          event.preventDefault();
-          setDragging(true);
+        onDragEnter={(event) => onDrag(event, true)}
+        onDragOver={(event) => onDrag(event, true)}
+        onDragLeave={(event) => onDrag(event, false)}
+        onDrop={(event) => {
+          onDrag(event, false);
+          void startFiles(event.dataTransfer.files);
         }}
-        onDragOver={(event) => {
-          event.preventDefault();
-          setDragging(true);
-        }}
-        onDragLeave={(event) => {
-          event.preventDefault();
-          setDragging(false);
-        }}
-        onDrop={onDrop}
       >
         <p>{UI_COPY.dropHint}</p>
         <label className="toolbar-button preset-file-upload">
           {UI_COPY.chooseFile}
           <input
             type="file"
+            multiple
             aria-label={UI_COPY.packFileUpload}
             onChange={(event) => {
-              void startFile(event.target.files?.[0]);
+              void startFiles(event.target.files);
               event.target.value = "";
             }}
           />
         </label>
       </div>
-      {status === "uploading" && progress !== null ? (
-        <p className="compact-copy" data-testid="upload-progress" role="status">
-          {UI_COPY.uploading} {progress}%
-          <progress max={100} value={progress} aria-label={UI_COPY.uploadProgress}>
-            {progress}%
+      <p className="compact-copy" data-testid="upload-size-honesty">
+        {UI_COPY.uploadSizeHonesty}
+      </p>
+      {current ? (
+        <div className="upload-progress" data-testid="upload-progress" role="status">
+          <span>{UI_COPY.uploadingFile(current.filename, current.position, current.total)}</span>
+          <progress max={100} value={current.percent} aria-label={UI_COPY.uploadProgress}>
+            {current.percent}%
           </progress>
-          <button type="button" className="toolbar-button" aria-label={UI_COPY.cancelUpload} onClick={cancel}>
+          <span>{current.percent}%</span>
+          <button type="button" className="toolbar-button" onClick={cancel}>
             {UI_COPY.cancelUpload}
           </button>
-        </p>
+        </div>
       ) : null}
-      {honesty ? (
-        <p className="upload-honesty" role="note" data-testid="pack-kind-honesty">
-          {honesty}
-        </p>
+      {problems.length > 0 ? (
+        <div className="upload-honesty" role="alert" data-testid="pack-kind-honesty">
+          <strong>{UI_COPY.uploadRefused(problems.length)}</strong>
+          <ul className="upload-problems">
+            {problems.map((row, index) => (
+              <li key={`${index}-${row.filename}`}>
+                <span className="pack-file-name">{row.filename}</span>. {row.reason}
+              </li>
+            ))}
+          </ul>
+        </div>
       ) : null}
       {draftApplyNote ? (
         <p className="pack-draft-apply-note" role="status" data-testid="pack-draft-apply-note">
           {draftApplyNote}
         </p>
       ) : null}
-      {packDraft && packDraftHasAny(packDraft) ? (
-        <p className="compact-copy" data-testid="pack-composition">
-          {UI_COPY.packComposition}: {packCompositionLine(packDraft)}
-        </p>
-      ) : null}
-      {pendingRole && onChooseRole ? (
-        <div className="pack-role-picker" data-testid="pack-role-picker" role="group" aria-label={UI_COPY.packRoleAria}>
-          <p className="compact-copy">{UI_COPY.packRoleHint(pendingRole.filename)}</p>
-          {(
-            [
-              ["drawing", UI_COPY.packRoleDrawing],
-              ["requirement", UI_COPY.packRoleRequirement],
-              ["technical_spec", UI_COPY.packRoleSpec],
-              ["calculation", UI_COPY.packRoleCalculation],
-            ] as const
-          ).map(([role, label]) => (
+      {files.length > 0 ? (
+        <div data-testid="pack-composition">
+          <h3>{UI_COPY.packFilesTitle(files.length)}</h3>
+          <p className="compact-copy">{UI_COPY.packRoleHint}</p>
+          <ul className="pack-files">
+            {files.map((file) => (
+              <PackFileRow
+                key={file.path}
+                file={file}
+                onChooseRole={onChooseRole}
+                onRemoveFile={onRemoveFile}
+              />
+            ))}
+          </ul>
+          {gap ? (
+            <p className="compact-copy" data-testid="pack-gap">
+              {gap}
+            </p>
+          ) : null}
+          {onContinueToRun ? (
             <button
-              key={role}
               type="button"
-              className={`toolbar-button ${pendingRole.role === role ? "active" : ""}`}
-              aria-pressed={pendingRole.role === role}
-              onClick={() => onChooseRole(role)}
+              className="toolbar-button toolbar-button-primary"
+              onClick={onContinueToRun}
+              disabled={current !== null}
             >
-              {label}
+              {UI_COPY.toRun}
             </button>
-          ))}
+          ) : null}
         </div>
       ) : null}
-      {status === "uploading" && progress === null ? <p className="compact-copy">{UI_COPY.uploading}</p> : null}
-      {status === "ok" ? (
-        <p className="compact-copy">
-          {UI_COPY.uploadAccepted}
-          {onContinueToRun ? (
-            <>
-              {" "}
-              <button type="button" className="toolbar-button" onClick={onContinueToRun}>
-                {UI_COPY.toRun}
-              </button>
-            </>
-          ) : null}
-        </p>
-      ) : null}
-      {detail ? <p className="compact-copy">{detail}</p> : null}
     </section>
   );
 }

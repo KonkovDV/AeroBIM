@@ -70,6 +70,42 @@ export function jobStatusLabel(status: string): string {
   }
 }
 
+/** What a stage adds to the job status. Null when it only repeats the status. */
+export function jobStageLabel(stage: string | null | undefined): string | null {
+  switch (stage) {
+    case "cancel_requested":
+      return UI_COPY.runStageCancelRequested;
+    case "requeued":
+      return UI_COPY.runStageRequeued;
+    case "orphaned_before_start":
+      return UI_COPY.runStageNotStarted;
+    case "lease_expired":
+      return UI_COPY.runStageLost;
+    default:
+      return null;
+  }
+}
+
+/** Why a check stopped and what to do next. The server text stays out of the page. */
+export function jobFailureReason(job: {
+  status: string;
+  stage_progress?: string | null;
+  error_message?: string | null;
+}): string | null {
+  const status = job.status.toLowerCase();
+  if (status !== "failed" && status !== "dead_letter") {
+    return null;
+  }
+  const message = job.error_message ?? "";
+  if (/process restart|lease expired|orphaned_before_start/i.test(message)) {
+    return UI_COPY.runFailedRestart;
+  }
+  if (message.startsWith("No requirements were extracted")) {
+    return UI_COPY.runFailedEmpty;
+  }
+  return UI_COPY.runFailedUnknown;
+}
+
 export function claimLevelLabel(level: string): string {
   if (level === "not_ready") {
     return UI_COPY.blockersClaimNotReady;

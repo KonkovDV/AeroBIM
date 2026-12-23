@@ -161,6 +161,35 @@ describe("AnalyzeRunPanel", () => {
     expect(screen.queryByTestId("analyze-poll-error")).toBeNull();
   });
 
+  it("says in plain words why a check stopped, without the server text", async () => {
+    const reasons: Array<[string, string]> = [
+      ["Interrupted by process restart; resubmit the job", UI_COPY.runFailedRestart],
+      ["Lease expired; job marked failed for recovery/resubmit", UI_COPY.runFailedRestart],
+      ["No requirements were extracted or synthesized from the provided sources", UI_COPY.runFailedEmpty],
+      ["[Errno 2] No such file or directory: '/srv/aerobim/x.ifc'", UI_COPY.runFailedUnknown],
+    ];
+    for (const [index, [error_message, expected]] of reasons.entries()) {
+      submitAnalyzeProjectPackageMock.mockResolvedValue({
+        job_id: `job-failed-${index}`,
+        status: "failed",
+        stage_progress: "failed",
+        error_message,
+      });
+      const { unmount } = render(<AnalyzeRunPanel ifcPath="walls.ifc" />);
+      fireEvent.click(screen.getByRole("button", { name: "Запустить анализ" }));
+      expect((await screen.findByTestId("analyze-failure")).textContent).toBe(expected);
+      expect(screen.getByTestId("analyze-run-panel").textContent).not.toContain(error_message);
+      expect(screen.getByTestId("analyze-stages").textContent).toContain(UI_COPY.runStageStopped);
+      unmount();
+    }
+  });
+
+  it("waits for the files that are still on their way", () => {
+    render(<AnalyzeRunPanel ifcPath="walls.ifc" uploading />);
+    expect(screen.getByRole("button", { name: "Запустить анализ" })).toHaveProperty("disabled", true);
+    expect(screen.getByText(UI_COPY.runWaitUpload)).toBeTruthy();
+  });
+
   it("asks before cancelling a running job", async () => {
     submitAnalyzeProjectPackageMock.mockResolvedValue({
       job_id: "job-running-1",

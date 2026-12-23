@@ -1774,6 +1774,46 @@ button.linkish {
   background: rgba(255, 255, 255, 0.7);
 }
 
+.upload-progress,
+.pack-file {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.upload-progress progress {
+  flex: 1 1 160px;
+}
+
+.pack-files,
+.upload-problems {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 12px;
+}
+
+.pack-file {
+  padding: 8px 0;
+}
+
+.pack-file + .pack-file {
+  border-top: 1px solid color-mix(in srgb, currentcolor 18%, transparent);
+}
+
+.pack-file-name {
+  flex: 1 1 220px;
+  overflow-wrap: anywhere;
+}
+
+.upload-honesty strong {
+  display: block;
+}
+
+.upload-problems li + li {
+  margin-top: 6px;
+}
+
 .pack-dropzone.dragging {
   border-color: var(--accent-strong, #c44500);
   background: rgba(255, 107, 0, 0.08);

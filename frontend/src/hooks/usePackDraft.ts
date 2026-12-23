@@ -1,65 +1,40 @@
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import {
   applyUploadedFileResult,
   describePackDraftApplyNote,
   EMPTY_PACK_DRAFT,
-  inferDocumentRole,
-  reassignPackDraftRole,
-  roleAcceptsFilename,
+  removeFromPackDraft,
   type PackDocumentRole,
-  type PackDraftApplyNote,
+  type PackDraft,
 } from "../lib/pack-draft";
+import { useUploads } from "./useUploads";
 
-export type PackRoleChoice = {
-  path: string;
-  filename: string;
-  role: PackDocumentRole;
-};
-
+/** Комплект и его загрузки. Живёт выше экранов: уход с «Загрузки» не прерывает приём файлов. */
 export function usePackDraft() {
   const [packDraft, setPackDraft] = useState(EMPTY_PACK_DRAFT);
   const packDraftRef = useRef(packDraft);
-  packDraftRef.current = packDraft;
   const [draftApplyNote, setDraftApplyNote] = useState<string | null>(null);
-  const [pendingRole, setPendingRole] = useState<PackRoleChoice | null>(null);
 
-  function rememberNote(note: PackDraftApplyNote): void {
-    if (note.kind === "replaced" || note.kind === "not_in_draft") {
-      setDraftApplyNote(describePackDraftApplyNote(note));
-    } else {
-      setDraftApplyNote(null);
-    }
-  }
-
-  function applyUpload(path: string, filename: string): PackDraftApplyNote {
-    const { draft, note } = applyUploadedFileResult(packDraftRef.current, path, filename);
+  const store = useCallback((draft: PackDraft, note: string | null) => {
     packDraftRef.current = draft;
     setPackDraft(draft);
-    rememberNote(note);
-    const inferred = inferDocumentRole(filename);
-    if (inferred !== "unsupported" && roleAcceptsFilename("requirement", filename)) {
-      setPendingRole({ path, filename, role: inferred });
-    } else {
-      setPendingRole(null);
-    }
-    return note;
-  }
+    setDraftApplyNote(note);
+  }, []);
 
-  function chooseRole(role: PackDocumentRole): void {
-    if (!pendingRole) {
-      return;
-    }
-    const { draft, note } = reassignPackDraftRole(
-      packDraftRef.current,
-      pendingRole.path,
-      pendingRole.filename,
-      role,
-    );
-    packDraftRef.current = draft;
-    setPackDraft(draft);
-    rememberNote(note);
-    setPendingRole({ ...pendingRole, role });
-  }
+  const applyUpload = useCallback(
+    (path: string, filename: string, role?: PackDocumentRole) => {
+      const { draft, note } = applyUploadedFileResult(packDraftRef.current, path, filename, role);
+      store(draft, describePackDraftApplyNote(note));
+    },
+    [store],
+  );
 
-  return { packDraft, draftApplyNote, pendingRole, applyUpload, chooseRole };
+  const removeFile = useCallback(
+    (path: string) => store(removeFromPackDraft(packDraftRef.current, path), null),
+    [store],
+  );
+
+  const uploads = useUploads({ onUploadedPath: applyUpload });
+
+  return { packDraft, draftApplyNote, applyUpload, removeFile, uploads };
 }
