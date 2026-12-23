@@ -1,14 +1,14 @@
 {
   "artifact_type": "customer_package_sla",
   "schema_version": "1.4.0",
-  "generated_at": "2026-12-03T06:45:19.191726+00:00",
+  "generated_at": "2026-12-23T23:29:48.641367+00:00",
   "customer_reference": "https://i.moscow/techlab",
   "sla_target_minutes": 30.0,
   "sla_pass": true,
   "sla_gate_metric": "p95_minutes_observed",
-  "max_minutes_observed": 0.0571,
-  "avg_minutes_observed": 0.0571,
-  "p95_minutes_observed": 0.0571,
+  "max_minutes_observed": 0.0503,
+  "avg_minutes_observed": 0.0503,
+  "p95_minutes_observed": 0.0503,
   "stage_budgets": {
     "ingestion_minutes": 5.0,
     "deterministic_validation_minutes": 18.0,
@@ -87,22 +87,22 @@
     "note": "representative_scale is an inventory flag. XSD/assets can dominate bytes while the analyze contour still opens a tiny IFC."
   },
   "machine": {
-    "os": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.43",
+    "os": "Linux-7.0.0-1024-azure-x86_64-with-glibc2.43",
     "cpu": "x86_64",
     "ram_gb": null,
     "python": "3.12.16"
   },
   "machine_fingerprint": {
-    "os": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.43",
+    "os": "Linux-7.0.0-1024-azure-x86_64-with-glibc2.43",
     "cpu": "x86_64",
     "ram_gb": null,
     "python": "3.12.16"
   },
   "mandatory_capabilities_complete": false,
   "cold_run": {
-    "max_minutes": 0.0571,
-    "avg_minutes": 0.0571,
-    "p95_minutes": 0.0571,
+    "max_minutes": 0.0503,
+    "avg_minutes": 0.0503,
+    "p95_minutes": 0.0503,
     "benchmark": {
       "iterations": 1,
       "warmup_iterations": 0,
@@ -110,8 +110,8 @@
         {
           "iteration": 1,
           "request_id": "benchmark-project-package-sla-representative-scale-run-001",
-          "elapsed_ms": 3426.517,
-          "report_id": "a1a21df59bbc43ceae85ccf2d42119c5",
+          "elapsed_ms": 3020.03,
+          "report_id": "8bc7bdc7ac9a407f85ffde2463ecf6fb",
           "issue_count": 7,
           "requirement_count": 5,
           "project_name": "SLA representative-scale fixture",
@@ -119,12 +119,12 @@
         }
       ],
       "summary": {
-        "min_ms": 3426.517,
-        "max_ms": 3426.517,
-        "avg_ms": 3426.517,
-        "p50_ms": 3426.517,
-        "p95_ms": 3426.517,
-        "reports_per_second": 0.292,
+        "min_ms": 3020.03,
+        "max_ms": 3020.03,
+        "avg_ms": 3020.03,
+        "p50_ms": 3020.03,
+        "p95_ms": 3020.03,
+        "reports_per_second": 0.331,
         "sample_n": 1,
         "p95_equals_max": true,
         "spike_ratio_max_over_p50": 1.0,
@@ -132,7 +132,7 @@
       },
       "artifact_type": "benchmark_project_package",
       "schema_version": "1.2.0",
-      "generated_at": "2026-12-03T06:45:19.044786+00:00",
+      "generated_at": "2026-12-23T23:29:48.506219+00:00",
       "claim_level": "fixture_only",
       "customer_accuracy_not_established": true,
       "accuracy_measured": false,
@@ -156,14 +156,14 @@
       "ifc_bytes": 799,
       "ifc_entity_count": 9,
       "ifc_schema_from_header": "IFC4",
-      "peak_traced_memory_bytes": 21209605,
+      "peak_traced_memory_bytes": 21190194,
       "dependencies": {
         "ifcopenshell": "0.9.0.post1",
         "ifctester": "0.9.0",
         "fastapi": "0.140.8"
       },
       "machine": {
-        "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.43",
+        "platform": "Linux-7.0.0-1024-azure-x86_64-with-glibc2.43",
         "python": "3.12.16",
         "machine": "x86_64",
         "system": "Linux"
@@ -188,8 +188,8 @@
       {
         "iteration": 1,
         "request_id": "benchmark-project-package-sla-representative-scale-run-001",
-        "elapsed_ms": 3426.517,
-        "report_id": "a1a21df59bbc43ceae85ccf2d42119c5",
+        "elapsed_ms": 3020.03,
+        "report_id": "8bc7bdc7ac9a407f85ffde2463ecf6fb",
         "issue_count": 7,
         "requirement_count": 5,
         "project_name": "SLA representative-scale fixture",
@@ -197,12 +197,12 @@
       }
     ],
     "summary": {
-      "min_ms": 3426.517,
-      "max_ms": 3426.517,
-      "avg_ms": 3426.517,
-      "p50_ms": 3426.517,
-      "p95_ms": 3426.517,
-      "reports_per_second": 0.292,
+      "min_ms": 3020.03,
+      "max_ms": 3020.03,
+      "avg_ms": 3020.03,
+      "p50_ms": 3020.03,
+      "p95_ms": 3020.03,
+      "reports_per_second": 0.331,
       "sample_n": 1,
       "p95_equals_max": true,
       "spike_ratio_max_over_p50": 1.0,
@@ -210,7 +210,7 @@
     },
     "artifact_type": "benchmark_project_package",
     "schema_version": "1.2.0",
-    "generated_at": "2026-12-03T06:45:19.044786+00:00",
+    "generated_at": "2026-12-23T23:29:48.506219+00:00",
     "claim_level": "fixture_only",
     "customer_accuracy_not_established": true,
     "accuracy_measured": false,
@@ -234,14 +234,14 @@
     "ifc_bytes": 799,
     "ifc_entity_count": 9,
     "ifc_schema_from_header": "IFC4",
-    "peak_traced_memory_bytes": 21209605,
+    "peak_traced_memory_bytes": 21190194,
     "dependencies": {
       "ifcopenshell": "0.9.0.post1",
       "ifctester": "0.9.0",
       "fastapi": "0.140.8"
     },
     "machine": {
-      "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.43",
+      "platform": "Linux-7.0.0-1024-azure-x86_64-with-glibc2.43",
       "python": "3.12.16",
       "machine": "x86_64",
       "system": "Linux"

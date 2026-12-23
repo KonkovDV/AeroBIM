@@ -9,25 +9,25 @@
   "customer_go": false,
   "market_go": false,
   "deployment_go": false,
-  "generated_at": "2026-12-03T06:45:13.324701+00:00",
+  "generated_at": "2026-12-23T23:29:43.240670+00:00",
   "closes_rt001": false,
   "architecture_inventory": {
-    "public_domain_protocols": 48,
-    "adapter_modules": 77,
-    "di_tokens": 63
+    "public_domain_protocols": 51,
+    "adapter_modules": 83,
+    "di_tokens": 67
   },
-  "di_tokens_expected": 63,
+  "di_tokens_expected": 67,
   "classified": {
-    "token_count": 63,
+    "token_count": 67,
     "counts": {
-      "live_adapter": 58,
+      "live_adapter": 62,
       "in_memory": 1,
       "missing": 4
     },
     "percents": {
-      "live_adapter": 92.1,
-      "in_memory": 1.6,
-      "missing": 6.3
+      "live_adapter": 92.5,
+      "in_memory": 1.5,
+      "missing": 6.0
     },
     "rows": [
       {
@@ -246,6 +246,12 @@
         "class_name": "SpreadsheetLoadEvidenceAdapter"
       },
       {
+        "token": "local_analyze_job_queue",
+        "name": "LOCAL_ANALYZE_JOB_QUEUE",
+        "kind": "live_adapter",
+        "class_name": "LocalAnalyzeJobQueue"
+      },
+      {
         "token": "logger",
         "name": "LOGGER",
         "kind": "live_adapter",
@@ -258,6 +264,12 @@
         "class_name": "ManifestLogicConsistencyAdapter"
       },
       {
+        "token": "marked_element_reader",
+        "name": "MARKED_ELEMENT_READER",
+        "kind": "live_adapter",
+        "class_name": "IfcMarkedElementReader"
+      },
+      {
         "token": "mep_aabb_pair_filter",
         "name": "MEP_AABB_PAIR_FILTER",
         "kind": "live_adapter",
@@ -268,6 +280,12 @@
         "name": "MEP_SYSTEM_GRAPH_PROVIDER",
         "kind": "live_adapter",
         "class_name": "ScopedMepSystemGraphProvider"
+      },
+      {
+        "token": "model_reading_probe",
+        "name": "MODEL_READING_PROBE",
+        "kind": "live_adapter",
+        "class_name": "IfcModelReadingProbe"
       },
       {
         "token": "multimodal_drawing_pipeline",
@@ -328,6 +346,12 @@
         "name": "PACKAGE_INVENTORY_LOADER",
         "kind": "live_adapter",
         "class_name": "JsonPackageInventoryLoader"
+      },
+      {
+        "token": "pdf_text_reader",
+        "name": "PDF_TEXT_READER",
+        "kind": "live_adapter",
+        "class_name": "IsolatedPdfTextReader"
       },
       {
         "token": "push_report_to_bcf_api_use_case",
