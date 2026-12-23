@@ -51,8 +51,8 @@ def _found_small_room(report: ValidationReport) -> bool:
     return any(
         issue.severity is Severity.ERROR
         and issue.target_ref == "101"
-        and issue.expected_value == "25"
-        and issue.observed_value == "20.0"
+        and issue.expected_value == "25 м²"
+        and issue.observed_value == "20 м²"
         for issue in report.issues
     )
 
@@ -237,12 +237,14 @@ def test_requirement_nobody_understood_is_named(tmp_path: Path, suffix: str) -> 
 
 def test_sentences_of_one_word_paragraph_are_read_separately(tmp_path: Path) -> None:
     ifc = _room_model(tmp_path / "model.ifc")
-    paragraph = f"Общие положения. {_AREA_PHRASE}. Минимальная высота балки — 300 мм."
+    unknown = "Минимальная высота балки — 300 мм"
+    paragraph = f"Общие положения. {_AREA_PHRASE}. Высота помещений от 2,7 м. {unknown}."
 
     report = check_package(ifc=ifc, requirement=docx_file(tmp_path / "tz.docx", [paragraph]))
 
     assert _found_small_room(report)
-    assert {"NetFloorArea", "Height"} <= {item.property_name for item in report.requirements}
+    assert {"NetFloorArea", "Height"} == {item.property_name for item in report.requirements}
+    assert f"«{unknown}»" in messages_of(report, RULE_DOCUMENT_PARTIAL)[0]
 
 
 def test_formula_without_a_saved_value_is_reported(tmp_path: Path) -> None:
@@ -312,7 +314,8 @@ def test_rule_table_with_one_broken_row_is_checked_and_reported(tmp_path: Path) 
         requirement=xlsx_file(tmp_path / "Правила.xlsx", rows),
     )
 
-    assert _found_small_room(report)
+    small = [issue for issue in report.issues if issue.rule_id == "R-1"]
+    assert [(issue.target_ref, issue.observed_value) for issue in small] == [("101", "20.0")]
     messages = messages_of(report, RULE_DOCUMENT_PARTIAL)
     assert len(messages) == 1
     assert "не удалось разобрать" in messages[0] and "R-2" in messages[0]

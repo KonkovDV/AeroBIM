@@ -18,6 +18,11 @@ from typing import TYPE_CHECKING
 from uuid import uuid4
 
 from aerobim.application.services.capability_policy import build_signoff_policy
+from aerobim.application.services.clause_consistency import (
+    ClauseConsistencyService,
+    ElementsOfRun,
+    clauses_of,
+)
 from aerobim.application.services.compliance_agent_orchestrator import merge_advisory_sequences
 from aerobim.application.services.confidence_scorer import score_confidence
 from aerobim.application.services.customer_intake import CustomerIntakeGate
@@ -29,6 +34,7 @@ from aerobim.application.services.drawing_ifc_consistency import (
 )
 from aerobim.application.services.evidence_provenance_enricher import build_evidence_records
 from aerobim.application.services.ids_compliance_runner import openrebar_requires_review
+from aerobim.application.services.mark_consistency import MarkConsistencyService
 from aerobim.application.services.package_file_entries import collect_file_entries
 from aerobim.application.services.package_outcome import compute_package_outcome
 from aerobim.core.config.signoff_profiles import SOFT_PROFILES
@@ -36,6 +42,7 @@ from aerobim.core.security.tenant_id import tenant_id_or_empty
 from aerobim.domain.advisory_origin import deterministic_severity_counts
 from aerobim.domain.advisory_remark_compose import finding_payload_from_issue
 from aerobim.domain.annotation_ifc_matching import AnnotationIfcLink, match_annotations_to_regions
+from aerobim.domain.clause_check import needed_kinds
 from aerobim.domain.detail_callout import missing_detail_callouts
 from aerobim.domain.document_intake import documents_block_outcome
 from aerobim.domain.drawing_measure_disagree import disagreeing_drawing_measures
@@ -356,10 +363,12 @@ class DeterministicValidationOrchestrator:
         ids_issues = tuple(self._host._ids_runner().collect_ids_issues(request))
         ids_ms = max(0, int((perf_counter() - t0) * 1000))
         t1 = perf_counter()
+        clauses = clauses_of(ingested.documents)
+        in_words = {item.requirement.rule_id for item in clauses}
+        # The property rules know no words such as «несущие», so sentences have their own check.
+        rules = tuple(item for item in requirements if item.rule_id not in in_words)
         ifc_issues = (
-            tuple(self._host._ifc_validator.validate(request.ifc_path, requirements))
-            if requirements
-            else ()
+            tuple(self._host._ifc_validator.validate(request.ifc_path, rules)) if rules else ()
         )
         ifc_ms = max(0, int((perf_counter() - t1) * 1000))
         t2 = perf_counter()
@@ -380,7 +389,7 @@ class DeterministicValidationOrchestrator:
         )
         mep_capability, mep_issues = self._host._mep_probe().probe(request.ifc_path)
         quantity_issues, quantity_capability = self._host._clash_runner().run_quantity_consistency(
-            request.ifc_path, requirements
+            request.ifc_path, rules
         )
         drawing_ifc_issues, drawing_ifc_capability = DrawingIfcConsistencyService(
             extractor=self._host._wall_width_extractor,
@@ -390,15 +399,22 @@ class DeterministicValidationOrchestrator:
             drawing_sources=request.drawing_sources,
             ifc_revision=request.revision,
         )
-        mark_issues, mark_capability = self._host._mark_consistency.evaluate(
+        reader = self._host._marked_element_reader
+        elements = ElementsOfRun(reader, also=needed_kinds(clauses)) if reader else None
+        clause_issues, clause_capability = ClauseConsistencyService(elements).evaluate(
+            ifc_path=request.ifc_path,
+            documents=ingested.documents,
+            annotations=ingested.drawing_annotations,
+        )
+        mark_issues, mark_capability = MarkConsistencyService(elements).evaluate(
             ifc_path=request.ifc_path,
             documents=ingested.documents,
             annotations=ingested.drawing_annotations,
             drawing_sources=request.drawing_sources,
             ifc_revision=request.revision,
         )
-        quantity_issues = [*quantity_issues, *drawing_ifc_issues, *mark_issues]
-        for incoming in (drawing_ifc_capability, mark_capability):
+        quantity_issues = [*clause_issues, *quantity_issues, *drawing_ifc_issues, *mark_issues]
+        for incoming in (drawing_ifc_capability, clause_capability, mark_capability):
             quantity_capability = merge_quantity_capability(quantity_capability, incoming)
         clash_ms = max(0, int((perf_counter() - t4) * 1000))
         load_issues = package_docs.load_issues
@@ -542,9 +558,15 @@ class DeterministicValidationOrchestrator:
         signature_issues = package_docs.signature_issues
         package_completeness_capability = package_docs.package_completeness_capability
         package_completeness_issues = package_docs.package_completeness_issues
-        mark_issues, _capability = self._host._mark_consistency.evaluate(
+        clause_issues, _open = ClauseConsistencyService().evaluate(
+            ifc_path=None,
+            documents=ingested.documents,
+            annotations=ingested.drawing_annotations,
+        )
+        mark_issues, _capability = MarkConsistencyService().evaluate(
             ifc_path=None, documents=ingested.documents
         )
+        mark_issues = (*clause_issues, *mark_issues)
         engine_issues = tuple(
             [
                 *ids_audit_issues,

@@ -1,4 +1,4 @@
-"""Walls, slabs, rooms, doors and windows of a model with their marks and sizes.
+"""Walls, slabs, rooms, doors and other elements of a model with marks and sizes.
 
 A mark lives in different places: in the name, in the name of the type or in a
 property the authoring tool wrote. The source of every size is kept, because a
@@ -7,12 +7,19 @@ thickness summed from material layers is not the exported quantity.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterable, Mapping
 from pathlib import Path
 from typing import Any
 
 from aerobim.domain.mark_tables import ElementKind, mark_key
-from aerobim.domain.model_elements import ModelElement, keys_of_marks, keys_of_names
+from aerobim.domain.model_elements import (
+    ElementTraits,
+    ModelElement,
+    keys_of_marks,
+    keys_of_names,
+)
+from aerobim.infrastructure.adapters.ifc_element_traits import read_traits
 from aerobim.infrastructure.adapters.ifc_file_open import open_ifc_session
 
 _IFC_CLASSES = {
@@ -21,6 +28,8 @@ _IFC_CLASSES = {
     ElementKind.ROOM: "IfcSpace",
     ElementKind.DOOR: "IfcDoor",
     ElementKind.WINDOW: "IfcWindow",
+    ElementKind.COLUMN: "IfcColumn",
+    ElementKind.BEAM: "IfcBeam",
 }
 _QUANTITY_SETS = {
     ElementKind.WALL: ("Qto_WallBaseQuantities", "BaseQuantities"),
@@ -43,6 +52,9 @@ _THICKNESS_NAMES = {
 }
 _AREA_NAMES = frozenset({"площадь", "area", "rus_area"})
 _METRES_BELOW = 3.0
+_FLAT = re.compile(r"квартир|\bкв\.|apartment|\bflat\b", re.IGNORECASE)
+_FLAT_NUMBERS = frozenset({"номер квартиры", "adsk_номер квартиры", "apartment number"})
+_OPEN_AIR = re.compile(r"балкон|лоджи|террас|веранд|balcon|loggia|terrace", re.IGNORECASE)
 
 
 class IfcMarkedElementReader:
@@ -58,15 +70,19 @@ class IfcMarkedElementReader:
 def marked_elements(model: Any, kinds: Iterable[ElementKind]) -> tuple[ModelElement, ...]:
     """Read the elements of an open model."""
 
-    wanted = sorted(set(kinds))
+    wanted = set(kinds)
     length_scale = _unit_scale(model, "LENGTHUNIT")
-    area_scale = _unit_scale(model, "AREAUNIT") if ElementKind.ROOM in wanted else 1.0
-    return tuple(
+    has_areas = bool(wanted & {ElementKind.ROOM, ElementKind.FLAT})
+    area_scale = _unit_scale(model, "AREAUNIT") if has_areas else 1.0
+    elements = [
         _element(item, kind, length_scale, area_scale)
-        for kind in wanted
+        for kind in sorted(wanted - {ElementKind.FLAT})
         for item in _items(model, _IFC_CLASSES[kind])
         if getattr(item, "GlobalId", None)
-    )
+    ]
+    if ElementKind.FLAT in wanted:
+        elements.extend(_flats(model, area_scale))
+    return tuple(elements)
 
 
 def _unit_scale(model: Any, unit: str) -> float:
@@ -114,6 +130,72 @@ def _element(item: Any, kind: ElementKind, length_scale: float, area_scale: floa
         layers_m=layers,
         area_m2=area,
         area_source=area_source,
+        traits=read_traits(item, kind, psets, length_scale),
+    )
+
+
+def _flats(model: Any, area_scale: float) -> list[ModelElement]:
+    """Flats are zones, or a number that several rooms share, or one space each."""
+
+    zones = [
+        (zone, _text(zone.Name) or _text(getattr(zone, "LongName", None)), _members(zone))
+        for zone in _items(model, "IfcZone")
+        if _FLAT.search(f"{zone.Name} {getattr(zone, 'LongName', '')} {zone.ObjectType}")
+    ]
+    if not zones:
+        numbered: dict[str, list[Any]] = {}
+        for room in _items(model, "IfcSpace"):
+            if number := _flat_number(room):
+                numbered.setdefault(number, []).append(room)
+        zones = [(rooms[0], number, rooms) for number, rooms in numbered.items()]
+    if not zones:
+        zones = [
+            (room, name, [room])
+            for room in _items(model, "IfcSpace")
+            if _FLAT.search(name := f"{_text(room.LongName)} {_text(room.Name)}".strip())
+        ]
+    return [_flat(owner, name, rooms, area_scale) for owner, name, rooms in zones]
+
+
+def _members(zone: Any) -> list[Any]:
+    relations = [*(getattr(zone, "IsGroupedBy", None) or ())]
+    return [
+        item for relation in relations for item in relation.RelatedObjects if item.is_a("IfcSpace")
+    ]
+
+
+def _flat_number(room: Any) -> str:
+    from ifcopenshell.util.element import get_psets
+
+    for properties in get_psets(room, psets_only=True).values():
+        for name, value in properties.items():
+            if str(name).strip().casefold() in _FLAT_NUMBERS and _text(value):
+                return _text(value)
+    return ""
+
+
+def _flat(owner: Any, name: str, rooms: Iterable[Any], area_scale: float) -> ModelElement:
+    from ifcopenshell.util.element import get_psets
+
+    heated, open_air, complete, source = 0.0, 0.0, True, ""
+    for room in rooms:
+        area, area_source = _area(get_psets(room), area_scale)
+        if area is None:
+            complete = False
+        elif _OPEN_AIR.search(f"{_text(room.Name)} {_text(getattr(room, 'LongName', None))}"):
+            open_air += area
+        else:
+            heated, source = heated + area, area_source
+    digits = re.findall(r"\d+[\w.-]*", name)
+    return ModelElement(
+        global_id=str(owner.GlobalId),
+        kind=ElementKind.FLAT,
+        ifc_entity=str(owner.is_a()).upper(),
+        name=name,
+        keys=frozenset(keys_of_marks([name, *digits], numbers=True)),
+        area_m2=heated if complete and heated else None,
+        area_source=source,
+        traits=ElementTraits(label=name, words=name.casefold(), open_air_area_m2=open_air),
     )
 
 

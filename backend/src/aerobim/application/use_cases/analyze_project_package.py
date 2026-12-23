@@ -30,7 +30,6 @@ from aerobim.application.services.drawing_ifc_consistency import IfcWallWidthExt
 from aerobim.application.services.extraction_integrity_probe import probe_extraction_integrity
 from aerobim.application.services.hybrid_route_gate import HybridRouteGate
 from aerobim.application.services.ids_compliance_runner import IdsComplianceRunner
-from aerobim.application.services.mark_consistency import MarkConsistencyService
 from aerobim.application.services.mep_scope_probe import MepScopeProbe
 from aerobim.application.services.package_ingestion import PackageIngestionService
 from aerobim.application.services.remark_enricher import RemarkEnricher
@@ -214,7 +213,7 @@ class AnalyzeProjectPackageUseCase:
         self._space_efficiency_advisory_enabled = bool(space_efficiency_advisory_enabled)
         self._space_inventory_extractor = space_inventory_extractor
         self._wall_width_extractor = wall_width_extractor
-        self._mark_consistency = MarkConsistencyService(marked_element_reader)
+        self._marked_element_reader = marked_element_reader
         self._model_reading_probe = model_reading_probe
         self._package_trace_collector = None
         self._ingestion = IngestionOrchestrator(self)

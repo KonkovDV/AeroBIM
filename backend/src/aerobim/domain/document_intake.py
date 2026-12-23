@@ -82,8 +82,8 @@ class DocumentReading:
     advice: str = ""
     gaps: tuple[str, ...] = ()
     """Sentences about parts of the file that could not be read."""
-    unparsed: tuple[str, ...] = ()
-    """Sentences that read like requirements and gave no rule."""
+    unparsed: tuple[tuple[str, str], ...] = ()
+    """Sentences that read like requirements and gave no rule, each with its place."""
     rules_found: int = 0
     table_rows_found: int = 0
     tables_only: bool = False
@@ -224,10 +224,13 @@ def _document_label(reading: DocumentReading) -> str:
     return f"Файл «{reading.name}» ({role})" if reading.name else f"Вставленный текст ({role})"
 
 
-def _unparsed_words(unparsed: Sequence[str]) -> str:
+def _unparsed_words(unparsed: Sequence[tuple[str, str]]) -> str:
     if not unparsed:
         return ""
-    quotes = "; ".join(f"«{_shortened(item)}»" for item in unparsed[:_QUOTES_SHOWN])
+    quotes = "; ".join(
+        f"«{_shortened(text.rstrip('.'))}»" + (f" ({place})" if place else "")
+        for text, place in unparsed[:_QUOTES_SHOWN]
+    )
     lead = "Это" if len(unparsed) <= _QUOTES_SHOWN else "Например"
     return (
         f"Похоже на требования, но программа их не поняла: {len(unparsed)}. "

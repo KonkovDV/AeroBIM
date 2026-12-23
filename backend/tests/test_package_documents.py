@@ -52,7 +52,7 @@ def test_every_schedule_of_the_package_is_compared(tmp_path: Path) -> None:
 
     assert len(messages_of(report, RULE_THICKNESS)) == 1
     assert len(messages_of(report, RULE_AREA)) == 1
-    assert [issue for issue in report.issues if issue.observed_value == "20.0"]
+    assert [issue for issue in report.issues if issue.observed_value == "20 м²"]
     read = " ".join(messages_of(report, RULE_DOCUMENT_READ))
     assert "«Ведомость стен.xlsx» (документ)" in read and "«Экспликация.xlsx» (документ)" in read
     [unread] = messages_of(report, RULE_DOCUMENT_UNREAD)

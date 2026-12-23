@@ -8,7 +8,7 @@ be compared is named too, because silence would read as a finished check.
 from __future__ import annotations
 
 from collections import defaultdict
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Callable, Collection, Iterable, Sequence
 from dataclasses import dataclass
 from itertools import combinations
 
@@ -56,6 +56,9 @@ _ONE = {
     ElementKind.ROOM: "Помещение",
     ElementKind.DOOR: "Дверь",
     ElementKind.WINDOW: "Окно",
+    ElementKind.FLAT: "Квартира",
+    ElementKind.COLUMN: "Колонна",
+    ElementKind.BEAM: "Балка",
 }
 _MIN_TOLERANCE = {
     TableQuantity.THICKNESS: 0.0005,
@@ -218,13 +221,13 @@ def _model_values(quantity: TableQuantity, elements: Sequence[ModelElement]) -> 
     return [_Value(number, tuple(items)) for number, items in ordered]
 
 
-def _tolerance(fact: TableFact) -> float:
+def tolerance_of(fact: TableFact) -> float:
     low, high = _MIN_TOLERANCE[fact.quantity], _MAX_TOLERANCE[fact.quantity]
     return min(max(fact.tolerance, low), high) + _EPSILON
 
 
 def _fits(fact: TableFact, value: _Value) -> bool:
-    allowed = _tolerance(fact)
+    allowed = tolerance_of(fact)
     if abs(fact.value - value.number) <= allowed:
         return True
     # A schedule may state the masonry alone, while the model has plaster on it.
@@ -273,7 +276,7 @@ def _conflict(fact: TableFact, values: Sequence[_Value]) -> ValidationIssue:
         difference = abs(fact.value - values[0].number)
         if difference / values[0].number <= _SMALL_AREA_SHARE:
             severity = Severity.WARNING
-        tail.append(f"Разница {_shown(fact.quantity, difference)}.")
+        tail.append(f"Разница {shown_value(fact.quantity, difference)}.")
     else:
         if len(elements) > 1:
             tail.append(f"Элементов с этой маркой: {len(elements)}.")
@@ -301,7 +304,7 @@ def _several_in_model(fact: TableFact, values: Sequence[_Value]) -> ValidationIs
 
 def _several_in_document(facts: Sequence[TableFact], values: Sequence[_Value]) -> ValidationIssue:
     fact = facts[0]
-    stated = dict.fromkeys(_shown(item.quantity, item.value) for item in facts)
+    stated = dict.fromkeys(shown_value(item.quantity, item.value) for item in facts)
     return _unclear(
         fact,
         values,
@@ -353,7 +356,7 @@ def _between_documents(facts: Sequence[TableFact], *, has_model: bool) -> list[V
 
 
 def _agree(first: TableFact, second: TableFact) -> bool:
-    allowed = max(_tolerance(first), _tolerance(second))
+    allowed = max(tolerance_of(first), tolerance_of(second))
     return abs(first.value - second.value) <= allowed
 
 
@@ -361,7 +364,7 @@ def _documents_disagree(
     fact: TableFact, others: Sequence[TableFact], *, has_model: bool
 ) -> ValidationIssue:
     other = others[0]
-    stated = ", ".join(dict.fromkeys(_shown(item.quantity, item.value) for item in others))
+    stated = ", ".join(dict.fromkeys(shown_value(item.quantity, item.value) for item in others))
     share = abs(fact.value - other.value) / max(fact.value, other.value, _EPSILON)
     small = fact.quantity is TableQuantity.AREA and share <= _SMALL_AREA_SHARE
     unsure = small or len(others) > 1 or fact.quantity is TableQuantity.COUNT
@@ -378,13 +381,13 @@ def _documents_disagree(
         target_ref=fact.mark,
         property_name=_NOUNS[fact.quantity],
         operator=ComparisonOperator.EQUALS,
-        expected_value=_shown(fact.quantity, fact.value),
+        expected_value=shown_value(fact.quantity, fact.value),
         observed_value=stated,
         problem_zone=_zone(fact, other),
         conflict_kind=ConflictKind.HARD_CONFLICT,
         source_id=fact.document,
         evidence_modality="table+table",
-        evidence_refs=(_document_ref(fact), _document_ref(other)),
+        evidence_refs=(fact_reference(fact), fact_reference(other)),
         origin="deterministic",
         match_method="mark",
         answer_nature="deterministic",
@@ -397,14 +400,17 @@ def _zone(*facts: TableFact) -> ProblemZone | None:
 
 
 def _subject(fact: TableFact, elements: Sequence[ModelElement]) -> str:
-    kinds = {element.kind for element in elements} or fact.kinds
+    return subject_of_mark(fact.mark, {element.kind for element in elements} or fact.kinds)
+
+
+def subject_of_mark(mark: str, kinds: Collection[ElementKind]) -> str:
     noun = _ONE[next(iter(kinds))] if len(kinds) == 1 else "Марка"
-    return fact.mark if fact.mark.casefold().startswith(noun.casefold()) else f"{noun} {fact.mark}"
+    return mark if mark.casefold().startswith(noun.casefold()) else f"{noun} {mark}"
 
 
 def _stated(fact: TableFact) -> str:
     layered = " (сумма слоёв)" if fact.layered else ""
-    value = _shown(fact.quantity, fact.value)
+    value = shown_value(fact.quantity, fact.value)
     return f"в документе «{fact.document}» {_NOUNS[fact.quantity]} {value}{layered}"
 
 
@@ -419,15 +425,15 @@ def _sentences(*parts: str) -> str:
 
 def _model_text(fact: TableFact, values: Sequence[_Value]) -> str:
     if len(values) == 1:
-        return _shown(fact.quantity, values[0].number)
+        return shown_value(fact.quantity, values[0].number)
     shown = [
-        f"{_shown(fact.quantity, value.number)} ({len(value.elements)} шт.)"
+        f"{shown_value(fact.quantity, value.number)} ({len(value.elements)} шт.)"
         for value in values[:_MAX_LISTED]
     ]
     return ", ".join(shown) + (" и другие" if len(values) > _MAX_LISTED else "")
 
 
-def _shown(quantity: TableQuantity, value: float) -> str:
+def shown_value(quantity: TableQuantity, value: float) -> str:
     if quantity is TableQuantity.THICKNESS:
         return f"{_number(value * 1000)} мм"
     return f"{_number(value)} {'м²' if quantity is TableQuantity.AREA else 'шт.'}"
@@ -437,7 +443,7 @@ def _number(value: float) -> str:
     return f"{value:.2f}".rstrip("0").rstrip(".").replace(".", ",")
 
 
-def _document_ref(fact: TableFact) -> str:
+def fact_reference(fact: TableFact) -> str:
     return f"document:{fact.document}#{fact.place or 'table'}"
 
 
@@ -462,7 +468,7 @@ def _issue(
         property_set=property_set or None,
         property_name=property_name or _NOUNS[fact.quantity],
         operator=ComparisonOperator.EQUALS,
-        expected_value=_shown(fact.quantity, fact.value),
+        expected_value=shown_value(fact.quantity, fact.value),
         observed_value=_model_text(fact, values),
         element_guid=elements[0].global_id,
         problem_zone=fact.zone,
@@ -470,7 +476,7 @@ def _issue(
         source_id=fact.document,
         evidence_modality="table+ifc",
         evidence_refs=(
-            _document_ref(fact),
+            fact_reference(fact),
             *(f"ifc:source:{source}" for source in sources),
             *(f"ifc:guid:{element.global_id}" for element in elements[:_MAX_GUIDS]),
         ),
@@ -573,7 +579,11 @@ __all__ = [
     "RULE_NOT_CHECKED",
     "RULE_THICKNESS",
     "compare_marks",
+    "fact_reference",
     "layer_sums",
     "needed_kinds",
     "other_revision_issue",
+    "shown_value",
+    "subject_of_mark",
+    "tolerance_of",
 ]

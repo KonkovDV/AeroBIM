@@ -9,10 +9,12 @@ from __future__ import annotations
 import logging
 import re
 from collections import Counter
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from pathlib import Path
 
+from aerobim.application.services.confidence_scorer import score_confidence
+from aerobim.domain.clause_check import DocumentClause
 from aerobim.domain.document_cells import (
     TextCell,
     cells_from_delimited_text,
@@ -48,6 +50,11 @@ from aerobim.domain.ports import (
     PdfTextReader,
     RequirementExtractor,
 )
+from aerobim.domain.requirement_clauses import (
+    RequirementClause,
+    read_clauses,
+    requirement_of,
+)
 
 _logger = logging.getLogger("aerobim.analyze")
 
@@ -76,6 +83,7 @@ _OLE_MAGIC = b"\xd0\xcf\x11\xe0"
 # Shorter fragments are table captions and numbers. No requirement fits in them.
 _PROSE_LINE = re.compile(r"[^\W\d_]{3,}.*\s.*\S")
 _MIN_PROSE_CHARS = 12
+_PASTED = "вставленный текст"
 
 
 @dataclass(frozen=True)
@@ -93,6 +101,8 @@ class PackageDocument:
     """Thicknesses, areas and counts that the tables of the file state for marks."""
     callouts: tuple[TableFact, ...] = ()
     """Thicknesses written beside the marks of a sheet, outside its tables."""
+    clauses: tuple[DocumentClause, ...] = ()
+    """Sentences understood in full. The model is checked against them."""
 
     @property
     def unread(self) -> bool:
@@ -122,7 +132,8 @@ class _Taken:
 
     rules: list[ParsedRequirement]
     sentences: list[ParsedRequirement]
-    unparsed: tuple[str, ...] = ()
+    clauses: tuple[DocumentClause, ...] = ()
+    unparsed: tuple[tuple[str, str], ...] = ()
     gaps: tuple[str, ...] = ()
 
 
@@ -197,8 +208,7 @@ class PackageDocumentReader:
             elif document.role in (DocumentRole.REQUIREMENT, DocumentRole.OTHER):
                 taken = self._from_plain_requirement(document)
             else:
-                sentences = self._sentences(document.source)
-                taken = _Taken([], sentences, _unparsed(document.source.text, sentences))
+                taken = self._sentences(document.source)
             structured.extend(taken.rules)
             synthesized.extend(taken.sentences)
             reading = document.reading
@@ -209,7 +219,7 @@ class PackageDocumentReader:
                     unparsed=taken.unparsed,
                     gaps=(*reading.gaps, *taken.gaps),
                 )
-            documents.append(replace(document, reading=reading))
+            documents.append(replace(document, reading=reading, clauses=taken.clauses))
         return DocumentRequirements(tuple(structured), tuple(synthesized), tuple(documents))
 
     @staticmethod
@@ -349,18 +359,9 @@ class PackageDocumentReader:
                 broken.append(f"«{row}»" + (f" ({place})" if place else ""))
                 continue
             rules.extend(_with_place(rule, place) for rule in found)
-        prose = _requirement_sentences(prose)
-        sentences = self._sentences(replace(source, text=prose))
-        unparsed = tuple(
-            f"{line} ({places[line]})" if line in places else line
-            for line in _unparsed(prose, sentences)
-        )
-        placed = [
-            _with_place(sentence, places.get(sentence.evidence_text or ""))
-            for sentence in sentences
-        ]
+        taken = self._sentences(replace(source, text=_requirement_sentences(prose)), places)
         gaps = (f"Строки правил, которые не удалось разобрать: {'; '.join(broken)}.",)
-        return _Taken(rules, placed, unparsed, gaps if broken else ())
+        return replace(taken, rules=rules, gaps=gaps if broken else ())
 
     def _from_plain_requirement(self, document: PackageDocument) -> _Taken:
         source = document.source
@@ -371,20 +372,62 @@ class PackageDocumentReader:
                 raise
         rule_text, prose = split_requirement_text(source.text)
         rules = self._rules(replace(source, text=rule_text))
-        sentences = self._sentences(replace(source, text=prose))
-        return _Taken(rules, sentences, _unparsed(prose, sentences))
+        return replace(self._sentences(replace(source, text=prose)), rules=rules)
 
     def _rules(self, source: RequirementSource) -> list[ParsedRequirement]:
         if not source.text.strip():
             return []
         return list(self._requirement_extractor.extract(source))
 
-    def _sentences(self, source: RequirementSource) -> list[ParsedRequirement]:
-        if not source.text.strip() and source.path is None:
-            return []
-        if not source.text.strip() and source.path is not None and source.path.suffix != ".json":
-            return []
-        return list(self._narrative_rule_synthesizer.synthesize(source))
+    def _sentences(
+        self, source: RequirementSource, places: Mapping[str, str] | None = None
+    ) -> _Taken:
+        """Requirements of a text. ``places`` tells where each line stands in the file."""
+
+        if not source.text.strip() and (source.path is None or source.path.suffix != ".json"):
+            return _Taken([], [])
+        places = places or {}
+        scan = read_clauses(source.text)
+        clauses = _document_clauses(scan.clauses, source, places)
+        found: list[ParsedRequirement] = []
+        if scan.rest.strip() or not source.text.strip():
+            found = list(
+                self._narrative_rule_synthesizer.synthesize(replace(source, text=scan.rest))
+            )
+        # A pattern that skipped a word of its sentence knows no limits: «стены
+        # лестничных клеток» became a demand for every wall. A person decides then.
+        blind = [rule for rule in found if rule.evidence_text and not rule.target_ref]
+        named = [rule for rule in found if rule not in blind]
+        quotes = [str(rule.evidence_text).strip() for rule in blind]
+        missed = dict.fromkeys([*_unparsed(scan.rest, named), *quotes])
+        return _Taken(
+            rules=[],
+            sentences=[
+                *(clause.requirement for clause in clauses),
+                *(_with_place(rule, places.get(rule.evidence_text or "")) for rule in named),
+            ],
+            clauses=clauses,
+            unparsed=tuple((line, places.get(line, "")) for line in missed),
+        )
+
+
+def _document_clauses(
+    clauses: Sequence[RequirementClause], source: RequirementSource, places: Mapping[str, str]
+) -> tuple[DocumentClause, ...]:
+    prefix = (source.source_id or source.source_kind.value).replace(" ", "-")
+    document = source.path.name if source.path is not None else _PASTED
+    used: Counter[str] = Counter()
+    found: list[DocumentClause] = []
+    for clause in clauses:
+        rule_id = f"{prefix}-{clause.quantity}-{clause.line:03d}"
+        used[rule_id] += 1
+        if used[rule_id] > 1:
+            rule_id = f"{rule_id}-{used[rule_id]}"
+        place = places.get(clause.text, "")
+        requirement = _with_place(requirement_of(clause, source, rule_id=rule_id), place)
+        requirement = replace(requirement, confidence=score_confidence(requirement))
+        found.append(DocumentClause(clause, requirement, document, place))
+    return tuple(found)
 
 
 def _sheet(

@@ -33,6 +33,9 @@ class ElementKind(StrEnum):
     ROOM = "room"
     DOOR = "door"
     WINDOW = "window"
+    COLUMN = "column"
+    BEAM = "beam"
+    FLAT = "flat"
 
 
 @dataclass(frozen=True)
