@@ -26,7 +26,11 @@ from aerobim.tools.benchmark_project_package import load_benchmark_pack, repo_ro
 # and a missing capability is spelled out. Previous pin 259b42bb…85b9b3.
 # 2026-12-23 (MARKS-01): the note WALL-01 without a wall in the model is reported
 # in plain words. Same finding, new sentence. Previous pin 044d8dbd…85ba46.
-GOLDEN_BASELINE_REPRO_HASH = "bf19908ca0531a2ec2873dc512e8aea97b4de0350d1704ff3550dafcb5a98e26"
+# 2026-12-23 (NARR-01): 17 findings became 13, the outcome is still failed. The sentence
+# about wall ГОС-002 is no longer applied to every wall, so three false errors and the false
+# contradiction REI60 / REI90 are gone. A wall without a rating, a room and a mark that the
+# model does not have are named as not compared. Previous pin bf19908c…a98e26.
+GOLDEN_BASELINE_REPRO_HASH = "5d291e2e049a5e415f0b47ad390cd7d64d67f4bc5a09a455c285343e4d20e4fe"
 
 
 class GoldenReportTests(unittest.TestCase):
