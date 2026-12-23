@@ -1,8 +1,9 @@
-"""IFC QTO wall width vs drawing text-layer thickness/width (source contradiction).
+"""Wall width of the model vs the thickness written on a sheet (source contradiction).
 
 This is not a regulatory (SP) finding and not a project-TZ violation by itself.
 It compares two pack sources of the same claimed revision. Missing values are
-never coerced to zero. Ambiguous Name/Tag matches are not emitted as HARD.
+never coerced to zero. A mark usually names several walls: when only a part of
+them has the width of the sheet, the result is ambiguous, not a hard conflict.
 """
 
 from __future__ import annotations
@@ -11,6 +12,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
+from aerobim.domain.mark_consistency import layer_sums
+from aerobim.domain.mark_tables import mark_key
 from aerobim.domain.models import (
     CapabilityState,
     CapabilityStatus,
@@ -68,6 +71,10 @@ class IfcQuantityObservation:
     ifc_path: Path | None = None
     ifc_sha256: str | None = None
     ifc_revision: str | None = None
+    marks: frozenset[str] = frozenset()
+    """Keys of the marks of the wall: from its name, its type and its properties."""
+    layers_m: tuple[float, ...] = ()
+    width_source: str = "Qto_WallBaseQuantities.Width"
 
 
 @dataclass(frozen=True)
@@ -197,6 +204,47 @@ def _issue(
     )
 
 
+def _sheet_name(source: DrawingSource) -> str:
+    return source.sheet_id or (source.path.name if source.path is not None else "без имени")
+
+
+def _wall_name(mark: str) -> str:
+    return mark if mark.casefold().startswith("стена") else f"Стена {mark}"
+
+
+def _millimetres(metres: float | None) -> str:
+    return f"{round((metres or 0.0) * 1000, 1):g} мм".replace(".", ",")
+
+
+def _widths(items: Sequence[IfcQuantityObservation]) -> str:
+    return ", ".join(dict.fromkeys(_millimetres(item.value.si_value) for item in items))
+
+
+def _matching(
+    annotation: DrawingAnnotation, observations: Sequence[IfcQuantityObservation]
+) -> list[IfcQuantityObservation]:
+    """Walls the mark on the sheet names: by the name itself or by one of the marks."""
+
+    name = annotation.target_ref.strip().casefold()
+    key = mark_key(annotation.target_ref)
+    return [
+        item
+        for item in observations
+        if item.quantity_name.casefold() == QTO_WIDTH.casefold()
+        and (item.name.strip().casefold() == name or key in item.marks)
+    ]
+
+
+def _same_width(value: QuantityValue, observation: IfcQuantityObservation) -> bool:
+    """A sheet may state the masonry alone, while the wall of the model has plaster on it."""
+
+    if si_compare(value, observation.value, epsilon=COMPARE_EPSILON_M):
+        return True
+    return value.si_value is not None and any(
+        abs(value.si_value - part) <= COMPARE_EPSILON_M for part in layer_sums(observation.layers_m)
+    )
+
+
 def compare_drawing_length_to_ifc(
     *,
     annotations: Sequence[DrawingAnnotation],
@@ -223,9 +271,8 @@ def compare_drawing_length_to_ifc(
                     rule_id=RULE_UNSUPPORTED,
                     severity=Severity.WARNING,
                     message=(
-                        "Невозможно проверить согласованность IFC и листа: "
-                        f"формат {suffix or 'unknown'} не поддерживается этим пилотом "
-                        "(не утверждение, что проект содержит нарушение)."
+                        f"Лист {_sheet_name(source)} не сверен с моделью: формат "
+                        f"{suffix or 'без расширения'} программа не читает."
                     ),
                     conflict_kind=None,
                     drawing_source=source,
@@ -248,8 +295,8 @@ def compare_drawing_length_to_ifc(
                 rule_id=RULE_REVISION_MIXED,
                 severity=Severity.ERROR,
                 message=(
-                    "Смешанные ревизии IFC и документа: значения толщины не сравниваются "
-                    "как комплект одной ревизии."
+                    "Модель и листы разных ревизий, поэтому толщины не сверены. "
+                    "Загрузите комплект одной ревизии."
                 ),
                 conflict_kind=ConflictKind.VERSION_MISMATCH,
                 drawing_source=drawing_sources[0] if drawing_sources else None,
@@ -280,9 +327,8 @@ def compare_drawing_length_to_ifc(
                 rule_id=RULE_INCOMPLETE,
                 severity=Severity.WARNING,
                 message=(
-                    "Ревизия указана только на одной стороне комплекта; "
-                    "невозможно подтвердить, что IFC и лист одной ревизии "
-                    "(не утверждение о нарушении)."
+                    "Ревизия указана только у модели или только у листа, поэтому толщины "
+                    "не сверены. Укажите ревизию у обоих файлов."
                 ),
                 conflict_kind=ConflictKind.AMBIGUOUS_MAPPING,
                 drawing_source=drawing_sources[0] if drawing_sources else None,
@@ -324,8 +370,8 @@ def compare_drawing_length_to_ifc(
                     rule_id=RULE_INCOMPLETE,
                     severity=Severity.WARNING,
                     message=(
-                        "Поле толщины/ширины на листе пустое или не разобрано; "
-                        "не подставляется 0 и не считается успехом."
+                        f"На листе {annotation.sheet_id} не прочитана толщина у марки "
+                        f"{annotation.target_ref}. Она не сверена с моделью."
                     ),
                     conflict_kind=ConflictKind.UNPARSED_NUMERIC,
                     annotation=annotation,
@@ -342,8 +388,9 @@ def compare_drawing_length_to_ifc(
                     rule_id=RULE_AMBIGUOUS,
                     severity=Severity.WARNING,
                     message=(
-                        "Неоднозначное соответствие: аннотация без именного target_ref "
-                        "не выдаётся как достоверное противоречие."
+                        f"На листе {annotation.sheet_id} указана толщина "
+                        f"{_millimetres(parsed.si_value)}, но не сказано, к какой стене она "
+                        "относится. Она не сверена с моделью."
                     ),
                     conflict_kind=ConflictKind.AMBIGUOUS_MAPPING,
                     annotation=annotation,
@@ -352,38 +399,43 @@ def compare_drawing_length_to_ifc(
                 )
             )
             continue
-        matches = [
-            item
-            for item in observations
-            if item.quantity_name.casefold() == QTO_WIDTH.casefold()
-            and item.name.strip().casefold() == annotation.target_ref.strip().casefold()
-        ]
-        if not matches:
+        subject = _wall_name(annotation.target_ref)
+        matches = _matching(annotation, observations)
+        measured = [item for item in matches if item.value.si_value is not None]
+        if not measured:
+            missing = "нет толщины" if matches else "нет стены с такой маркой"
             issues.append(
                 _issue(
                     rule_id=RULE_INCOMPLETE,
                     severity=Severity.WARNING,
                     message=(
-                        f"В IFC нет однозначного {IFC_ENTITY} с Name/Tag "
-                        f"{annotation.target_ref!r} и Qto Width; "
-                        "проверка не завершена (не нарушение проекта)."
+                        f"{subject}: на листе {annotation.sheet_id} толщина "
+                        f"{_millimetres(parsed.si_value)}, в модели {missing}. "
+                        "Толщина не сверена."
                     ),
                     conflict_kind=ConflictKind.AMBIGUOUS_MAPPING,
                     annotation=annotation,
+                    observation=matches[0] if matches else None,
                     drawing_source=drawing_source,
-                    extra_evidence=("cannot_verify:no_unique_ifc_match",),
+                    extra_evidence=(
+                        "cannot_verify:ifc_width_missing"
+                        if matches
+                        else "cannot_verify:no_ifc_match",
+                    ),
                 )
             )
             continue
-        if len(matches) > 1:
-            guids = ",".join(item.global_id for item in matches)
+        odd = [item for item in measured if not _same_width(parsed, item)]
+        if odd and len(odd) < len(measured):
+            guids = ",".join(item.global_id for item in measured)
             issues.append(
                 _issue(
                     rule_id=RULE_AMBIGUOUS,
                     severity=Severity.WARNING,
                     message=(
-                        f"Неоднозначное соответствие: {len(matches)} элементов "
-                        f"{annotation.target_ref} в IFC; достоверное противоречие не выдаётся."
+                        f"{subject}: на листе {annotation.sheet_id} толщина "
+                        f"{_millimetres(parsed.si_value)}, а в модели у стен с этой маркой "
+                        f"она разная: {_widths(measured)}. Проверьте марку и размер."
                     ),
                     conflict_kind=ConflictKind.AMBIGUOUS_MAPPING,
                     annotation=annotation,
@@ -392,58 +444,24 @@ def compare_drawing_length_to_ifc(
                 )
             )
             continue
-        observation = matches[0]
-        if observation.value.si_value is None:
-            issues.append(
-                _issue(
-                    rule_id=RULE_INCOMPLETE,
-                    severity=Severity.WARNING,
-                    message=("Qto Width в IFC не нормализуется в SI; значение не считается нулём."),
-                    conflict_kind=ConflictKind.UNPARSED_NUMERIC,
-                    annotation=annotation,
-                    observation=observation,
-                    drawing_source=drawing_source,
-                    extra_evidence=("cannot_verify:ifc_width_not_si",),
-                )
-            )
-            continue
         comparable += 1
-        if si_compare(parsed, observation.value, epsilon=COMPARE_EPSILON_M):
+        if not odd:
             continue
-        drawing_mm = parsed.si_value * 1000.0 if parsed.si_value is not None else None
-        ifc_mm = (
-            observation.value.si_value * 1000.0 if observation.value.si_value is not None else None
-        )
-        link = (
-            f"Аннотация {annotation.target_ref} на листе {annotation.sheet_id} "
-            f"сопоставлена IfcWall.Name/Tag={observation.name!r} "
-            f"GlobalId={observation.global_id} по exact token match."
-        )
+        observation = odd[0]
+        more = f" Стен с этой маркой: {len(odd)}." if len(odd) > 1 else ""
         issues.append(
             _issue(
                 rule_id=RULE_ID,
                 severity=Severity.ERROR,
                 message=(
-                    "Противоречие между источниками (не нормативное замечание): "
-                    f"лист {annotation.observed_value} {annotation.unit or ''} "
-                    f"({drawing_mm:.3f} mm SI) vs IFC Qto_WallBaseQuantities.Width "
-                    f"{observation.value.value} {observation.value.unit} "
-                    f"({ifc_mm:.3f} mm SI). {link}"
+                    f"{subject}: на листе {annotation.sheet_id} толщина "
+                    f"{_millimetres(parsed.si_value)}, в модели {_widths(odd)}.{more}"
                 ),
                 conflict_kind=ConflictKind.HARD_CONFLICT,
                 annotation=annotation,
                 observation=observation,
-                expected_value=(
-                    f"{observation.value.si_value * 1000.0:.3f} mm"
-                    if observation.value.si_value is not None
-                    else str(observation.value.value)
-                ),
-                observed_value=(
-                    f"{parsed.si_value * 1000.0:.3f} mm"
-                    if parsed.si_value is not None
-                    else f"{annotation.observed_value} {annotation.unit or ''}".strip()
-                ),
-                unit="mm",
+                expected_value=_widths(odd),
+                observed_value=_millimetres(parsed.si_value),
                 drawing_source=drawing_source,
                 ifc_revision=ifc_revision,
                 extra_evidence=(
@@ -451,6 +469,8 @@ def compare_drawing_length_to_ifc(
                     f"ifc_sha256:{ifc_sha256 or 'unknown'}",
                     f"drawing_value_si_m:{parsed.si_value}",
                     f"ifc_value_si_m:{observation.value.si_value}",
+                    f"ifc_width_source:{observation.width_source}",
+                    *(f"ifc:guid:{item.global_id}" for item in odd[1:]),
                     "finding_class:source_contradiction",
                 ),
             )
@@ -474,9 +494,8 @@ def parser_failure_issue(source: DrawingSource, exc: BaseException) -> Validatio
         rule_id=RULE_PARSER,
         severity=Severity.WARNING,
         message=(
-            "Невозможно проверить лист: ошибка парсера "
-            f"{type(exc).__name__}: {exc}. "
-            "Это не утверждение, что проект содержит нарушение."
+            f"Лист {_sheet_name(source)} не прочитан: файл повреждён или это не PDF и не "
+            "картинка. Всё, что на нём есть, осталось непроверенным."
         ),
         category=FindingCategory.DRAWING_VALIDATION,
         source_id="pd-rd-wall-width",
@@ -484,6 +503,7 @@ def parser_failure_issue(source: DrawingSource, exc: BaseException) -> Validatio
         evidence_refs=(
             _rule_ref(),
             "cannot_verify:parser_error",
+            f"error:{type(exc).__name__}: {exc}",
             f"claim_boundary:{CLAIM_BOUNDARY}",
         ),
         problem_zone=ProblemZone(

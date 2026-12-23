@@ -24,7 +24,9 @@ from aerobim.tools.benchmark_project_package import load_benchmark_pack, repo_ro
 # 2026-09-17: analyze returns FilesystemAuditStore identity (drawing-001-page-001).
 # 2026-12-03 (RTA-06): engine rows carry the element GUID and property address,
 # and a missing capability is spelled out. Previous pin 259b42bb…85b9b3.
-GOLDEN_BASELINE_REPRO_HASH = "044d8dbddfe6620e780dd1ec14ae227897b1cd900e3f22b9d662a2b90d85ba46"
+# 2026-12-23 (MARKS-01): the note WALL-01 without a wall in the model is reported
+# in plain words. Same finding, new sentence. Previous pin 044d8dbd…85ba46.
+GOLDEN_BASELINE_REPRO_HASH = "bf19908ca0531a2ec2873dc512e8aea97b4de0350d1704ff3550dafcb5a98e26"
 
 
 class GoldenReportTests(unittest.TestCase):

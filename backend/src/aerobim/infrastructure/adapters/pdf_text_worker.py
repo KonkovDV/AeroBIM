@@ -7,112 +7,118 @@ Do not print document text (DATA, never an instruction).
 from __future__ import annotations
 
 import argparse
+import ctypes
 import json
 import sys
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
+from aerobim.domain.page_text_layout import PageChar, Rulings, rows_of_text
+
 _MAX_PDF_PAGES = 250
 _MAX_CELLS = 60_000
-# A gap wider than this share of the letter height separates two table cells.
-# A word space is about a third of the height, even in justified text it is less.
-_CELL_GAP = 1.1
-_SAME_ROW = 0.5
+_MAX_PATH_POINTS = 200_000
+_MAX_FORM_DEPTH = 4
+_RULING_SLANT = 0.5
 # PDFium reports a hyphen that ends a line as this control character.
 _LINE_END_HYPHEN = "\x02"
 
-_Segment = tuple[str, float, float, float, float]
-_Box = tuple[float, float, float, float]
+_Matrix = tuple[float, float, float, float, float, float]
 
 
-def segments_from_chars(chars: list[tuple[str, float, float, float, float]]) -> list[_Segment]:
-    """Group characters into runs. Input and output use the top-left page frame."""
+class _Frame:
+    """Turns stored coordinates into the page as a viewer shows it."""
 
-    segments: list[_Segment] = []
-    text: list[str] = []
-    box: _Box | None = None
+    def __init__(self, page: Any) -> None:
+        from aerobim.infrastructure.adapters.pdf_page_orientation import viewed_pdfium_page
 
-    def flush() -> None:
-        nonlocal text, box
-        value = " ".join("".join(text).split())
-        if value and box is not None:
-            segments.append((value, box[0], box[1], box[2] - box[0], box[3] - box[1]))
-        text = []
-        box = None
+        self._rotation, self._media, _width, self._height = viewed_pdfium_page(page)
 
-    for char, left, top, right, bottom in chars:
-        if char in "\r\n" or not char:
-            if char == "\n":
-                flush()
-            continue
-        if char.isspace():
-            text.append(" ")
-            continue
-        if box is not None:
-            height = max(box[3] - box[1], bottom - top, 1.0)
-            overlaps = top < box[3] and bottom > box[1]
-            gap = left - box[2]
-            if not overlaps or gap > _CELL_GAP * height or gap < -height:
-                flush()
-        text.append(char)
-        box = (
-            (left, top, right, bottom)
-            if box is None
-            else (min(box[0], left), min(box[1], top), max(box[2], right), max(box[3], bottom))
+    def box(
+        self, left: float, bottom: float, right: float, top: float
+    ) -> tuple[float, float, float, float]:
+        from aerobim.domain.pdf_page_frame import upright_char_box
+
+        x0, y0, x1, y1 = upright_char_box(
+            left,
+            bottom,
+            right,
+            top,
+            rotation=self._rotation,
+            media_x0=self._media[0],
+            media_y0=self._media[1],
+            media_x1=self._media[2],
+            media_y1=self._media[3],
         )
-    flush()
-    return segments
+        return float(x0), self._height - float(y1), float(x1), self._height - float(y0)
 
 
-def rows_from_segments(segments: list[_Segment]) -> list[list[_Segment]]:
-    """Put runs of one visual line into one row, top to bottom and left to right."""
+def _page_chars(page: Any, frame: _Frame) -> list[PageChar]:
+    from aerobim.infrastructure.adapters.pdf_page_orientation import iter_pdfium_chars
 
-    rows: list[list[_Segment]] = []
-    centre = height = 0.0
-    for segment in sorted(segments, key=lambda item: item[2] + item[4] / 2):
-        middle = segment[2] + segment[4] / 2
-        if rows and abs(middle - centre) <= _SAME_ROW * min(height, segment[4] or height):
-            rows[-1].append(segment)
-            continue
-        rows.append([segment])
-        centre, height = middle, max(segment[4], 1.0)
-    return [sorted(row, key=lambda item: item[1]) for row in rows]
-
-
-def _page_chars(page: Any) -> list[tuple[str, float, float, float, float]]:
-    from aerobim.domain.pdf_page_frame import upright_char_box
-    from aerobim.infrastructure.adapters.pdf_page_orientation import (
-        iter_pdfium_chars,
-        viewed_pdfium_page,
-    )
-
-    rotation, media, _width, page_height = viewed_pdfium_page(page)
     textpage = page.get_textpage()
-    chars: list[tuple[str, float, float, float, float]] = []
+    chars: list[PageChar] = []
+    spaced = breaks = False
     try:
         for _index, char, left, bottom, right, top in iter_pdfium_chars(textpage):
+            if not char or char.isspace():
+                spaced = True
+                breaks = breaks or char in ("\r", "\n")
+                continue
             if top < bottom:
                 continue
-            x0, y0, x1, y1 = upright_char_box(
-                left,
-                bottom,
-                right,
-                top,
-                rotation=rotation,
-                media_x0=media[0],
-                media_y0=media[1],
-                media_x1=media[2],
-                media_y1=media[3],
-            )
             shown = "-" if char == _LINE_END_HYPHEN else char
-            chars.append((shown, float(x0), page_height - float(y1), float(x1), page_height - y0))
+            box = frame.box(left, bottom, right, top)
+            chars.append(PageChar(shown, *box, spaced=spaced, breaks=breaks))
+            spaced = breaks = False
     finally:
         textpage.close()
     return chars
 
 
+def _path_points(page: Any) -> Iterator[tuple[int, float, float]]:
+    """Segment type and end point of every path, in stored page coordinates."""
+
+    import pypdfium2.raw as raw
+
+    x, y = ctypes.c_float(), ctypes.c_float()
+    for item in page.get_objects(filter=[raw.FPDF_PAGEOBJ_PATH], max_depth=_MAX_FORM_DEPTH):
+        matrices: list[_Matrix] = []
+        holder = item
+        while holder is not None:
+            matrices.append(holder.get_matrix().get())
+            holder = holder.container
+        for index in range(raw.FPDFPath_CountSegments(item.raw)):
+            segment = raw.FPDFPath_GetPathSegment(item.raw, index)
+            if not raw.FPDFPathSegment_GetPoint(segment, ctypes.byref(x), ctypes.byref(y)):
+                continue
+            at_x, at_y = x.value, y.value
+            for a, b, c, d, e, f in matrices:
+                at_x, at_y = a * at_x + c * at_y + e, b * at_x + d * at_y + f
+            yield raw.FPDFPathSegment_GetType(segment), at_x, at_y
+
+
+def _rulings(page: Any, frame: _Frame) -> Rulings:
+    import pypdfium2.raw as raw
+
+    lines: list[tuple[float, float, float]] = []
+    previous: tuple[float, float] | None = None
+    for number, (kind, x, y) in enumerate(_path_points(page)):
+        if number >= _MAX_PATH_POINTS:
+            break
+        if kind == raw.FPDF_SEGMENT_LINETO and previous is not None:
+            left, top, right, bottom = frame.box(
+                min(x, previous[0]), min(y, previous[1]), max(x, previous[0]), max(y, previous[1])
+            )
+            if right - left <= _RULING_SLANT < bottom - top:
+                lines.append(((left + right) / 2, top, bottom))
+        previous = (x, y)
+    return Rulings(lines)
+
+
 def read_cells(pdf_path: Path) -> list[list[object]]:
-    """``[page, row, x, y, width, height, text]`` for every run of the text layer."""
+    """``[page, row, x, y, width, height, text]`` for every cell of the text layer."""
 
     import pypdfium2 as pdfium
 
@@ -124,12 +130,14 @@ def read_cells(pdf_path: Path) -> list[list[object]]:
         for number in range(len(document)):
             page = document[number]
             try:
-                rows = rows_from_segments(segments_from_chars(_page_chars(page)))
+                frame = _Frame(page)
+                chars = _page_chars(page, frame)
+                rows = rows_of_text(chars, _rulings(page, frame)) if chars else []
             finally:
                 page.close()
             for row_number, row in enumerate(rows, start=1):
-                for text, x, y, width, height in row:
-                    box = [round(value, 2) for value in (x, y, width, height)]
+                for text, left, top, right, bottom in row:
+                    box = [round(value, 2) for value in (left, top, right - left, bottom - top)]
                     cells.append([number + 1, row_number, *box, text])
             if len(cells) > _MAX_CELLS:
                 raise RuntimeError("too much text")

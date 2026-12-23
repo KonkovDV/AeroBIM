@@ -30,6 +30,7 @@ from aerobim.application.services.drawing_ifc_consistency import IfcWallWidthExt
 from aerobim.application.services.extraction_integrity_probe import probe_extraction_integrity
 from aerobim.application.services.hybrid_route_gate import HybridRouteGate
 from aerobim.application.services.ids_compliance_runner import IdsComplianceRunner
+from aerobim.application.services.mark_consistency import MarkConsistencyService
 from aerobim.application.services.mep_scope_probe import MepScopeProbe
 from aerobim.application.services.package_ingestion import PackageIngestionService
 from aerobim.application.services.remark_enricher import RemarkEnricher
@@ -69,6 +70,7 @@ from aerobim.domain.ports import (
     IfcValidator,
     LoadEvidenceVerifier,
     LogicConsistencyAnalyzer,
+    MarkedElementReader,
     MultimodalDrawingPipeline,
     NarrativeRuleSynthesizer,
     NormRulePackLoader,
@@ -143,6 +145,7 @@ class AnalyzeProjectPackageUseCase:
         space_efficiency_advisory_enabled: bool = True,
         space_inventory_extractor: IfcSpaceInventoryExtractor | None = None,
         wall_width_extractor: IfcWallWidthExtractorPort | None = None,
+        marked_element_reader: MarkedElementReader | None = None,
     ) -> None:
         self._requirement_extractor = requirement_extractor
         self._narrative_rule_synthesizer = narrative_rule_synthesizer
@@ -209,6 +212,7 @@ class AnalyzeProjectPackageUseCase:
         self._space_efficiency_advisory_enabled = bool(space_efficiency_advisory_enabled)
         self._space_inventory_extractor = space_inventory_extractor
         self._wall_width_extractor = wall_width_extractor
+        self._mark_consistency = MarkConsistencyService(marked_element_reader)
         self._package_trace_collector = None
         self._ingestion = IngestionOrchestrator(self)
         self._deterministic = DeterministicValidationOrchestrator(self)

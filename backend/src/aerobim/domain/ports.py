@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from pathlib import Path
 from typing import Literal, Protocol, runtime_checkable
 
@@ -19,7 +19,9 @@ from aerobim.domain.ifc_model_diff import (
 from aerobim.domain.ifc_model_diff import IfcModelDiffResult as IfcModelDiffResult
 
 # Re-export MEP port for contour/DI discovery (implementation stays in domain.mep).
+from aerobim.domain.mark_tables import ElementKind
 from aerobim.domain.mep import MepSystemGraphProvider as MepSystemGraphProvider
+from aerobim.domain.model_elements import ModelElement
 from aerobim.domain.models import (
     AnalyzeProjectPackageJob,
     ClashResult,
@@ -341,6 +343,12 @@ class PdfTextReader(Protocol):
     """
 
     def read_many(self, paths: Sequence[Path]) -> list[tuple[TextCell, ...] | Exception]: ...
+
+
+class MarkedElementReader(Protocol):
+    """Elements of an IFC model with their marks, thicknesses and areas."""
+
+    def read(self, ifc_path: Path, kinds: Iterable[ElementKind]) -> tuple[ModelElement, ...]: ...
 
 
 class QuantityConsistencyChecker(Protocol):

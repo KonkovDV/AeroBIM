@@ -15,6 +15,7 @@ from aerobim.infrastructure.adapters.ezdxf_cad_model_ingestor import EzdxfCadMod
 from aerobim.infrastructure.adapters.heuristic_layout_region_detector import (
     HeuristicLayoutRegionDetector,
 )
+from aerobim.infrastructure.adapters.ifc_marked_elements import IfcMarkedElementReader
 from aerobim.infrastructure.adapters.ifc_space_inventory import (
     IfcOpenShellSpaceInventoryExtractor,
 )
@@ -76,6 +77,11 @@ def register_group(
     container.register(
         Tokens.PDF_TEXT_READER,
         lambda _container: IsolatedPdfTextReader(),
+        lifecycle=Lifecycle.SINGLETON,
+    )
+    container.register(
+        Tokens.MARKED_ELEMENT_READER,
+        lambda _container: IfcMarkedElementReader(),
         lifecycle=Lifecycle.SINGLETON,
     )
     container.register(

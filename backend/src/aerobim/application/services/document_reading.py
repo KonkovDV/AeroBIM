@@ -13,7 +13,12 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, replace
 from pathlib import Path
 
-from aerobim.domain.document_cells import TextCell, cells_from_text, text_from_page_cells
+from aerobim.domain.document_cells import (
+    TextCell,
+    cells_from_delimited_text,
+    cells_from_text,
+    text_from_page_cells,
+)
 from aerobim.domain.document_intake import (
     DocumentReading,
     DocumentRole,
@@ -27,6 +32,8 @@ from aerobim.domain.document_intake import (
     split_requirement_text,
     unparsed_requirements,
 )
+from aerobim.domain.mark_callouts import scan_callouts
+from aerobim.domain.mark_tables import TableFact, scan_tables
 from aerobim.domain.models import (
     CapabilityState,
     CapabilityStatus,
@@ -47,7 +54,8 @@ _logger = logging.getLogger("aerobim.analyze")
 OFFICE_SUFFIXES = frozenset(
     {".docx", ".xlsx", ".xlsm", ".pptx", ".doc", ".xls", ".odt", ".ods"},
 )
-_PLAIN_TEXT_SUFFIXES = frozenset({"", ".txt", ".md", ".csv", ".tsv"})
+_DELIMITED_SUFFIXES = frozenset({".csv", ".tsv"})
+_PLAIN_TEXT_SUFFIXES = frozenset({"", ".txt", ".md"}) | _DELIMITED_SUFFIXES
 _ENGINES = {".docx": "python-docx", ".xlsx": "openpyxl", ".xlsm": "openpyxl", ".pdf": "pdfium"}
 _WORD = "Откройте его в Word и сохраните заново как .docx."
 _EXCEL = "Откройте его в Excel и сохраните заново как .xlsx."
@@ -80,7 +88,11 @@ class PackageDocument:
     """None when nothing was submitted, or when another check owns the file."""
     cells: tuple[TextCell, ...] = ()
     structured: bool = False
-    """The text came from Word, Excel or PDF and carries places of its lines."""
+    """The file has cells or places of its lines: Word, Excel, PDF and CSV."""
+    facts: tuple[TableFact, ...] = ()
+    """Thicknesses, areas and counts that the tables of the file state for marks."""
+    callouts: tuple[TableFact, ...] = ()
+    """Thicknesses written beside the marks of a sheet, outside its tables."""
 
     @property
     def unread(self) -> bool:
@@ -136,13 +148,21 @@ class PackageDocumentReader:
             sources.append((DocumentRole.TECHNICAL_SPEC, request.technical_spec_source))
         if request.calculation_source is not None:
             sources.append((DocumentRole.CALCULATION, request.calculation_source))
+        sheets: list[RequirementSource] = []
         for drawing in request.drawing_sources:
-            if drawing.path is not None and drawing.path.suffix.lower() in OFFICE_SUFFIXES:
-                source = RequirementSource(path=drawing.path, source_id=drawing.sheet_id)
+            if drawing.path is None:
+                continue
+            source = RequirementSource(path=drawing.path, source_id=drawing.sheet_id)
+            if drawing.path.suffix.lower() in OFFICE_SUFFIXES:
                 sources.append((DocumentRole.DRAWING, source))
+            elif drawing.path.suffix.lower() == ".pdf" and drawing.path.exists():
+                sheets.append(source)
 
-        pages = self._read_pdfs([source for _role, source in sources])
-        documents = tuple(self._read_one(role, source, pages) for role, source in sources)
+        pages = self._read_pdfs([*(source for _role, source in sources), *sheets])
+        documents = (
+            *(self._read_one(role, source, pages) for role, source in sources),
+            *(_sheet(source, pages) for source in sheets),
+        )
         by_role = {item.role: item.source for item in documents if not item.unread}
         return PackageDocuments(
             request=replace(
@@ -167,7 +187,7 @@ class PackageDocumentReader:
         structured: list[ParsedRequirement] = []
         synthesized: list[ParsedRequirement] = []
         documents: list[PackageDocument] = []
-        for document in package.documents:
+        for document in map(_with_tables, package.documents):
             if document.unread or document.role is DocumentRole.DRAWING:
                 documents.append(document)
                 continue
@@ -206,7 +226,7 @@ class PackageDocumentReader:
                 continue
             plain = reading.read and not document.structured
             covered = reading.understood or document.role is DocumentRole.CALCULATION
-            if plain and covered and not reading.unparsed:
+            if plain and covered and not (reading.unparsed or reading.gaps):
                 continue
             issues.append(document_reading_issue(reading))
         return tuple(issues)
@@ -258,10 +278,13 @@ class PackageDocumentReader:
             return _unread(role, source, path, "внутри не текст")
         if not text.strip():
             return _unread(role, source, path, "файл пустой")
+        cells = cells_from_delimited_text(text) if suffix in _DELIMITED_SUFFIXES else ()
         return PackageDocument(
             role=role,
             source=replace(source, text=text),
             reading=DocumentReading(role=role, name=path.name, read=True),
+            cells=cells,
+            structured=bool(cells),
         )
 
     def _placed_office(
@@ -363,6 +386,41 @@ class PackageDocumentReader:
         return list(self._narrative_rule_synthesizer.synthesize(source))
 
 
+def _sheet(
+    source: RequirementSource, pages: dict[Path, tuple[TextCell, ...] | Exception]
+) -> PackageDocument:
+    """A PDF drawing: only its tables are taken, the drawing pipeline reads the rest."""
+
+    cells = pages.get(source.path) if source.path is not None else None
+    if not isinstance(cells, tuple):
+        return PackageDocument(role=DocumentRole.DRAWING, source=source)
+    placed = tuple(
+        replace(cell, zone=replace(cell.zone, sheet_id=source.source_id)) if cell.zone else cell
+        for cell in cells
+    )
+    return PackageDocument(role=DocumentRole.DRAWING, source=source, cells=placed)
+
+
+def _with_tables(document: PackageDocument) -> PackageDocument:
+    path = document.source.path
+    if not document.cells or path is None:
+        return document
+    scan = scan_tables(document.cells, document=path.name)
+    callouts: tuple[TableFact, ...] = ()
+    reading = document.reading
+    if document.role is DocumentRole.DRAWING:
+        callouts = scan_callouts(document.cells, document=path.name)
+        if reading is None and scan.gaps:
+            reading = DocumentReading(
+                role=document.role, name=path.name, read=True, tables_only=True
+            )
+    if reading is not None:
+        reading = replace(
+            reading, table_rows_found=len(scan.facts), gaps=(*reading.gaps, *scan.gaps)
+        )
+    return replace(document, facts=scan.facts, callouts=callouts, reading=reading)
+
+
 def _unparsed(text: str, requirements: Iterable[ParsedRequirement]) -> tuple[str, ...]:
     """Requirement-like lines without a rule.
 
@@ -434,7 +492,7 @@ def _office_capability(documents: Sequence[PackageDocument]) -> CapabilityStatus
         suffix = path.suffix.lower()
         if document.unread:
             failed.append(f"{suffix.lstrip('.') or 'text'}: {document.reading.reason}")
-        elif document.structured:
+        elif document.structured and suffix not in _DELIMITED_SUFFIXES:
             done.append(f"{suffix.lstrip('.')} via {_ENGINES.get(suffix, 'docling')}")
     if failed:
         return CapabilityStatus(

@@ -84,10 +84,12 @@ class DocumentReading:
     """Sentences that read like requirements and gave no rule."""
     rules_found: int = 0
     table_rows_found: int = 0
+    tables_only: bool = False
+    """Only the tables of the file were read here. Another check reads the sheet itself."""
 
     @property
     def understood(self) -> bool:
-        return self.rules_found > 0 or self.table_rows_found > 0
+        return self.tables_only or self.rules_found > 0 or self.table_rows_found > 0
 
 
 def is_rule_row(line: str) -> bool:
@@ -281,6 +283,8 @@ def document_reading_issue(reading: DocumentReading) -> ValidationIssue:
             reading.name,
         )
     taken = f"Взято требований: {reading.rules_found}, строк таблиц: {reading.table_rows_found}."
+    if reading.tables_only:
+        taken = f"Взято строк таблиц: {reading.table_rows_found}."
     if missing:
         return _issue(
             RULE_DOCUMENT_PARTIAL,

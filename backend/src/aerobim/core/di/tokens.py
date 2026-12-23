@@ -38,6 +38,7 @@ class Tokens:
     CAD_MODEL_INGESTOR = "cad_model_ingestor"
     OFFICE_DOCUMENT_INGESTOR = "office_document_ingestor"
     PDF_TEXT_READER = "pdf_text_reader"
+    MARKED_ELEMENT_READER = "marked_element_reader"
     DETERMINISM_GATE = "determinism_gate"
     QUANTITY_CONSISTENCY_CHECKER = "quantity_consistency_checker"
     LOAD_EVIDENCE_VERIFIER = "load_evidence_verifier"

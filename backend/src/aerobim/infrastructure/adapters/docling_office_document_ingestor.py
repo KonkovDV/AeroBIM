@@ -5,9 +5,13 @@ from __future__ import annotations
 import re
 import zipfile
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from aerobim.domain.document_intake import GAP_PREFIX, decode_text_bytes
 from aerobim.domain.models import RequirementSource, SourceKind
+
+if TYPE_CHECKING:
+    from docx.table import Table
 
 _TEXT_SUFFIXES = {".txt", ".md", ".csv"}
 _NATIVE_DOCX = {".docx"}
@@ -83,31 +87,37 @@ class OfficeDocumentIngestor:
         self._guard_zip_bomb(path)
         try:
             from docx import Document
+            from docx.table import Table
         except ModuleNotFoundError as exc:
             raise RuntimeError(
                 "python-docx is required for .docx ingest (core dependency)"
             ) from exc
-        document = Document(str(path))
         lines: list[str] = []
-        for para_idx, paragraph in enumerate(document.paragraphs, start=1):
-            text = paragraph.text.strip()
-            if text:
-                lines.append(f"# provenance: paragraph:{para_idx}")
-                lines.append(text)
-        for table_idx, table in enumerate(document.tables, start=1):
-            seen: set[object] = set()
-            for row_idx, row in enumerate(table.rows, start=1):
-                for col_idx, cell in enumerate(row.cells, start=1):
-                    # A merged cell is listed once per grid position it covers.
-                    if cell._tc in seen:
-                        continue
-                    seen.add(cell._tc)
-                    cell_text = cell.text.strip()
-                    if cell_text:
-                        prov = f"table:{table_idx}!R{row_idx}C{col_idx}"
-                        lines.append(f"# provenance: {prov}")
-                        lines.append(cell_text)
+        paragraphs = tables = 0
+        # The order of the document keeps the title of a table right above it.
+        for item in Document(str(path)).iter_inner_content():
+            if isinstance(item, Table):
+                tables += 1
+                lines.extend(self._docx_table(item, tables))
+                continue
+            paragraphs += 1
+            if text := item.text.strip():
+                lines.extend((f"# provenance: paragraph:{paragraphs}", text))
         return "\n".join(lines).strip()
+
+    @staticmethod
+    def _docx_table(table: Table, number: int) -> list[str]:
+        lines: list[str] = []
+        seen: set[object] = set()
+        for row_idx, row in enumerate(table.rows, start=1):
+            for col_idx, cell in enumerate(row.cells, start=1):
+                # A merged cell is listed once per grid position it covers.
+                if cell._tc in seen:
+                    continue
+                seen.add(cell._tc)
+                if text := cell.text.strip():
+                    lines.extend((f"# provenance: table:{number}!R{row_idx}C{col_idx}", text))
+        return lines
 
     def _ingest_xlsx(self, path: Path) -> str:
         self._guard_zip_bomb(path)

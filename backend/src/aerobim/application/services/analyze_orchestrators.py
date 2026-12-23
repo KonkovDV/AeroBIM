@@ -353,8 +353,16 @@ class DeterministicValidationOrchestrator:
             drawing_sources=request.drawing_sources,
             ifc_revision=request.revision,
         )
-        quantity_issues = [*quantity_issues, *drawing_ifc_issues]
-        quantity_capability = merge_quantity_capability(quantity_capability, drawing_ifc_capability)
+        mark_issues, mark_capability = self._host._mark_consistency.evaluate(
+            ifc_path=request.ifc_path,
+            documents=ingested.documents,
+            annotations=ingested.drawing_annotations,
+            drawing_sources=request.drawing_sources,
+            ifc_revision=request.revision,
+        )
+        quantity_issues = [*quantity_issues, *drawing_ifc_issues, *mark_issues]
+        for incoming in (drawing_ifc_capability, mark_capability):
+            quantity_capability = merge_quantity_capability(quantity_capability, incoming)
         clash_ms = max(0, int((perf_counter() - t4) * 1000))
         load_issues = package_docs.load_issues
         calculation_match = package_docs.calculation_match
@@ -496,6 +504,9 @@ class DeterministicValidationOrchestrator:
         signature_issues = package_docs.signature_issues
         package_completeness_capability = package_docs.package_completeness_capability
         package_completeness_issues = package_docs.package_completeness_issues
+        mark_issues, _capability = self._host._mark_consistency.evaluate(
+            ifc_path=None, documents=ingested.documents
+        )
         engine_issues = tuple(
             [
                 *ids_audit_issues,
@@ -510,6 +521,7 @@ class DeterministicValidationOrchestrator:
                 *ingested.document_issues,
                 *ingested.norm_pack_issues,
                 *ingested.cad_issues,
+                *mark_issues,
                 *load_issues,
                 *logic_issues,
                 *ingested.region_hitl_issues,
@@ -535,7 +547,7 @@ class DeterministicValidationOrchestrator:
             clash_issues=clash_issues,
             mep_capability=mep_capability,
             mep_issues=(),
-            quantity_issues=(),
+            quantity_issues=mark_issues,
             quantity_capability=skip,
             load_issues=tuple(load_issues),
             calculation_match=calculation_match,

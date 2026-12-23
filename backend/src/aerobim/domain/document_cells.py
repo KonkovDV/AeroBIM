@@ -6,6 +6,7 @@ looks for rules and tables does not depend on the file format.
 
 from __future__ import annotations
 
+import csv
 import re
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -25,6 +26,10 @@ _PAGE = re.compile(r"^page:(?P<number>\d+)$")
 _SENTENCE_END = re.compile(r"[.;:!?]$")
 _LIST_ITEM = re.compile(r"^(?:\d+(?:\.\d+)*[.)]?\s|[-–—•*]\s)")
 _LINE_PITCH = 1.9
+# A longer paragraph above a table is a paragraph, not the title of the table.
+_MAX_CAPTION = 160
+_CAPTION_WIDTH = 100.0
+_DELIMITERS = (";", "\t", ",")
 
 
 @dataclass(frozen=True)
@@ -67,23 +72,35 @@ def describe_provenance(raw: str) -> str:
 
 
 def cells_from_text(text: str) -> tuple[TextCell, ...]:
-    """Rebuild the grid of Word and Excel tables from the text of a read document."""
+    """Rebuild the grid of Word and Excel tables from the text of a read document.
+
+    The title of a Word table is the paragraph above it. It becomes row 0.
+    """
 
     cells: list[TextCell] = []
     locator = ""
+    caption = ""
     lines: list[str] = []
 
     def flush() -> None:
-        match = _SHEET_CELL.match(locator) or _TABLE_CELL.match(locator)
+        nonlocal caption
         value = "\n".join(lines).strip()
+        if value and _PARAGRAPH.match(locator):
+            caption = value if len(value) <= _MAX_CAPTION else ""
+        match = _SHEET_CELL.match(locator) or _TABLE_CELL.match(locator)
         if match is None or not value:
             return
         column = int(match["col"])
         kind = "sheet" if locator.startswith("sheet!") else "table"
+        block = f"{kind}:{match['block']}"
+        if caption:
+            place = f"таблица {match['block']}"
+            cells.append(TextCell(caption, block, 0, 0.0, _CAPTION_WIDTH, place))
+            caption = ""
         cells.append(
             TextCell(
                 text=value,
-                block=f"{kind}:{match['block']}",
+                block=block,
                 row=int(match["row"]),
                 left=float(column - 1),
                 right=float(column),
@@ -101,6 +118,30 @@ def cells_from_text(text: str) -> tuple[TextCell, ...]:
             lines.append(line)
     flush()
     return tuple(cells)
+
+
+def cells_from_delimited_text(text: str) -> tuple[TextCell, ...]:
+    """The grid of a CSV or TSV file. Excel in Russian writes «;» between the columns."""
+
+    lines = [line for line in text.splitlines() if line.strip()]
+    counts = {mark: sum(mark in line for line in lines) for mark in _DELIMITERS}
+    delimiter = max(_DELIMITERS, key=lambda mark: counts[mark])
+    if not counts[delimiter]:
+        return ()
+    return tuple(
+        TextCell(
+            text=value.strip(),
+            block="sheet:1",
+            row=row,
+            left=float(column - 1),
+            right=float(column),
+            place=f"строка {row}, столбец {column}",
+            column=column,
+        )
+        for row, values in enumerate(csv.reader(text.splitlines(), delimiter=delimiter), start=1)
+        for column, value in enumerate(values, start=1)
+        if value.strip()
+    )
 
 
 def rows_of_cells(cells: Sequence[TextCell]) -> list[list[TextCell]]:
@@ -169,6 +210,7 @@ def _continues_paragraph(previous: TextCell, current: TextCell) -> bool:
 __all__ = [
     "PROVENANCE_PREFIX",
     "TextCell",
+    "cells_from_delimited_text",
     "cells_from_text",
     "describe_provenance",
     "rows_of_cells",
