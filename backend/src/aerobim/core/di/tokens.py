@@ -37,6 +37,7 @@ class Tokens:
     MEP_AABB_PAIR_FILTER = "mep_aabb_pair_filter"
     CAD_MODEL_INGESTOR = "cad_model_ingestor"
     OFFICE_DOCUMENT_INGESTOR = "office_document_ingestor"
+    PDF_TEXT_READER = "pdf_text_reader"
     DETERMINISM_GATE = "determinism_gate"
     QUANTITY_CONSISTENCY_CHECKER = "quantity_consistency_checker"
     LOAD_EVIDENCE_VERIFIER = "load_evidence_verifier"

@@ -1,11 +1,11 @@
 import { useRef, useState } from "react";
-import { detectPackKind } from "../lib/pack-kind";
 import {
   applyUploadedFileResult,
   describePackDraftApplyNote,
   EMPTY_PACK_DRAFT,
   inferDocumentRole,
   reassignPackDraftRole,
+  roleAcceptsFilename,
   type PackDocumentRole,
   type PackDraftApplyNote,
 } from "../lib/pack-draft";
@@ -36,9 +36,8 @@ export function usePackDraft() {
     packDraftRef.current = draft;
     setPackDraft(draft);
     rememberNote(note);
-    const kind = detectPackKind(filename);
     const inferred = inferDocumentRole(filename);
-    if ((kind === "pdf" || kind === "office") && inferred !== "unsupported") {
+    if (inferred !== "unsupported" && roleAcceptsFilename("requirement", filename)) {
       setPendingRole({ path, filename, role: inferred });
     } else {
       setPendingRole(null);

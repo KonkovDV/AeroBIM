@@ -52,7 +52,9 @@ CLAIM_BOUNDARY = (
 _RASTER_SUFFIXES = frozenset({".pdf", ".png", ".jpg", ".jpeg", ".webp"})
 _CAD_SUFFIXES = frozenset({".dxf", ".dwg", ".rvt", ".nwd", ".nwc", ".rte", ".rfa"})
 _TEXT_SUFFIXES = frozenset({".txt", ".json", ".md"})
-_OFFICE_SUFFIXES = frozenset({".docx", ".xlsx", ".pptx", ".doc", ".xls", ".odt", ".ods"})
+_OFFICE_SUFFIXES = frozenset(
+    {".docx", ".xlsx", ".xlsm", ".pptx", ".doc", ".xls", ".odt", ".ods"},
+)
 _SUPPORTED_DRAWING_SUFFIXES = _RASTER_SUFFIXES | _CAD_SUFFIXES | _TEXT_SUFFIXES | _OFFICE_SUFFIXES
 
 

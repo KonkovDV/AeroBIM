@@ -11,6 +11,7 @@ from aerobim.domain.consistency import (
     PackageManifest,
     QuantityClaim,
 )
+from aerobim.domain.document_cells import TextCell
 from aerobim.domain.extraction_integrity import ExtractionIntegritySignals
 from aerobim.domain.ifc_model_diff import (
     IfcModelDiff as IfcModelDiff,
@@ -330,6 +331,16 @@ class OfficeDocumentIngestor(Protocol):
     """MS Office / rich docs → RequirementSource with extracted text."""
 
     def ingest(self, path: Path) -> RequirementSource: ...
+
+
+class PdfTextReader(Protocol):
+    """Text layer of PDF files with the place of every fragment.
+
+    One result per path, in order. A file that failed yields its exception. The
+    calling process never parses a PDF itself.
+    """
+
+    def read_many(self, paths: Sequence[Path]) -> list[tuple[TextCell, ...] | Exception]: ...
 
 
 class QuantityConsistencyChecker(Protocol):

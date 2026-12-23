@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from aerobim.domain.document_intake import DOCUMENT_RULE_PREFIX
 from aerobim.domain.models import (
     ComparisonOperator,
     FindingCategory,
@@ -88,6 +89,8 @@ class TemplateRemarkGenerator:
         )
 
     def _category_marker_ru(self, issue: ValidationIssue) -> str:
+        if issue.rule_id.startswith(DOCUMENT_RULE_PREFIX):
+            return "Чтение документов"
         if issue.category is FindingCategory.CROSS_DOCUMENT:
             return "Междокументное расхождение"
         if issue.category is FindingCategory.DRAWING_VALIDATION:
@@ -97,6 +100,8 @@ class TemplateRemarkGenerator:
         return "Замечание по модели"
 
     def _category_marker_en(self, issue: ValidationIssue) -> str:
+        if issue.rule_id.startswith(DOCUMENT_RULE_PREFIX):
+            return "Document intake"
         if issue.category is FindingCategory.CROSS_DOCUMENT:
             return "Cross-document conflict"
         if issue.category is FindingCategory.DRAWING_VALIDATION:
@@ -213,6 +218,8 @@ class TemplateRemarkGenerator:
         observed_text = self._build_observed_text(issue)
         location_text = self._build_location_text(issue)
 
+        if issue.rule_id.startswith(DOCUMENT_RULE_PREFIX):
+            return issue.message
         if issue.category is FindingCategory.CROSS_DOCUMENT:
             return (
                 f"{issue.message or 'Обнаружено противоречие между источниками.'} "
@@ -242,6 +249,8 @@ class TemplateRemarkGenerator:
         observed_text = self._build_observed_text(issue)
         location_text = self._build_location_text(issue)
 
+        if issue.rule_id.startswith(DOCUMENT_RULE_PREFIX):
+            return issue.message
         if issue.category is FindingCategory.CROSS_DOCUMENT:
             return (
                 f"{issue.message or 'Contradiction detected between sources.'} "

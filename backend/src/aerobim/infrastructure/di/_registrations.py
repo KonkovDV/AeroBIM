@@ -70,6 +70,7 @@ def register_all(container: Container, runtime_settings: Settings) -> None:
             ),
             cad_model_ingestor=current.resolve(Tokens.CAD_MODEL_INGESTOR),
             office_document_ingestor=current.resolve(Tokens.OFFICE_DOCUMENT_INGESTOR),
+            pdf_text_reader=current.resolve(Tokens.PDF_TEXT_READER),
             mep_system_graph_provider=current.resolve(Tokens.MEP_SYSTEM_GRAPH_PROVIDER),
             determinism_gate=current.resolve(Tokens.DETERMINISM_GATE),
             quantity_consistency_checker=current.resolve(Tokens.QUANTITY_CONSISTENCY_CHECKER),

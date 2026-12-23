@@ -1,0 +1,457 @@
+"""Reads the text documents of a package: Word, Excel, PDF and plain text.
+
+A file that cannot be read stays in the package as an unread document with a
+reason. It never rejects the other files and never counts as checked.
+"""
+
+from __future__ import annotations
+
+import logging
+import re
+from collections import Counter
+from collections.abc import Iterable, Sequence
+from dataclasses import dataclass, replace
+from pathlib import Path
+
+from aerobim.domain.document_cells import TextCell, cells_from_text, text_from_page_cells
+from aerobim.domain.document_intake import (
+    DocumentReading,
+    DocumentRole,
+    decode_text_bytes,
+    document_reading_issue,
+    gaps_of,
+    has_broken_rule_row,
+    locations_by_line,
+    one_sentence_per_line,
+    rule_rows_from_cells,
+    split_requirement_text,
+    unparsed_requirements,
+)
+from aerobim.domain.models import (
+    CapabilityState,
+    CapabilityStatus,
+    ParsedRequirement,
+    RequirementSource,
+    ValidationIssue,
+    ValidationRequest,
+)
+from aerobim.domain.ports import (
+    NarrativeRuleSynthesizer,
+    OfficeDocumentIngestor,
+    PdfTextReader,
+    RequirementExtractor,
+)
+
+_logger = logging.getLogger("aerobim.analyze")
+
+OFFICE_SUFFIXES = frozenset(
+    {".docx", ".xlsx", ".xlsm", ".pptx", ".doc", ".xls", ".odt", ".ods"},
+)
+_PLAIN_TEXT_SUFFIXES = frozenset({"", ".txt", ".md", ".csv", ".tsv"})
+_ENGINES = {".docx": "python-docx", ".xlsx": "openpyxl", ".xlsm": "openpyxl", ".pdf": "pdfium"}
+_WORD = "Откройте его в Word и сохраните заново как .docx."
+_EXCEL = "Откройте его в Excel и сохраните заново как .xlsx."
+_ADVICE = {
+    ".doc": _WORD,
+    ".docx": _WORD,
+    ".odt": _WORD,
+    ".rtf": _WORD,
+    ".xls": _EXCEL,
+    ".xlsx": _EXCEL,
+    ".xlsm": _EXCEL,
+    ".ods": _EXCEL,
+    ".pptx": "Сохраните его как PDF.",
+    ".pdf": "Нужен PDF, в котором текст можно выделить мышью, или файл Word.",
+}
+_DEFAULT_ADVICE = "Подойдут файлы .docx, .xlsx, .pdf и .txt."
+_OLE_MAGIC = b"\xd0\xcf\x11\xe0"
+# Shorter fragments are table captions and numbers. No requirement fits in them.
+_PROSE_LINE = re.compile(r"[^\W\d_]{3,}.*\s.*\S")
+_MIN_PROSE_CHARS = 12
+
+
+@dataclass(frozen=True)
+class PackageDocument:
+    """A document of the package after reading. ``source.text`` holds what was read."""
+
+    role: DocumentRole
+    source: RequirementSource
+    reading: DocumentReading | None = None
+    """None when nothing was submitted, or when another check owns the file."""
+    cells: tuple[TextCell, ...] = ()
+    structured: bool = False
+    """The text came from Word, Excel or PDF and carries places of its lines."""
+
+    @property
+    def unread(self) -> bool:
+        return self.reading is not None and not self.reading.read
+
+
+@dataclass(frozen=True)
+class PackageDocuments:
+    request: ValidationRequest
+    documents: tuple[PackageDocument, ...] = ()
+    capability: CapabilityStatus | None = None
+
+    def unread(self, role: DocumentRole) -> bool:
+        return any(item.unread for item in self.documents if item.role is role)
+
+
+@dataclass(frozen=True)
+class DocumentRequirements:
+    structured: tuple[ParsedRequirement, ...]
+    synthesized: tuple[ParsedRequirement, ...]
+    documents: tuple[PackageDocument, ...]
+
+
+@dataclass(frozen=True)
+class _Taken:
+    """What one document gave, and what it contains besides that."""
+
+    rules: list[ParsedRequirement]
+    sentences: list[ParsedRequirement]
+    unparsed: tuple[str, ...] = ()
+    gaps: tuple[str, ...] = ()
+
+
+class PackageDocumentReader:
+    def __init__(
+        self,
+        *,
+        requirement_extractor: RequirementExtractor,
+        narrative_rule_synthesizer: NarrativeRuleSynthesizer,
+        office_document_ingestor: OfficeDocumentIngestor | None = None,
+        pdf_text_reader: PdfTextReader | None = None,
+    ) -> None:
+        self._requirement_extractor = requirement_extractor
+        self._narrative_rule_synthesizer = narrative_rule_synthesizer
+        self._office_document_ingestor = office_document_ingestor
+        self._pdf_text_reader = pdf_text_reader
+
+    def read(self, request: ValidationRequest) -> PackageDocuments:
+        sources: list[tuple[DocumentRole, RequirementSource]] = [
+            (DocumentRole.REQUIREMENT, request.requirement_source)
+        ]
+        if request.technical_spec_source is not None:
+            sources.append((DocumentRole.TECHNICAL_SPEC, request.technical_spec_source))
+        if request.calculation_source is not None:
+            sources.append((DocumentRole.CALCULATION, request.calculation_source))
+        for drawing in request.drawing_sources:
+            if drawing.path is not None and drawing.path.suffix.lower() in OFFICE_SUFFIXES:
+                source = RequirementSource(path=drawing.path, source_id=drawing.sheet_id)
+                sources.append((DocumentRole.DRAWING, source))
+
+        pages = self._read_pdfs([source for _role, source in sources])
+        documents = tuple(self._read_one(role, source, pages) for role, source in sources)
+        by_role = {item.role: item.source for item in documents if not item.unread}
+        return PackageDocuments(
+            request=replace(
+                request,
+                requirement_source=by_role.get(
+                    DocumentRole.REQUIREMENT, request.requirement_source
+                ),
+                technical_spec_source=by_role.get(
+                    DocumentRole.TECHNICAL_SPEC, request.technical_spec_source
+                ),
+                calculation_source=by_role.get(
+                    DocumentRole.CALCULATION, request.calculation_source
+                ),
+            ),
+            documents=documents,
+            capability=_office_capability(documents),
+        )
+
+    def requirements(self, package: PackageDocuments) -> DocumentRequirements:
+        """Rules and sentences of the documents, with the place each one came from."""
+
+        structured: list[ParsedRequirement] = []
+        synthesized: list[ParsedRequirement] = []
+        documents: list[PackageDocument] = []
+        for document in package.documents:
+            if document.unread or document.role is DocumentRole.DRAWING:
+                documents.append(document)
+                continue
+            if document.structured:
+                taken = self._from_placed_text(document)
+            elif document.role is DocumentRole.REQUIREMENT:
+                taken = self._from_plain_requirement(document)
+            else:
+                sentences = self._sentences(document.source)
+                taken = _Taken([], sentences, _unparsed(document.source.text, sentences))
+            structured.extend(taken.rules)
+            synthesized.extend(taken.sentences)
+            reading = document.reading
+            if reading is not None:
+                reading = replace(
+                    reading,
+                    rules_found=len(taken.rules) + len(taken.sentences),
+                    unparsed=taken.unparsed,
+                    gaps=(*reading.gaps, *taken.gaps),
+                )
+            documents.append(replace(document, reading=reading))
+        return DocumentRequirements(tuple(structured), tuple(synthesized), tuple(documents))
+
+    @staticmethod
+    def issues(documents: Sequence[PackageDocument]) -> tuple[ValidationIssue, ...]:
+        """What the report says about each document.
+
+        Plain text that was understood in full adds nothing to the report: its
+        rules speak for it. The load check reports a calculation table by itself.
+        """
+
+        issues: list[ValidationIssue] = []
+        for document in documents:
+            reading = document.reading
+            if reading is None:
+                continue
+            plain = reading.read and not document.structured
+            covered = reading.understood or document.role is DocumentRole.CALCULATION
+            if plain and covered and not reading.unparsed:
+                continue
+            issues.append(document_reading_issue(reading))
+        return tuple(issues)
+
+    def _read_pdfs(
+        self, sources: Sequence[RequirementSource]
+    ) -> dict[Path, tuple[TextCell, ...] | Exception]:
+        paths = [
+            source.path
+            for source in sources
+            if source.path is not None
+            and not source.text.strip()
+            and source.path.suffix.lower() == ".pdf"
+        ]
+        for path in paths:
+            if not path.exists():
+                raise FileNotFoundError(path)
+        if not paths or self._pdf_text_reader is None:
+            return {}
+        return dict(zip(paths, self._pdf_text_reader.read_many(paths), strict=True))
+
+    def _read_one(
+        self,
+        role: DocumentRole,
+        source: RequirementSource,
+        pages: dict[Path, tuple[TextCell, ...] | Exception],
+    ) -> PackageDocument:
+        path = source.path
+        if path is None or source.text.strip():
+            name = path.name if path is not None else ""
+            pasted = DocumentReading(role=role, name=name, read=True)
+            return PackageDocument(
+                role=role, source=source, reading=pasted if source.text.strip() else None
+            )
+        if not path.exists():
+            raise FileNotFoundError(path)
+        suffix = path.suffix.lower()
+        if suffix == ".json":
+            return PackageDocument(role=role, source=source)
+        if suffix == ".pdf":
+            return self._placed_pdf(role, source, path, pages.get(path))
+        if suffix in OFFICE_SUFFIXES:
+            return self._placed_office(role, source, path)
+        if suffix not in _PLAIN_TEXT_SUFFIXES:
+            return _unread(role, source, path, f"формат {suffix} программа не читает")
+        try:
+            text = decode_text_bytes(path.read_bytes())
+        except ValueError:
+            return _unread(role, source, path, "внутри не текст")
+        if not text.strip():
+            return _unread(role, source, path, "файл пустой")
+        return PackageDocument(
+            role=role,
+            source=replace(source, text=text),
+            reading=DocumentReading(role=role, name=path.name, read=True),
+        )
+
+    def _placed_office(
+        self, role: DocumentRole, source: RequirementSource, path: Path
+    ) -> PackageDocument:
+        if self._office_document_ingestor is None:
+            return _unread(role, source, path, "чтение Word и Excel не подключено")
+        try:
+            text = self._office_document_ingestor.ingest(path).text
+        except FileNotFoundError:
+            raise
+        except Exception as exc:
+            _logger.warning("Document was not read: %s (%s)", path.suffix, type(exc).__name__)
+            return _unread(role, source, path, _office_failure(path, exc))
+        if not text.strip():
+            return _unread(role, source, path, "в файле нет текста")
+        return PackageDocument(
+            role=role,
+            source=replace(source, text=text),
+            reading=DocumentReading(role=role, name=path.name, read=True, gaps=gaps_of(text)),
+            cells=cells_from_text(text),
+            structured=True,
+        )
+
+    def _placed_pdf(
+        self,
+        role: DocumentRole,
+        source: RequirementSource,
+        path: Path,
+        cells: tuple[TextCell, ...] | Exception | None,
+    ) -> PackageDocument:
+        if cells is None:
+            return _unread(role, source, path, "чтение PDF не подключено")
+        if isinstance(cells, PermissionError):
+            return _unread(role, source, path, "файл защищён паролем")
+        if isinstance(cells, Exception):
+            return _unread(role, source, path, "PDF не открылся")
+        if not cells:
+            return _unread(role, source, path, "в PDF нет текста, похоже на скан")
+        return PackageDocument(
+            role=role,
+            source=replace(source, text=text_from_page_cells(cells)),
+            reading=DocumentReading(role=role, name=path.name, read=True),
+            cells=cells,
+            structured=True,
+        )
+
+    def _from_placed_text(self, document: PackageDocument) -> _Taken:
+        source = document.source
+        text = one_sentence_per_line(source.text)
+        places = locations_by_line(text)
+        rule_text, prose = split_requirement_text(text)
+        rows = [(line, places.get(line, "")) for line in rule_text.splitlines() if line.strip()]
+        rows.extend(rule_rows_from_cells(document.cells))
+        rules: list[ParsedRequirement] = []
+        broken: list[str] = []
+        for row, place in rows:
+            try:
+                found = self._rules(replace(source, text=row))
+            except ValueError:
+                broken.append(f"«{row}»" + (f" ({place})" if place else ""))
+                continue
+            rules.extend(_with_place(rule, place) for rule in found)
+        prose = _requirement_sentences(prose)
+        sentences = self._sentences(replace(source, text=prose))
+        unparsed = tuple(
+            f"{line} ({places[line]})" if line in places else line
+            for line in _unparsed(prose, sentences)
+        )
+        placed = [
+            _with_place(sentence, places.get(sentence.evidence_text or ""))
+            for sentence in sentences
+        ]
+        gaps = (f"Строки правил, которые не удалось разобрать: {'; '.join(broken)}.",)
+        return _Taken(rules, placed, unparsed, gaps if broken else ())
+
+    def _from_plain_requirement(self, document: PackageDocument) -> _Taken:
+        source = document.source
+        try:
+            return _Taken(list(self._requirement_extractor.extract(source)), [])
+        except ValueError:
+            if not source.text.strip() or has_broken_rule_row(source.text):
+                raise
+        rule_text, prose = split_requirement_text(source.text)
+        rules = self._rules(replace(source, text=rule_text))
+        sentences = self._sentences(replace(source, text=prose))
+        return _Taken(rules, sentences, _unparsed(prose, sentences))
+
+    def _rules(self, source: RequirementSource) -> list[ParsedRequirement]:
+        if not source.text.strip():
+            return []
+        return list(self._requirement_extractor.extract(source))
+
+    def _sentences(self, source: RequirementSource) -> list[ParsedRequirement]:
+        if not source.text.strip() and source.path is None:
+            return []
+        if not source.text.strip() and source.path is not None and source.path.suffix != ".json":
+            return []
+        return list(self._narrative_rule_synthesizer.synthesize(source))
+
+
+def _unparsed(text: str, requirements: Iterable[ParsedRequirement]) -> tuple[str, ...]:
+    """Requirement-like lines without a rule.
+
+    A synthesizer that does not quote the line it used cannot be measured, so
+    nothing is claimed about its coverage.
+    """
+
+    quoted = Counter((requirement.evidence_text or "").strip() for requirement in requirements)
+    if not quoted.keys() <= {line.strip() for line in text.splitlines()}:
+        return ()
+    return unparsed_requirements(text, quoted)
+
+
+def _requirement_sentences(text: str) -> str:
+    """Drop captions and numbers, keep line numbers."""
+
+    return "\n".join(
+        line if len(line.strip()) >= _MIN_PROSE_CHARS and _PROSE_LINE.search(line) else ""
+        for line in text.splitlines()
+    )
+
+
+def _with_place(requirement: ParsedRequirement, place: str | None) -> ParsedRequirement:
+    if not place:
+        return requirement
+    evidence = requirement.evidence_text or requirement.rule_id
+    return replace(requirement, evidence_text=f"{evidence} ({place})")
+
+
+def _unread(
+    role: DocumentRole, source: RequirementSource, path: Path, reason: str
+) -> PackageDocument:
+    return PackageDocument(
+        role=role,
+        source=source,
+        reading=DocumentReading(
+            role=role,
+            name=path.name,
+            read=False,
+            reason=reason,
+            advice=_ADVICE.get(path.suffix.lower(), _DEFAULT_ADVICE),
+        ),
+    )
+
+
+def _office_failure(path: Path, exc: Exception) -> str:
+    suffix = path.suffix.lower()
+    if suffix in {".doc", ".xls"}:
+        return f"это старый формат {suffix}"
+    if isinstance(exc, RuntimeError):
+        return f"формат {suffix} программа не читает"
+    if isinstance(exc, ValueError) and "exceeds" in str(exc):
+        return "файл слишком большой"
+    with path.open("rb") as handle:
+        if handle.read(4) == _OLE_MAGIC:
+            return "файл защищён паролем или сохранён в старом формате"
+    return "файл повреждён или внутри не документ Word и не книга Excel"
+
+
+def _office_capability(documents: Sequence[PackageDocument]) -> CapabilityStatus | None:
+    """State of Word, Excel and PDF reading for the capability table of the report."""
+
+    done: list[str] = []
+    failed: list[str] = []
+    for document in documents:
+        path = document.source.path
+        if document.reading is None or path is None:
+            continue
+        suffix = path.suffix.lower()
+        if document.unread:
+            failed.append(f"{suffix.lstrip('.') or 'text'}: {document.reading.reason}")
+        elif document.structured:
+            done.append(f"{suffix.lstrip('.')} via {_ENGINES.get(suffix, 'docling')}")
+    if failed:
+        return CapabilityStatus(
+            CapabilityState.NOT_VERIFIED,
+            "office_ingest: document not read; " + "; ".join(dict.fromkeys(failed)),
+        )
+    if done:
+        return CapabilityStatus(
+            CapabilityState.OK, "office_ingest:" + "; ".join(dict.fromkeys(done))
+        )
+    return None
+
+
+__all__ = [
+    "DocumentRequirements",
+    "OFFICE_SUFFIXES",
+    "PackageDocument",
+    "PackageDocumentReader",
+    "PackageDocuments",
+]

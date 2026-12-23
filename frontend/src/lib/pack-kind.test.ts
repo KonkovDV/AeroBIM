@@ -13,6 +13,21 @@ describe("pack-kind", () => {
     expect(packKindHonesty("ifc")).not.toMatch(/DWG-ready/);
   });
 
+  it("reads current Office and text files, and names the way out for the old formats", () => {
+    for (const name of ["ТЗ.docx", "Ведомость.xlsx", "Расчёт.XLSM"]) {
+      expect(detectPackKind(name)).toBe("office");
+    }
+    for (const name of ["тз.txt", "таблица.csv", "readme.md"]) {
+      expect(detectPackKind(name)).toBe("text");
+    }
+    expect(packKindVerdict("text")).toBe("upload_ok");
+    for (const name of ["ТЗ.doc", "Ведомость.xls"]) {
+      expect(detectPackKind(name)).toBe("office_old");
+    }
+    expect(packKindVerdict("office_old")).toBe("fail_closed");
+    expect(packKindHonesty("office_old")).toMatch(/сохраните его как \.docx или \.xlsx/);
+  });
+
   it("treats .ifczip as the IFC slot kind", () => {
     expect(detectPackKind("model.ifczip")).toBe("ifc");
     expect(detectPackKind("MODEL.IFCZIP")).toBe("ifc");

@@ -100,6 +100,20 @@ function looksLike(filename: string, needles: readonly string[]): boolean {
   );
 }
 
+/** The role a document name asks for, if it asks for one. */
+function roleFromName(filename: string): PackDraftSlot | null {
+  if (looksLike(filename, ["tz", "тз", "итз", "eir", "brief", "треб", "техзад", "техническое"])) {
+    return "requirement";
+  }
+  if (looksLike(filename, ["lira", "лира", "calc", "расч", "смет", "арматур", "нагруз"])) {
+    return "calculation";
+  }
+  if (looksLike(filename, ["spec", "специф", "ведомост", "экспликац"])) {
+    return "technical_spec";
+  }
+  return null;
+}
+
 /** Filename is a hint, not a proven document class. */
 export function inferDocumentRole(filename: string): PackDocumentRole | "unsupported" {
   const kind = detectPackKind(filename);
@@ -110,26 +124,11 @@ export function inferDocumentRole(filename: string): PackDocumentRole | "unsuppo
     return "ids";
   }
   if (kind === "pdf") {
-    if (looksLike(filename, ["tz", "тз", "итз", "eir", "brief", "треб"])) {
-      return "requirement";
-    }
-    if (looksLike(filename, ["lira", "лира", "calc", "расч", "смет", "арматур"])) {
-      return "calculation";
-    }
-    if (looksLike(filename, ["spec", "специф"])) {
-      return "technical_spec";
-    }
-    return "drawing";
+    return roleFromName(filename) ?? "drawing";
   }
-  if (kind === "office") {
-    const lower = filename.toLowerCase();
-    if (lower.endsWith(".xlsx") || lower.endsWith(".xlsm")) {
-      return "calculation";
-    }
-    if (looksLike(filename, ["spec", "специф"])) {
-      return "technical_spec";
-    }
-    return "requirement";
+  if (kind === "office" || kind === "text") {
+    const table = /\.(xlsx|xlsm|csv)$/i.test(filename.trim());
+    return roleFromName(filename) ?? (table ? "calculation" : "requirement");
   }
   return "unsupported";
 }
@@ -143,7 +142,7 @@ export function roleAcceptsFilename(role: PackDocumentRole, filename: string): b
     return kind === "ids";
   }
   if (role === "drawing" || role === "requirement" || role === "technical_spec" || role === "calculation") {
-    return kind === "pdf" || kind === "office";
+    return kind === "pdf" || kind === "office" || kind === "text";
   }
   return false;
 }

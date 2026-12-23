@@ -22,6 +22,7 @@ from aerobim.application.services.cross_document_contradictions import (
     CrossDocumentContradictionDetector,
 )
 from aerobim.application.services.determinism_gate import DeterminismGate
+from aerobim.application.services.document_reading import PackageDocumentReader
 from aerobim.application.services.drawing_annotation_validation import (
     DrawingAnnotationValidator,
 )
@@ -73,6 +74,7 @@ from aerobim.domain.ports import (
     NormRulePackLoader,
     OfficeDocumentIngestor,
     PackageInventoryLoader,
+    PdfTextReader,
     QuantityConsistencyChecker,
     RasterDrawingAnalyzer,
     RemarkGenerator,
@@ -116,6 +118,7 @@ class AnalyzeProjectPackageUseCase:
         default_norm_rule_pack_path: Path | None = None,
         cad_model_ingestor: CadModelIngestor | None = None,
         office_document_ingestor: OfficeDocumentIngestor | None = None,
+        pdf_text_reader: PdfTextReader | None = None,
         mep_system_graph_provider: MepSystemGraphProvider | None = None,
         determinism_gate: DeterminismGate | None = None,
         advisory_issues: Sequence[ValidationIssue] | None = None,
@@ -179,6 +182,7 @@ class AnalyzeProjectPackageUseCase:
         self._default_norm_rule_pack_path = default_norm_rule_pack_path
         self._cad_model_ingestor = cad_model_ingestor
         self._office_document_ingestor = office_document_ingestor
+        self._pdf_text_reader = pdf_text_reader
         self._mep_system_graph_provider = mep_system_graph_provider
         self._determinism_gate = determinism_gate or DeterminismGate()
         self._advisory_issues = tuple(advisory_issues or ())
@@ -256,7 +260,7 @@ class AnalyzeProjectPackageUseCase:
         with collector.span(Contour.INGESTION):
             ingested = self._ingestion.run(request)
         request = ingested.request
-        if not ingested.requirements and request.ids_path is None:
+        if not (ingested.requirements or request.ids_path or ingested.document_issues):
             if request.ifc_path is None or not request.drawing_sources:
                 raise ValueError(
                     "No requirements were extracted or synthesized from the provided sources"
@@ -326,6 +330,17 @@ class AnalyzeProjectPackageUseCase:
         from aerobim.domain.run_passport import SPF_CAP_BYTES
 
         sources: list[dict[str, object]] = []
+        unread = {
+            document.source.path: document.reading.reason
+            for document in ingested.documents
+            if document.unread and document.reading is not None
+        }
+
+        def _add_document(path: Path) -> None:
+            if path in unread:
+                _add(path.name, disposition="rejected", reason=unread[path])
+            else:
+                _add(path.name)
 
         def _add(
             name: str,
@@ -354,19 +369,19 @@ class AnalyzeProjectPackageUseCase:
             _add(request.ids_path.name)
         req_src = request.requirement_source
         if req_src.path is not None:
-            _add(req_src.path.name)
+            _add_document(req_src.path)
         elif (req_src.text or "").strip():
             _add("requirement.inline.txt", disposition="read", reason="inline text ingested")
         if request.technical_spec_source is not None:
             spec = request.technical_spec_source
             if spec.path is not None:
-                _add(spec.path.name)
+                _add_document(spec.path)
             elif (spec.text or "").strip():
                 _add("technical-spec.inline.txt", disposition="read", reason="inline text ingested")
         if request.calculation_source is not None:
             calc = request.calculation_source
             if calc.path is not None:
-                _add(calc.path.name)
+                _add_document(calc.path)
             elif (calc.text or "").strip():
                 _add("calculation.inline.txt", disposition="read", reason="inline text ingested")
         rejected_drawings = {
@@ -376,7 +391,9 @@ class AnalyzeProjectPackageUseCase:
         }
         for drawing in request.drawing_sources:
             name = drawing.path.name if drawing.path is not None else (drawing.format or "drawing")
-            if drawing.path is not None and str(drawing.path) in rejected_drawings:
+            if drawing.path is not None and drawing.path in unread:
+                _add_document(drawing.path)
+            elif drawing.path is not None and str(drawing.path) in rejected_drawings:
                 _add(str(name), disposition="rejected", reason="drawing ingest failed")
             elif (drawing.text or "").strip() and drawing.path is None:
                 _add(str(name), disposition="read", reason="inline drawing text ingested")
@@ -405,15 +422,22 @@ class AnalyzeProjectPackageUseCase:
             aabb_filter_enabled=self._mep_aabb_filter_enabled,
         )
 
+    def _document_reader(self) -> PackageDocumentReader:
+        # Built on demand for the same reason as the ingestion service.
+        return PackageDocumentReader(
+            requirement_extractor=self._requirement_extractor,
+            narrative_rule_synthesizer=self._narrative_rule_synthesizer,
+            office_document_ingestor=self._office_document_ingestor,
+            pdf_text_reader=self._pdf_text_reader,
+        )
+
     def _ingestion_service(self) -> PackageIngestionService:
         # Built on demand: tests monkeypatch injected ports after construction.
         return PackageIngestionService(
             drawing_analyzer=self._drawing_analyzer,
-            narrative_rule_synthesizer=self._narrative_rule_synthesizer,
             raster_drawing_analyzer=self._raster_drawing_analyzer,
             multimodal_drawing_pipeline=self._multimodal_drawing_pipeline,
             cad_model_ingestor=self._cad_model_ingestor,
-            office_document_ingestor=self._office_document_ingestor,
             norm_rule_pack_loader=self._norm_rule_pack_loader,
             default_norm_rule_pack_path=self._default_norm_rule_pack_path,
         )

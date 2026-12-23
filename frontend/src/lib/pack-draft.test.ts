@@ -4,9 +4,11 @@ import {
   applyUploadedFileResult,
   describePackDraftApplyNote,
   EMPTY_PACK_DRAFT,
+  inferDocumentRole,
   packCompositionLine,
   packDraftHasAny,
   reassignPackDraftRole,
+  roleAcceptsFilename,
   toAnalyzeSubmitBody,
 } from "./pack-draft";
 
@@ -62,6 +64,24 @@ describe("pack-draft", () => {
     expect(draft).toEqual(EMPTY_PACK_DRAFT);
     expect(note).toEqual({ kind: "not_in_draft", packKind: "zip" });
     expect(describePackDraftApplyNote(note)).toMatch(/не попал/);
+  });
+
+  it("puts Word, Excel and text files into the role their name asks for", () => {
+    const expected: Array<[string, string]> = [
+      ["Техническое задание.docx", "requirement"],
+      ["ТЗ на стены.xlsx", "requirement"],
+      ["тз.txt", "requirement"],
+      ["Записка.txt", "requirement"],
+      ["Ведомость стен.xlsx", "technical_spec"],
+      ["Экспликация помещений.docx", "technical_spec"],
+      ["Нагрузки на плиту.csv", "calculation"],
+      ["Лист1.xlsx", "calculation"],
+    ];
+    for (const [filename, role] of expected) {
+      expect([filename, inferDocumentRole(filename)]).toEqual([filename, role]);
+    }
+    expect(roleAcceptsFilename("technical_spec", "тз.txt")).toBe(true);
+    expect(roleAcceptsFilename("ifc", "тз.txt")).toBe(false);
   });
 
   it("does not treat a waltz PDF as a TZ requirement", () => {

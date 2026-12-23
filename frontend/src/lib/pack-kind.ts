@@ -5,6 +5,8 @@ export type PackKind =
   | "ids"
   | "pdf"
   | "office"
+  | "office_old"
+  | "text"
   | "dxf"
   | "dwg"
   | "rvt"
@@ -15,7 +17,10 @@ export type PackKind =
 
 export type PackKindVerdict = "upload_ok" | "fail_closed";
 
-const FAIL_CLOSED: ReadonlySet<PackKind> = new Set(["dwg", "rvt", "nwd", "lir"]);
+const FAIL_CLOSED: ReadonlySet<PackKind> = new Set(["dwg", "rvt", "nwd", "lir", "office_old"]);
+const OFFICE_EXTENSIONS: ReadonlySet<string> = new Set([".xlsx", ".xlsm", ".docx", ".pptx"]);
+const OLD_OFFICE_EXTENSIONS: ReadonlySet<string> = new Set([".doc", ".xls", ".odt", ".ods", ".rtf"]);
+const TEXT_EXTENSIONS: ReadonlySet<string> = new Set([".txt", ".md", ".csv"]);
 
 export function detectPackKind(filename: string): PackKind {
   const lower = filename.trim().toLowerCase();
@@ -24,7 +29,9 @@ export function detectPackKind(filename: string): PackKind {
   if (ext === ".ifc" || ext === ".ifczip") return "ifc";
   if (ext === ".ids") return "ids";
   if (ext === ".pdf") return "pdf";
-  if (ext === ".xlsx" || ext === ".xlsm" || ext === ".docx" || ext === ".doc") return "office";
+  if (OFFICE_EXTENSIONS.has(ext)) return "office";
+  if (OLD_OFFICE_EXTENSIONS.has(ext)) return "office_old";
+  if (TEXT_EXTENSIONS.has(ext)) return "text";
   if (ext === ".dxf") return "dxf";
   if (ext === ".dwg") return "dwg";
   if (ext === ".rvt" || ext === ".rte") return "rvt";
@@ -57,7 +64,11 @@ export function packKindHonesty(kind: PackKind): string {
     case "pdf":
       return "PDF/A и векторный PDF — обмен чертежами и записками.";
     case "office":
-      return "Office сравнивает заявленные поля; MATCH не есть верность расчёта.";
+      return "Word и Excel читаются целиком. Что программа поняла и чего не поняла, будет в отчёте.";
+    case "office_old":
+      return "Старый формат не читается. Откройте файл и сохраните его как .docx или .xlsx.";
+    case "text":
+      return "Текст читается по предложениям. Что программа поняла и чего не поняла, будет в отчёте.";
     case "dxf":
       return "DXF — опциональный приём, не чтение закрытого .dwg.";
     default:

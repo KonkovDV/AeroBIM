@@ -22,6 +22,7 @@ from aerobim.application.services.compliance_agent_orchestrator import merge_adv
 from aerobim.application.services.confidence_scorer import score_confidence
 from aerobim.application.services.customer_intake import CustomerIntakeGate
 from aerobim.application.services.determinism_gate import build_evidence_universe
+from aerobim.application.services.document_reading import PackageDocument
 from aerobim.application.services.drawing_ifc_consistency import (
     DrawingIfcConsistencyService,
     merge_quantity_capability,
@@ -36,6 +37,7 @@ from aerobim.domain.advisory_origin import deterministic_severity_counts
 from aerobim.domain.advisory_remark_compose import finding_payload_from_issue
 from aerobim.domain.annotation_ifc_matching import AnnotationIfcLink, match_annotations_to_regions
 from aerobim.domain.detail_callout import missing_detail_callouts
+from aerobim.domain.document_intake import documents_block_outcome
 from aerobim.domain.drawing_measure_disagree import disagreeing_drawing_measures
 from aerobim.domain.drawing_region_hitl import (
     issues_for_hitl_regions,
@@ -148,6 +150,8 @@ class IngestionBundle:
     norm_pack_capability: CapabilityStatus
     norm_pack_issues: tuple[ValidationIssue, ...]
     office_capability: CapabilityStatus | None = None
+    documents: tuple[PackageDocument, ...] = ()
+    document_issues: tuple[ValidationIssue, ...] = ()
     annotation_ifc_links: tuple[AnnotationIfcLink, ...] = ()
     extraction_integrity: CapabilityStatus | None = None
     raster_issues: tuple[ValidationIssue, ...] = ()
@@ -206,20 +210,15 @@ class IngestionOrchestrator:
         self._host = host
 
     def run(self, request: ValidationRequest) -> IngestionBundle:
-        request, office_capability = (
-            self._host._ingestion_service().maybe_hydrate_office_requirement_source(request)
-        )
-        structured_requirements = list(
-            self._host._requirement_extractor.extract(request.requirement_source)
-        )
+        reader = self._host._document_reader()
+        package = reader.read(request)
+        request = package.request
+        extracted = reader.requirements(package)
         structured_requirements = [
-            replace(req, confidence=score_confidence(req)) for req in structured_requirements
+            replace(req, confidence=score_confidence(req)) for req in extracted.structured
         ]
-        synthesized_requirements = self._host._ingestion_service().collect_synthesized_requirements(
-            request
-        )
         synthesized_requirements = [
-            replace(req, confidence=score_confidence(req)) for req in synthesized_requirements
+            replace(req, confidence=score_confidence(req)) for req in extracted.synthesized
         ]
         norm_pack_requirements, norm_pack_capability = (
             self._host._ingestion_service().collect_norm_pack_requirements(request)
@@ -273,7 +272,9 @@ class IngestionOrchestrator:
             region_hitl_issues=region_hitl_issues,
             norm_pack_capability=norm_pack_capability,
             norm_pack_issues=tuple(norm_pack_issues),
-            office_capability=office_capability,
+            office_capability=package.capability,
+            documents=extracted.documents,
+            document_issues=reader.issues(extracted.documents),
             annotation_ifc_links=annotation_ifc_links,
             extraction_integrity=extraction_integrity,
             raster_issues=tuple(drawing_ingest.issues),
@@ -377,6 +378,7 @@ class DeterministicValidationOrchestrator:
                 *ids_issues,
                 *clash_issues,
                 *mep_issues,
+                *ingested.document_issues,
                 *ingested.norm_pack_issues,
                 *ingested.cad_issues,
                 *quantity_issues,
@@ -505,6 +507,7 @@ class DeterministicValidationOrchestrator:
                 *section_pairing_issues,
                 *reinforcement_provenance_issues,
                 *clash_issues,
+                *ingested.document_issues,
                 *ingested.norm_pack_issues,
                 *ingested.cad_issues,
                 *load_issues,
@@ -955,7 +958,8 @@ class EvidenceAssembler:
         persist: bool = True,
     ) -> ValidationReport:
         intake_issues: list[ValidationIssue] = []
-        intake_blocked = False
+        # A document nobody read or understood is missing evidence, not a pass.
+        intake_blocked = documents_block_outcome(ingested.document_issues)
         # Phase B: only customer_pilot requires full customer intake (not fixture/dev CI).
         if self._host._signoff_profile == "customer_pilot":
             gate_path = self._host._customer_intake_gate_path or CustomerIntakeGate.default_path()
