@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import tempfile
 import unittest
+from dataclasses import replace
 from pathlib import Path
 
 from aerobim.domain.finding_provenance import compute_stable_finding_id
@@ -179,24 +180,36 @@ class SpatialIndexLocationTests(unittest.TestCase):
         self.assertEqual(len(stamped), 1)
         self.assertEqual(stamped[0].storey_name, "3 этаж")
         self.assertEqual(stamped[0].grid_axis, "А")
+        self.assertEqual(stamped[0].element_name, "Wall PQ")
         self.assertEqual(compute_stable_finding_id(stamped[0]), before)
+
+    def test_an_element_without_storey_still_gets_its_name_and_class(self) -> None:
+        index = IfcSpatialIndex(
+            elements={"wall-1": IfcSpatialElement("wall-1", "IfcWall", "Наружная 380", ())},
+            systems={},
+        )
+        bare = replace(_issue(guid="wall-1"), ifc_entity=None)
+        stamped = stamp_issues_with_spatial_location((bare,), index)[0]
+        self.assertEqual(stamped.element_name, "Наружная 380")
+        self.assertEqual(stamped.ifc_entity, "IfcWall")
+        self.assertIsNone(stamped.storey_name)
+        self.assertEqual(compute_stable_finding_id(stamped), compute_stable_finding_id(bare))
 
     def test_remark_states_missing_when_guid_has_no_index_hit(self) -> None:
         remark = TemplateRemarkGenerator(locale="ru").generate(_issue(guid="ghost"))
-        self.assertIn("этаж: нет в пространственном индексе", remark.body)
-        self.assertIn("ось: нет в пространственном индексе", remark.body)
+        self.assertIn("этаж: не указан в модели", remark.body)
+        self.assertIn("ось: не указана в модели", remark.body)
         self.assertNotIn("этаж ghost", remark.body)
         bound = TemplateRemarkGenerator(locale="ru").generate(
             _issue(guid="wall-1", storey="3 этаж", axis="А")
         )
-        self.assertIn("этаж 3 этаж", bound.body)
-        self.assertIn("ось А", bound.body)
-        self.assertNotIn("нет в пространственном индексе", bound.body)
+        self.assertIn("этаж: 3 этаж", bound.body)
+        self.assertIn("ось: А", bound.body)
+        self.assertNotIn("не указан", bound.body)
 
     def test_remark_without_guid_does_not_claim_missing_storey(self) -> None:
         remark = TemplateRemarkGenerator(locale="en").generate(_issue(guid=None))
-        self.assertNotIn("storey: not in spatial index", remark.body)
-        self.assertNotIn("axis: not in spatial index", remark.body)
+        self.assertNotIn("not given in the model", remark.body)
 
     def test_json_sidecar_roundtrip_is_not_a_disk_r_tree(self) -> None:
         index = IfcSpatialIndex(

@@ -820,6 +820,7 @@ class FilesystemAuditStore:
             match_method=data.get("match_method"),
             storey_name=data.get("storey_name"),
             grid_axis=data.get("grid_axis"),
+            element_name=data.get("element_name"),
             gate_class=data.get("gate_class"),
             answer_nature=data.get("answer_nature"),
         )

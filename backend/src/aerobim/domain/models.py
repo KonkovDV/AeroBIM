@@ -487,6 +487,8 @@ class ValidationIssue:
     """IfcBuildingStorey.Name from spatial containment. Never invented from OCR."""
     grid_axis: str | None = None
     """IfcGridAxis.AxisTag from ReferencedInStructures. Never invented from OCR."""
+    element_name: str | None = None
+    """Name of the model element behind ``element_guid``: a person looks for it, not the GUID."""
     gate_class: str | None = None
     """schema | quality | regulatory — report grouping, not a 90% claim."""
     answer_nature: str | None = None

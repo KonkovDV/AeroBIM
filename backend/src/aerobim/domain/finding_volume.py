@@ -59,12 +59,18 @@ _RULE_VOLUME_CLASS: Final[dict[str, str]] = {
     "AEROBIM-IFC-SCHEMA": "data_integrity",
     "AEROBIM-IFC-SCHEMA-UNSUPPORTED": "data_integrity",
     "AEROBIM-UNIT-SCALE": "service_capability",
+    # What was read and compared: the check took place, so it is not a gap of the coverage.
+    "AEROBIM-DOC-READ": "service_reading",
+    "AEROBIM-MARK-CHECKED": "service_reading",
+    "AEROBIM-CLAUSE-CHECKED": "service_reading",
     "AEROBIM-QTY-MISSING": "coverage_unsigned",
     "AEROBIM-QTY-MISMATCH": "coverage_unsigned",
 }
 
 # HITL + capability flags are machine records, not findings.
-_NON_FINDING_CLASSES: Final[frozenset[str]] = frozenset({"service_hitl", "service_capability"})
+_NON_FINDING_CLASSES: Final[frozenset[str]] = frozenset(
+    {"service_hitl", "service_capability", "service_reading"}
+)
 
 _FURTHER_COUNT_RE = re.compile(r"(\d+)\s+further\b")
 

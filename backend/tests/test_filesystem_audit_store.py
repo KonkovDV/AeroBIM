@@ -115,6 +115,7 @@ def _full_issue() -> ValidationIssue:
         match_method="exact-mark",
         storey_name="Этаж 1",
         grid_axis="А",
+        element_name="Наружная 380",
         gate_class="quality",
         answer_nature="probabilistic",
     )
