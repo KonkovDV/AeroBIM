@@ -228,15 +228,23 @@ def assess_extraction_integrity(
         reasons.append(f"duplicated text layers ({duplicated}); requires expert review")
 
     # Channel collision: text-layer vs OCR digit runs (same-length spoof: 3000 vs 3300).
+    # The page shows a number the text layer does not hold. A number OCR did not read is
+    # a gap of the reader, not a contradiction: «not extracted» != «absent» for OCR too.
     if text_digits is not None and ocr_digits is not None:
         text_set = set(text_digits)
         ocr_set = set(ocr_digits)
-        if text_set and ocr_set and text_set != ocr_set:
+        if text_set and ocr_set - text_set:
             failed = True
             reasons.append(
                 "text-layer vs OCR digit-run mismatch "
                 f"(text={sorted(text_set)}, ocr={sorted(ocr_set)}); "
                 "extracted numerics must not be trusted for cross-doc"
+            )
+        elif ocr_set and text_set - ocr_set:
+            warning = True
+            reasons.append(
+                f"OCR read {len(ocr_set)} of {len(text_set)} numbers of the text layer; "
+                f"not confirmed on the page: {sorted(text_set - ocr_set)}"
             )
         elif bool(text_set) != bool(ocr_set):
             warning = True

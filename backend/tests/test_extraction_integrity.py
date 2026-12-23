@@ -109,6 +109,36 @@ def test_same_length_digit_spoof_is_failed() -> None:
     assert any("digit-run" in reason for reason in result.reasons)
 
 
+def test_numbers_ocr_did_not_read_are_not_a_contradiction() -> None:
+    # A short sheet: OCR missed «200» in a Russian line. The text layer is honest.
+    result = assess_extraction_integrity(
+        ExtractionIntegritySignals(
+            extracted_char_count=63,
+            ocr_char_count=40,
+            rendered_text_present=True,
+            extracted_digit_runs=("101", "200"),
+            ocr_digit_runs=("101",),
+        )
+    )
+    assert result.status is ExtractionIntegrityStatus.WARNING
+    assert result.trusted_as_evidence() is False
+    assert any("['200']" in reason for reason in result.reasons)
+
+
+def test_a_number_only_the_page_shows_is_failed() -> None:
+    # The page shows 250 besides every number of the text layer.
+    result = assess_extraction_integrity(
+        ExtractionIntegritySignals(
+            extracted_char_count=40,
+            ocr_char_count=40,
+            rendered_text_present=True,
+            extracted_digit_runs=("101", "200"),
+            ocr_digit_runs=("101", "200", "250"),
+        )
+    )
+    assert result.status is ExtractionIntegrityStatus.FAILED
+
+
 def test_no_signals_is_review_required_never_silent_ok() -> None:
     result = assess_extraction_integrity(ExtractionIntegritySignals())
     assert result.status is ExtractionIntegrityStatus.REVIEW_REQUIRED
