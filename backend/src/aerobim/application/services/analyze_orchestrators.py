@@ -72,6 +72,11 @@ from aerobim.domain.models import (
     compute_issue_priority,
 )
 from aerobim.domain.norm_assist import IdsCompileDraft
+from aerobim.domain.package_composition import (
+    ModelReading,
+    PackageComposition,
+    composition_issues,
+)
 from aerobim.domain.package_manifest import PackageFileEntry
 from aerobim.domain.package_outcome import summary_passed_from_outcome
 from aerobim.domain.ports import IfcSpatialIndexProvider
@@ -152,6 +157,8 @@ class IngestionBundle:
     office_capability: CapabilityStatus | None = None
     documents: tuple[PackageDocument, ...] = ()
     document_issues: tuple[ValidationIssue, ...] = ()
+    composition: PackageComposition = PackageComposition(has_model=False)
+    composition_issues: tuple[ValidationIssue, ...] = ()
     annotation_ifc_links: tuple[AnnotationIfcLink, ...] = ()
     extraction_integrity: CapabilityStatus | None = None
     raster_issues: tuple[ValidationIssue, ...] = ()
@@ -212,7 +219,7 @@ class IngestionOrchestrator:
     def run(self, request: ValidationRequest) -> IngestionBundle:
         reader = self._host._document_reader()
         package = reader.read(request)
-        request = package.request
+        request, unread_model = self._without_unread_model(package.request)
         extracted = reader.requirements(package)
         structured_requirements = [
             replace(req, confidence=score_confidence(req)) for req in extracted.structured
@@ -259,7 +266,18 @@ class IngestionOrchestrator:
         # P0-manifest: collect file entries where sha256 is known from the
         # upload layer. Empty on fixture/dev runs; package_id falls back to
         # sha256(request_id) in build_evidence_records.
-        file_entries = collect_file_entries(request)
+        file_entries = collect_file_entries(package.request)
+        document_issues = reader.issues(extracted.documents)
+        composition = PackageComposition(
+            has_model=request.ifc_path is not None,
+            has_sheets=bool(request.drawing_sources),
+            has_ids=request.ids_path is not None,
+            has_unclear_documents=documents_block_outcome(document_issues),
+            requirements=len(requirements),
+            table_rows=sum(len(document.facts) for document in extracted.documents),
+            model_unread=unread_model,
+            model_name=package.request.ifc_path.name if package.request.ifc_path else "",
+        )
         return IngestionBundle(
             request=request,
             requirements=requirements,
@@ -274,12 +292,31 @@ class IngestionOrchestrator:
             norm_pack_issues=tuple(norm_pack_issues),
             office_capability=package.capability,
             documents=extracted.documents,
-            document_issues=reader.issues(extracted.documents),
+            document_issues=document_issues,
+            composition=composition,
+            composition_issues=composition_issues(composition),
             annotation_ifc_links=annotation_ifc_links,
             extraction_integrity=extraction_integrity,
             raster_issues=tuple(drawing_ingest.issues),
             file_entries=file_entries,
         )
+
+    def _without_unread_model(
+        self, request: ValidationRequest
+    ) -> tuple[ValidationRequest, ModelReading | None]:
+        """Take a model that did not open whole out of the checks.
+
+        A cut-off file opens as a part of the building: findings about it would
+        be false, and silence about it would read as approval.
+        """
+
+        probe = getattr(self._host, "_model_reading_probe", None)
+        if probe is None or request.ifc_path is None or not request.ifc_path.exists():
+            return request, None
+        reading = probe.probe(request.ifc_path)
+        if reading.problem is None:
+            return request, None
+        return replace(request, ifc_path=None), reading
 
 
 class DeterministicValidationOrchestrator:
@@ -386,6 +423,7 @@ class DeterministicValidationOrchestrator:
                 *ids_issues,
                 *clash_issues,
                 *mep_issues,
+                *ingested.composition_issues,
                 *ingested.document_issues,
                 *ingested.norm_pack_issues,
                 *ingested.cad_issues,
@@ -518,6 +556,7 @@ class DeterministicValidationOrchestrator:
                 *section_pairing_issues,
                 *reinforcement_provenance_issues,
                 *clash_issues,
+                *ingested.composition_issues,
                 *ingested.document_issues,
                 *ingested.norm_pack_issues,
                 *ingested.cad_issues,
@@ -971,7 +1010,9 @@ class EvidenceAssembler:
     ) -> ValidationReport:
         intake_issues: list[ValidationIssue] = []
         # A document nobody read or understood is missing evidence, not a pass.
-        intake_blocked = documents_block_outcome(ingested.document_issues)
+        intake_blocked = bool(ingested.composition_issues) or documents_block_outcome(
+            ingested.document_issues
+        )
         # Phase B: only customer_pilot requires full customer intake (not fixture/dev CI).
         if self._host._signoff_profile == "customer_pilot":
             gate_path = self._host._customer_intake_gate_path or CustomerIntakeGate.default_path()

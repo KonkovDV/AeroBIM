@@ -71,6 +71,7 @@ from aerobim.domain.ports import (
     LoadEvidenceVerifier,
     LogicConsistencyAnalyzer,
     MarkedElementReader,
+    ModelReadingProbe,
     MultimodalDrawingPipeline,
     NarrativeRuleSynthesizer,
     NormRulePackLoader,
@@ -146,6 +147,7 @@ class AnalyzeProjectPackageUseCase:
         space_inventory_extractor: IfcSpaceInventoryExtractor | None = None,
         wall_width_extractor: IfcWallWidthExtractorPort | None = None,
         marked_element_reader: MarkedElementReader | None = None,
+        model_reading_probe: ModelReadingProbe | None = None,
     ) -> None:
         self._requirement_extractor = requirement_extractor
         self._narrative_rule_synthesizer = narrative_rule_synthesizer
@@ -213,6 +215,7 @@ class AnalyzeProjectPackageUseCase:
         self._space_inventory_extractor = space_inventory_extractor
         self._wall_width_extractor = wall_width_extractor
         self._mark_consistency = MarkConsistencyService(marked_element_reader)
+        self._model_reading_probe = model_reading_probe
         self._package_trace_collector = None
         self._ingestion = IngestionOrchestrator(self)
         self._deterministic = DeterministicValidationOrchestrator(self)
@@ -264,11 +267,10 @@ class AnalyzeProjectPackageUseCase:
         with collector.span(Contour.INGESTION):
             ingested = self._ingestion.run(request)
         request = ingested.request
-        if not (ingested.requirements or request.ids_path or ingested.document_issues):
-            if request.ifc_path is None or not request.drawing_sources:
-                raise ValueError(
-                    "No requirements were extracted or synthesized from the provided sources"
-                )
+        if ingested.composition.empty:
+            raise ValueError(
+                "No requirements were extracted or synthesized from the provided sources"
+            )
         with collector.span(Contour.DETERMINISTIC_VALIDATION):
             deterministic = self._deterministic.run(request, ingested)
         with collector.span(Contour.AI_ADVISORY):
@@ -369,6 +371,12 @@ class AnalyzeProjectPackageUseCase:
                 extra["disposition"] = "read"
                 extra["reason"] = "opened on disk (RocksDB); over SPF RAM cap; not a silent skip"
             _add(request.ifc_path.name, size=size, **extra)  # type: ignore[arg-type]
+        elif (composition := getattr(ingested, "composition", None)) and composition.model_unread:
+            _add(
+                composition.model_name,
+                disposition="rejected",
+                reason=composition.model_unread.reason,
+            )
         if request.ids_path is not None:
             _add(request.ids_path.name)
         req_src = request.requirement_source

@@ -16,6 +16,7 @@ from aerobim.infrastructure.adapters.heuristic_layout_region_detector import (
     HeuristicLayoutRegionDetector,
 )
 from aerobim.infrastructure.adapters.ifc_marked_elements import IfcMarkedElementReader
+from aerobim.infrastructure.adapters.ifc_model_reading import IfcModelReadingProbe
 from aerobim.infrastructure.adapters.ifc_space_inventory import (
     IfcOpenShellSpaceInventoryExtractor,
 )
@@ -82,6 +83,11 @@ def register_group(
     container.register(
         Tokens.MARKED_ELEMENT_READER,
         lambda _container: IfcMarkedElementReader(),
+        lifecycle=Lifecycle.SINGLETON,
+    )
+    container.register(
+        Tokens.MODEL_READING_PROBE,
+        lambda _container: IfcModelReadingProbe(),
         lifecycle=Lifecycle.SINGLETON,
     )
     container.register(

@@ -96,6 +96,7 @@ def register_all(container: Container, runtime_settings: Settings) -> None:
             space_inventory_extractor=current.resolve(Tokens.IFC_SPACE_INVENTORY),
             wall_width_extractor=IfcWallWidthExtractor(),
             marked_element_reader=current.resolve(Tokens.MARKED_ELEMENT_READER),
+            model_reading_probe=current.resolve(Tokens.MODEL_READING_PROBE),
         ),
         lifecycle=Lifecycle.SINGLETON,
     )

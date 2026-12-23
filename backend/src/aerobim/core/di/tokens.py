@@ -40,6 +40,7 @@ class Tokens:
     OFFICE_DOCUMENT_INGESTOR = "office_document_ingestor"
     PDF_TEXT_READER = "pdf_text_reader"
     MARKED_ELEMENT_READER = "marked_element_reader"
+    MODEL_READING_PROBE = "model_reading_probe"
     DETERMINISM_GATE = "determinism_gate"
     QUANTITY_CONSISTENCY_CHECKER = "quantity_consistency_checker"
     LOAD_EVIDENCE_VERIFIER = "load_evidence_verifier"

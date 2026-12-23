@@ -42,6 +42,7 @@ from aerobim.domain.models import (
 )
 from aerobim.domain.norm_assist import IdsCompileDraft, NormPassage
 from aerobim.domain.package_completeness import PackageCompletenessReport, PackageInventory
+from aerobim.domain.package_composition import ModelReading
 from aerobim.domain.review_event_append import ReviewEventAppendSpec
 from aerobim.domain.section_pairing import SectionPairingReport
 from aerobim.domain.signature_immutability import SignatureAuditResult
@@ -343,6 +344,12 @@ class PdfTextReader(Protocol):
     """
 
     def read_many(self, paths: Sequence[Path]) -> list[tuple[TextCell, ...] | Exception]: ...
+
+
+class ModelReadingProbe(Protocol):
+    """Whether a model file opens as a whole model. Never raises for a bad file."""
+
+    def probe(self, ifc_path: Path) -> ModelReading: ...
 
 
 class MarkedElementReader(Protocol):
