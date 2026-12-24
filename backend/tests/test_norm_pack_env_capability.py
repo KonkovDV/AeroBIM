@@ -110,7 +110,7 @@ class NormPackEnvCapabilityTests(unittest.TestCase):
         self.assertFalse(report.summary.passed)
 
     def test_no_packs_skipped_does_not_alone_force_fail(self) -> None:
-        from aerobim.application.services.signoff_policy import failed_capabilities_blocking_pass
+        from verdict_rules import failed_capabilities_blocking_pass
 
         report = _use_case(None).execute(_request())
         self.assertEqual(report.capabilities.norm_rule_packs.status, CapabilityState.SKIPPED)

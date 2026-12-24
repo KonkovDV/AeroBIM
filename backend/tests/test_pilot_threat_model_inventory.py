@@ -10,12 +10,12 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 
 class PilotThreatModelInventoryTests(unittest.TestCase):
     def test_threat_model_and_key_security_modules_exist(self) -> None:
-        threat_model = REPO_ROOT / "docs" / "security" / "PILOT_THREAT_MODEL_2026_07.md"
+        threat_model = REPO_ROOT / "docs" / "security.md"
         self.assertTrue(threat_model.is_file(), threat_model)
         text = threat_model.read_text(encoding="utf-8")
         self.assertIn("POST-05", text)
         self.assertIn("NOT_IMPLEMENTED", text)
-        self.assertIn("Does not claim SSO production-ready", text)
+        self.assertIn("Единый вход готовым не считается", text)
         self.assertNotIn("SSO is production-ready", text)
 
         required = [
@@ -23,9 +23,9 @@ class PilotThreatModelInventoryTests(unittest.TestCase):
             REPO_ROOT / "backend" / "tests" / "test_rt_phase4_security.py",
             REPO_ROOT / "backend" / "tests" / "test_upload_content_security.py",
             REPO_ROOT / "backend" / "tests" / "test_rt_remediation_post.py",
-            REPO_ROOT / "backend" / "tests" / "test_rtatom_remediation_2026_07_20.py",
-            REPO_ROOT / "backend" / "tests" / "test_rtatom_wave_a3_2026_07_20.py",
-            REPO_ROOT / "docs" / "security" / "PILOT_THREAT_MODEL_2026_07.md",
+            REPO_ROOT / "backend" / "tests" / "test_storage_tokens_review_and_quota.py",
+            REPO_ROOT / "backend" / "tests" / "test_http_headers_and_file_limits.py",
+            REPO_ROOT / "docs" / "security.md",
             REPO_ROOT / ".github" / "SECURITY.md",
         ]
         for path in required:

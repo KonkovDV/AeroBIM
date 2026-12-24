@@ -447,7 +447,7 @@ class IfcSizeLimitBoundaryTests(unittest.TestCase):
             self.assertEqual(exc.detail["required_profile"], "customer_pilot")
             self.assertEqual(
                 exc.detail["see"],
-                "docs/quality/IFC_ANALYZE_VS_INGEST_CAP_2026_08.md",
+                "docs/ifc.md",
             )
             self.assertTrue(exc.detail["spf_cap_unraised"])
             self.assertFalse(exc.detail["rss_measured"])

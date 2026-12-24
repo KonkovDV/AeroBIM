@@ -4,7 +4,7 @@
 module-path = "src/aerobim/domain/review_state_machine.py"
 timeout = 60.0
 excluded-modules = []
-test-command = "python -m pytest -x -q tests/test_mutation_kills_review_state_machine.py tests/test_rt_phase5_hitl.py tests/test_rt_hyperdeep_residuals.py tests/test_apply_norm_rule_hitl_event.py"
+test-command = "python -m pytest -x -q tests/test_mutation_kills_review_state_machine.py tests/test_review_rules.py tests/test_zip_bomb_schema_and_review_states.py tests/test_apply_norm_rule_hitl_event.py"
 
 [cosmic-ray.distributor]
 name = "local"

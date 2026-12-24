@@ -19,7 +19,6 @@ from aerobim.domain.llm_advisory import DisabledLlmProvider
 from aerobim.domain.models import FindingCategory, Severity, ValidationIssue
 from aerobim.infrastructure.adapters.openai_compat_llm_provider import OpenAICompatLlmProvider
 from aerobim.infrastructure.di.bootstrap import bootstrap_container
-from aerobim.tools.compose_advisory_remark import compose_from_findings
 
 
 class OpenAICompatLlmProviderTests(unittest.TestCase):
@@ -177,49 +176,6 @@ class LlmLocalOffEqualsOnTests(unittest.TestCase):
             )
 
         self.assertEqual(verdict(container_off, "off"), verdict(container_on, "on"))
-
-
-class ComposeToolTests(unittest.TestCase):
-    def test_compose_skipped_when_disabled(self) -> None:
-        result = compose_from_findings(
-            findings=({"finding_id": "x", "message": "m"},),
-            locale="ru",
-            request_id="r",
-            provider=DisabledLlmProvider(),
-        )
-        self.assertEqual(result["status"], "SKIPPED")
-
-    def test_compose_ok_with_mock_transport_provider(self) -> None:
-        draft = {
-            "title": "Conflict",
-            "body": "Deterministic finding requires review.",
-            "locale": "en",
-            "evidence_refs": ["x"],
-        }
-
-        def transport(_url: str, _headers: dict[str, str], _body: bytes) -> bytes:
-            return json.dumps({"choices": [{"message": {"content": json.dumps(draft)}}]}).encode(
-                "utf-8"
-            )
-
-        provider = OpenAICompatLlmProvider(
-            base_url="http://127.0.0.1:8000/v1",
-            model="Qwen3.6-27B",
-            transport=transport,
-        )
-        result = compose_from_findings(
-            findings=({"finding_id": "x", "message": "m", "evidence_refs": ["x"]},),
-            locale="en",
-            request_id="r",
-            provider=provider,
-            settings=Settings.from_env(),
-        )
-        self.assertEqual(result["status"], "OK")
-        self.assertTrue(result["ai_generated"])
-        self.assertEqual(result["verdict_impact"], "none")
-        self.assertIn("audit_event", result)
-        self.assertEqual(result["audit_event"]["task_type"], "compose_advisory_remark")
-        self.assertIn("usage", result["audit_event"])
 
 
 class ProviderConfigSampleTests(unittest.TestCase):

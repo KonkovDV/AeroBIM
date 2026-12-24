@@ -185,8 +185,8 @@ class CheckCoverageTests(unittest.TestCase):
         self.assertIn("tz_gaps", record)
         self.assertEqual(len(record["tz_gaps"]), 6)
         space = next(row for row in record["tz_gaps"] if row["gap_id"] == "space_efficiency")
-        self.assertEqual(space["kt3_scope"], "advisory_unsigned")
-        self.assertIn("not delivered", space["jury_speech"])
+        self.assertEqual(space["claim_scope"], "advisory_unsigned")
+        self.assertIn("not delivered", space["public_wording"])
         row = record["sources"][0]
         self.assertIn("operator_status", row)
         self.assertEqual(row["operator_status"]["ifc-validation"], "no_findings")

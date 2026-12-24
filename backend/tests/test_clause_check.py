@@ -127,6 +127,40 @@ def test_every_kind_of_demand_finds_the_element_that_breaks_it(tmp_path: Path) -
     assert report.summary.passed is False
 
 
+def test_heat_loss_is_judged_from_above(tmp_path: Path) -> None:
+    walls = [
+        _wall("НС-1", 400, IsExternal=True, ThermalTransmittance=0.5),
+        _wall("НС-2", 400, IsExternal=True, ThermalTransmittance=0.3),
+    ]
+
+    report = _check(
+        tmp_path, walls, "Коэффициент теплопередачи наружных стен не более 0,31 Вт/(м²·°С)"
+    )
+
+    [error] = _errors(report)
+    assert error.startswith(
+        "Стена НС-1: коэффициент теплопередачи 0,5 Вт/(м²·°С), требуется не более 0,31 Вт/(м²·°С)."
+    )
+
+
+def test_width_of_the_frame_proves_only_a_violation_of_the_clear_width(tmp_path: Path) -> None:
+    """Коробка уже нужного просвета: ошибка. Коробка шире: просвет всё равно неизвестен."""
+
+    def door(mark: str, width: float) -> Item:
+        return Item("IfcDoor", mark, mark, attributes={"OverallWidth": width})
+
+    report = _check(
+        tmp_path, [door("Д-1", 800.0), door("Д-2", 1000.0)], "Ширина дверей в свету не менее 900 мм"
+    )
+
+    [error] = _errors(report)
+    assert "Дверь Д-1" in error
+    assert "в свету" in error
+    [gap] = [i.message for i in report.issues if i.rule_id == RULE_CLAUSES_NOT_CHECKED]
+    assert "размера в свету нет (элементов 1 из 2: Д-2)" in gap
+    assert report.summary.passed is False
+
+
 def test_agreeing_model_passes_and_the_report_says_what_was_checked(tmp_path: Path) -> None:
     items = [
         _wall("СТ-1", 220, LoadBearing=True, FireRating="REI 120"),

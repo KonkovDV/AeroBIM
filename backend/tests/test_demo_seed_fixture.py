@@ -1,17 +1,21 @@
-"""Development demo fixture seed is live in the review shell; production 404."""
+"""Кнопка показа: учебный дом на странице есть только в режиме разработки."""
 
 from __future__ import annotations
 
+import json
 import tempfile
 import unittest
 from pathlib import Path
 
 from aerobim.core.config.settings import Settings
-from aerobim.domain.checkpoint import CHECKPOINT
 from aerobim.infrastructure.di.bootstrap import bootstrap_container
 from aerobim.presentation.http.api import create_http_app
 from aerobim.presentation.http.rate_limit import _RATE_LIMITED_POST_PREFIXES
-from aerobim.presentation.http.routes.demo import _resolved_sample, materialize_demo_pack
+from aerobim.presentation.http.routes.demo import demo_request
+
+ROOT = Path(__file__).resolve().parents[2]
+PACKAGES = ROOT / "samples" / "packages"
+HOUSE = PACKAGES / "house-with-errors"
 
 
 def _route_paths(app: object) -> set[str]:
@@ -39,12 +43,10 @@ class DemoSeedFixtureTests(unittest.TestCase):
     def test_demo_posts_are_rate_limited_like_other_mutators(self) -> None:
         self.assertIn("/v1/demo/", _RATE_LIMITED_POST_PREFIXES)
 
-    def test_seed_fixture_returns_report_and_stays_no_go(self) -> None:
-        try:
-            from fastapi.testclient import TestClient
-        except ModuleNotFoundError as exc:
-            raise unittest.SkipTest("FastAPI/httpx not installed") from exc
+    def test_the_button_checks_the_house_with_planted_errors(self) -> None:
+        from fastapi.testclient import TestClient
 
+        planted = json.loads((PACKAGES / "house-with-errors.json").read_text(encoding="utf-8"))
         with tempfile.TemporaryDirectory() as tmp:
             settings = Settings(
                 application_name="aerobim-test",
@@ -60,35 +62,22 @@ class DemoSeedFixtureTests(unittest.TestCase):
             self.assertEqual(response.status_code, 200, response.text)
             payload = response.json()
             self.assertTrue(payload["fixture"])
-            self.assertEqual(payload["checkpoint"], CHECKPOINT)
-            self.assertFalse(payload["closes_rt001"])
             self.assertNotIn("passed", payload)
-            self.assertGreaterEqual(int(payload["issue_count"]), 1)
             self.assertRegex(str(payload["report_id"]), r"^[a-f0-9]{32}$")
-            dest_ifc = Path(tmp) / "demo-fixture" / "walls-multi-entity-spatial.ifc"
-            self.assertTrue(dest_ifc.is_file())
-            dest_ids = Path(tmp) / "demo-fixture" / "walls-multi-entity.ids"
-            self.assertTrue(dest_ids.is_file())
-            dest_pdf = Path(tmp) / "demo-fixture" / "techlab-a101-wall-thickness.pdf"
-            self.assertTrue(dest_pdf.is_file())
-            listed = client.get("/v1/reports")
-            self.assertEqual(listed.status_code, 200)
-            ids = [row["report_id"] for row in listed.json()["reports"]]
-            self.assertIn(payload["report_id"], ids)
-            report = client.get(f"/v1/reports/{payload['report_id']}")
-            self.assertEqual(report.status_code, 200)
-            body = report.json()
+            listed = client.get("/v1/reports").json()["reports"]
+            self.assertIn(payload["report_id"], [row["report_id"] for row in listed])
+
+            body = client.get(f"/v1/reports/{payload['report_id']}").json()
             self.assertFalse(body["summary"]["passed"])
-            self.assertGreaterEqual(int(body["summary"]["generated_remark_count"]), 1)
-            remarks = [issue.get("remark") or {} for issue in body["issues"]]
-            self.assertTrue(
-                any(str(remark.get("clause_cite") or "").startswith("ТЗ") for remark in remarks),
-                "demo pack must bind remarks to the ТЗ clause",
-            )
-            self.assertGreaterEqual(len(body.get("drawing_assets") or []), 1)
-            if payload.get("drawing_asset_id"):
-                asset_ids = [asset["asset_id"] for asset in body["drawing_assets"]]
-                self.assertIn(payload["drawing_asset_id"], asset_ids)
+            self.assertEqual(body["summary"]["outcome"], "failed")
+            named = {(issue.get("remark") or {}).get("essence") for issue in body["issues"]}
+            self.assertLessEqual({row["answer"] for row in planted["planted"]}, named)
+            assets = [asset["asset_id"] for asset in body["drawing_assets"]]
+            self.assertIn(payload["drawing_asset_id"], assets)
+
+            model = client.get(f"/v1/reports/{payload['report_id']}/source/ifc")
+            self.assertEqual(model.status_code, 200)
+            self.assertIn(b"IFCEXTRUDEDAREASOLID", model.content)
             bcf = client.get(f"/v1/reports/{payload['report_id']}/export/bcf")
             self.assertEqual(bcf.status_code, 200)
             self.assertIn("/v1/demo/seed-fixture", _route_paths(client.app))
@@ -123,44 +112,20 @@ class DemoSeedFixtureTests(unittest.TestCase):
             self.assertEqual(anonymous.status_code, 404)
 
 
-class DemoSampleJailTests(unittest.TestCase):
-    def test_resolved_sample_rejects_escape_outside_samples(self) -> None:
+class DemoFilesTests(unittest.TestCase):
+    def test_files_are_copied_and_the_samples_stay_untouched(self) -> None:
+        before = {path.name: path.read_bytes() for path in HOUSE.iterdir()}
         with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            (root / "samples").mkdir()
-            secret = root / "secret.txt"
-            secret.write_text("nope", encoding="utf-8")
-            with self.assertRaises(ValueError):
-                _resolved_sample(root, "secret.txt")
-            with self.assertRaises(ValueError):
-                _resolved_sample(root, "../secret.txt")
+            request = demo_request(Path(tmp), ROOT)
+            assert request.ifc_path is not None
+            self.assertTrue(request.ifc_path.is_relative_to(tmp))
+            self.assertEqual(len(request.other_documents), 4)
+            self.assertEqual(request.drawing_sources[0].sheet_id, "Лист АР-5")
+        self.assertEqual(before, {path.name: path.read_bytes() for path in HOUSE.iterdir()})
 
-    def test_materialize_rejects_manifest_path_outside_samples(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            storage = root / "storage"
-            storage.mkdir()
-            manifest_dir = root / "samples" / "demo" / "vertical-slice-2026-08-11"
-            manifest_dir.mkdir(parents=True)
-            (root / "samples" / "ok.ifc").write_text("ISO", encoding="utf-8")
-            (root / "outside.ids").write_text("<ids/>", encoding="utf-8")
-            manifest = {
-                "discipline": "architecture",
-                "stage": "demo",
-                "request": {
-                    "ifc_path": "samples/ok.ifc",
-                    "ids_path": "outside.ids",
-                    "requirement_path": "samples/ok.ifc",
-                    "technical_spec_path": "samples/ok.ifc",
-                    "calculation_path": "samples/ok.ifc",
-                    "drawings": [],
-                },
-            }
-            (manifest_dir / "manifest.json").write_text(
-                __import__("json").dumps(manifest), encoding="utf-8"
-            )
-            with self.assertRaises(ValueError):
-                materialize_demo_pack(storage, root)
+    def test_a_copy_without_samples_answers_not_found(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp, self.assertRaises(FileNotFoundError):
+            demo_request(Path(tmp), Path(tmp))
 
 
 if __name__ == "__main__":

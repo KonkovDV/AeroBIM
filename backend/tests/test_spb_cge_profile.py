@@ -271,18 +271,14 @@ class SpbCgeProfileDeterminismTests(unittest.TestCase):
 
     def test_source_md_states_hash_policy_and_publisher_rights(self) -> None:
         text = (REPO_ROOT / "samples" / "ids" / "spbexp" / "SOURCE.md").read_text(encoding="utf-8")
-        self.assertIn("MIT license applies only to AeroBIM code", text)
-        self.assertIn("raw bytes", text)
-        self.assertIn("CRLF→LF", text)
+        self.assertIn("лицензия MIT распространяется только на код AeroBIM", text)
+        self.assertIn("по байтам файла", text)
         self.assertIn("Требования к ЦИМ ОК _V.3.1.0", text)
         self.assertIn("1543", text)
-        self.assertIn("195 pass / 161 fail", text)
+        self.assertIn("195 выполнено, 161 не выполнено", text)
         self.assertIn("ЦИМ ЛО", text)
         self.assertIn("IfcTester", text)
-        self.assertIn("IDS-Audit-tool", text)
-        self.assertIn("expertise conclusion", text)
-        self.assertIn("Live re-fetch (2026-08-24)", text)
-        self.assertIn("SHA-256 and byte sizes match", text)
+        self.assertIn("не заменяют заключение экспертизы", text)
 
     def test_pack_excludes_linear_object_cim(self) -> None:
         ids_files = list(PACK_ROOT.rglob("*.ids"))

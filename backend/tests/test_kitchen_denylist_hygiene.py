@@ -114,7 +114,7 @@ class KitchenDenylistHygieneTests(unittest.TestCase):
         self.assertNotIn("AEROBIM_KITCHEN_ALLOW_UPLOADS", frontend_plan)
         self.assertNotIn("AEROBIM_KITCHEN_ALLOW_UPLOADS", action)
 
-    def test_ci_readme_extras_job_matches_jury_clone_install(self) -> None:
+    def test_ci_readme_extras_job_matches_first_clone_install(self) -> None:
         workflow = (_REPO / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
         start = workflow.find("pytest-readme-extras:")
         end = workflow.find("\n  test:", start)
@@ -135,7 +135,7 @@ class KitchenDenylistHygieneTests(unittest.TestCase):
         self.assertIn("scripts/kitchen_denylist.py", rels)
         self.assertIn("scripts/lint_claims.py", rels)
         self.assertIn("backend/tests/test_kitchen_denylist_hygiene.py", rels)
-        self.assertIn("backend/tests/test_customer_channel_answers_2026_08_25.py", rels)
+        self.assertIn("backend/tests/test_customer_channel_answers.py", rels)
         self.assertIn("backend/tests/test_rt_customer_blocker_honesty_lock.py", rels)
 
     def test_scan_finds_token_past_two_mib_window(self) -> None:

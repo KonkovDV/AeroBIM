@@ -25,7 +25,6 @@ from aerobim.domain.advisory_origin import (
     resolve_issue_origin,
 )
 from aerobim.domain.evidence_provenance import ExtractionMethod
-from aerobim.domain.exchange_contract import finding_exchange
 from aerobim.domain.finding_gate import classify_finding_gate
 from aerobim.domain.finding_provenance import ensure_finding_provenance
 from aerobim.domain.finding_volume import classify_volume_record
@@ -103,18 +102,6 @@ def test_every_consumer_gives_the_same_answer(
     hashed = engine_signature(SimpleNamespace(issues=(issue,)))
     assert (hashed == ()) is advisory
     assert deterministic_severity_counts([issue])[Severity.ERROR] == (0 if advisory else 1)
-
-
-@pytest.mark.parametrize(("origin", "source_id", "rule_id"), _cases())
-def test_exchange_uses_the_rule_and_refuses_unknown_origins(
-    origin: str | None, source_id: str | None, rule_id: str
-) -> None:
-    issue = _issue(origin, source_id, rule_id)
-    if (origin or "").strip().lower() not in {"", "advisory", "deterministic"}:
-        with pytest.raises(ValueError, match="exchange origin"):
-            finding_exchange(issue)
-        return
-    assert finding_exchange(issue)["origin"] == _spec(origin, source_id, rule_id)
 
 
 def test_agent_finding_without_origin_is_not_stamped_as_engine() -> None:

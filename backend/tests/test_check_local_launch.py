@@ -1,4 +1,4 @@
-"""Clone/laptop preflight stays fail-closed on Store stub and closed sign-off."""
+"""Проверка компьютера называет то, что мешает запуску, и молчит об остальном."""
 
 from __future__ import annotations
 
@@ -75,8 +75,8 @@ class CheckLocalLaunchTests(unittest.TestCase):
         self.assertFalse(launcher.ok)
         self.assertEqual(launcher.level, "warn")
 
-    def test_review_shell_without_npm_is_fatal(self) -> None:
-        checks = self._base(review_shell=True, npm_path=None, ports_busy={8080: False})
+    def test_page_without_npm_is_fatal(self) -> None:
+        checks = self._base(page=True, npm_path=None, ports_busy={8080: False})
         npm = next(item for item in checks if item.id == "npm")
         self.assertFalse(npm.ok)
         self.assertEqual(npm.level, "fatal")
@@ -87,13 +87,12 @@ class CheckLocalLaunchTests(unittest.TestCase):
             stream=stream,
             checks=[
                 Check("python_version", True, "info", "CPython 3.12"),
-                Check("signoff_profile", False, "fatal", "closed contour"),
+                Check("signoff_profile", False, "fatal", "закрытый контур"),
             ],
         )
         self.assertEqual(code, 2)
         text = stream.getvalue()
-        self.assertIn("FATAL signoff_profile", text)
-        self.assertNotIn("python_version", text)
+        self.assertEqual(text, "ОШИБКА: закрытый контур [signoff_profile]\n")
 
     def test_package_json_declares_node_20(self) -> None:
         payload = json.loads(
@@ -120,7 +119,7 @@ class CheckLocalLaunchTests(unittest.TestCase):
         self.assertFalse(item.ok)
         self.assertEqual(item.level, "warn")
 
-    def test_port_8080_warns_without_review_shell(self) -> None:
+    def test_port_8080_warns_without_the_page(self) -> None:
         checks = self._base(ports_busy={8080: True})
         item = next(row for row in checks if row.id == "port_8080")
         self.assertFalse(item.ok)
@@ -131,7 +130,7 @@ class CheckLocalLaunchTests(unittest.TestCase):
         checks = self._base(in_venv=False)
         item = next(row for row in checks if row.id == "venv")
         self.assertFalse(item.ok)
-        self.assertIn("run-jury.bat", item.message)
+        self.assertIn("run-demo.bat", item.message)
 
     def test_ifcopenshell_import_failure_is_fatal(self) -> None:
         checks = self._base(ifcopenshell_ok=False, ifcopenshell_error="DLL load failed")

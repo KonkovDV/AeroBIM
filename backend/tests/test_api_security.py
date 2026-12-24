@@ -873,7 +873,7 @@ class ApiAnalyzeProjectPackageEndpointTests(unittest.TestCase):
         self.assertEqual(response.status_code, 501)
         body = response.json()
         self.assertEqual(body["status"], "NOT_IMPLEMENTED")
-        self.assertIn("PILOT_THREAT_MODEL", body["design"])
+        self.assertIn("docs/security.md", body["design"])
 
     def test_reinforcement_digest_endpoint_rejects_path_traversal(self) -> None:
         response = self.client.post(
@@ -1107,7 +1107,7 @@ class ApiHtmlExportTests(unittest.TestCase):
         self.assertEqual(html_resp.status_code, 200)
         self.assertIn("text/html", html_resp.headers.get("content-type", ""))
         self.assertIn("<!DOCTYPE html>", html_resp.text)
-        self.assertIn("Validation Report", html_resp.text)
+        self.assertIn("Отчёт о проверке комплекта", html_resp.text)
         self.assertIn("seed-guid", html_resp.text)
 
     def test_html_export_escapes_special_characters(self) -> None:

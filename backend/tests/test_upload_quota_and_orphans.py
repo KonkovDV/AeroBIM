@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -15,7 +14,6 @@ from aerobim.core.security.upload_quota import (
 )
 from aerobim.infrastructure.di.bootstrap import bootstrap_container
 from aerobim.presentation.http.api import create_http_app
-from aerobim.tools.reconcile_audit_orphans import reconcile_orphans
 
 
 class UploadQuotaTests(unittest.TestCase):
@@ -61,34 +59,6 @@ class UploadQuotaTests(unittest.TestCase):
                 files={"file": ("b.ifc", payload, "application/octet-stream")},
             )
             self.assertEqual(second.status_code, 429, second.text)
-
-
-class OrphanReconcileTests(unittest.TestCase):
-    def test_dry_run_and_apply_cleanup(self) -> None:
-        with tempfile.TemporaryDirectory() as temporary_directory:
-            root = Path(temporary_directory)
-            orphan_dir = root / "orphans"
-            orphan_dir.mkdir(parents=True)
-            report_id = "f" * 32
-            object_key = f"ifc-sources/{report_id}/model.ifc"
-            # Write orphan record only; apply must remove the orphan JSON.
-            (orphan_dir / f"{report_id}.json").write_text(
-                json.dumps(
-                    {
-                        "report_id": report_id,
-                        "artifact_keys": [object_key],
-                        "consistency_state": "orphan_uncommitted",
-                    }
-                ),
-                encoding="utf-8",
-            )
-            dry = reconcile_orphans(root, apply=False)
-            self.assertEqual(dry["orphan_count"], 1)
-            self.assertEqual(dry["records"][0]["status"], "orphan_uncommitted")
-
-            applied = reconcile_orphans(root, apply=True)
-            self.assertEqual(applied["records"][0]["status"], "cleaned_uncommitted")
-            self.assertFalse((orphan_dir / f"{report_id}.json").exists())
 
 
 if __name__ == "__main__":

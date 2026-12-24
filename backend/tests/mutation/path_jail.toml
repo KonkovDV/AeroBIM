@@ -4,7 +4,7 @@
 module-path = "src/aerobim/core/security/path_jail.py"
 timeout = 60.0
 excluded-modules = []
-test-command = "python -m pytest -x -q tests/test_mutation_kills_path_jail.py tests/test_rt_phase4_security.py tests/test_rt_hyperdeep_adv_fixes.py tests/test_rt_residual_defense.py tests/test_wave0_soundness.py tests/test_rtatom_remediation_2026_07_20.py tests/test_norm_pack_env_capability.py"
+test-command = "python -m pytest -x -q tests/test_mutation_kills_path_jail.py tests/test_rt_phase4_security.py tests/test_pilot_fail_closed_and_idempotency.py tests/test_object_keys_and_path_fuzz.py tests/test_path_jail_and_fail_closed_auth.py tests/test_storage_tokens_review_and_quota.py tests/test_norm_pack_env_capability.py"
 
 [cosmic-ray.distributor]
 name = "local"

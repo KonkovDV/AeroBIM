@@ -135,45 +135,6 @@ class IfcSizePolicyTests(unittest.TestCase):
         self.assertEqual(snap["spf_ram_multiplier_literature"], 10)
         self.assertIn("size_policy", snap)
 
-    def test_rss_probe_opens_committed_fixture_and_refuses_docs_for_tmp(self) -> None:
-        from aerobim.tools.measure_ifc_open_rss import measure_ifc_open_rss
-
-        repo = Path(__file__).resolve().parents[2]
-        fixture = repo / "samples" / "ifc" / "wall-pset-ifc2x3.ifc"
-        payload = measure_ifc_open_rss(fixture, repo=repo)
-        self.assertTrue(payload["opened"])
-        self.assertTrue(payload["sample_in_git"])
-        self.assertFalse(payload["raises_default_cap"])
-        self.assertTrue(payload["tiny_fixture_rss_delta_is_import_noise"])
-        self.assertEqual(payload["size_decision"]["band"], BAND_ANALYZE_OK)
-        with tempfile.TemporaryDirectory() as tmp:
-            over = Path(tmp) / "over.ifc"
-            over.write_bytes(b"x" * 9)
-            blocked = measure_ifc_open_rss(over, repo=repo, analyze_cap_bytes=8, ingest_cap_bytes=8)
-        self.assertFalse(blocked["opened"])
-        self.assertEqual(blocked["size_decision"]["band"], BAND_OVER_INGEST)
-        self.assertFalse(blocked["sample_in_git"])
-
-    def test_rss_probe_honors_env_spf_cap_via_disk(self) -> None:
-        from aerobim.infrastructure.adapters.ifc_file_open import (
-            configure_ifc_parse_cache,
-            reset_ifc_parse_cache_for_tests,
-        )
-        from aerobim.tools.measure_ifc_open_rss import measure_ifc_open_rss
-
-        repo = Path(__file__).resolve().parents[2]
-        fixture = repo / "samples" / "ifc" / "wall-pset-ifc2x3.ifc"
-        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
-            configure_ifc_parse_cache(tmp)
-            try:
-                with patch.dict(os.environ, {"AEROBIM_MAX_IFC_BYTES": "8"}, clear=False):
-                    payload = measure_ifc_open_rss(fixture, repo=repo)
-            finally:
-                reset_ifc_parse_cache_for_tests()
-        self.assertTrue(payload["opened"])
-        self.assertTrue(payload["analyze_cap_differs_from_git_default"])
-        self.assertEqual(payload["size_decision"]["band"], BAND_ANALYZE_DISK)
-
     def test_analyze_cap_error_is_runtime_error(self) -> None:
         # HTTP maps this to 413 before the generic RuntimeError → 503 handler.
         self.assertTrue(issubclass(IfcAnalyzeCapError, RuntimeError))

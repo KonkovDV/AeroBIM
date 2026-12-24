@@ -7,7 +7,7 @@ IFC4, and IFC4x3 fixtures and verifies:
 2. The fixture with the correct value (REI60) passes in every release.
 3. The IfcTesterIdsValidator does not raise on any supported release.
 
-See docs/ifc-compatibility-matrix.md for the full compatibility statement.
+See docs/ifc.md for the full compatibility statement.
 """
 
 from __future__ import annotations

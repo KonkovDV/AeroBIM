@@ -4,10 +4,11 @@ from __future__ import annotations
 
 import unittest
 
-from aerobim.application.services.signoff_policy import (
+from verdict_rules import (
     failed_capabilities_blocking_pass,
     summary_passed_after_capabilities,
 )
+
 from aerobim.domain.models import CapabilityState, CapabilityStatus, ReportCapabilities
 
 

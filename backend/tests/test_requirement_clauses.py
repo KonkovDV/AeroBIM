@@ -56,6 +56,24 @@ def _shown(clause: RequirementClause) -> str:
             ["wall thickness ≥ 0.2"],
         ),
         ("External walls thickness shall be not less than 300 mm", ["wall thickness ≥ 0.3"]),
+        ("Двери шириной менее 900 мм не допускаются.", ["door width ≥ 0.9"]),
+        ("Запрещаются окна шире 1,5 м.", ["window width ≤ 1.5"]),
+        ("Стены не тоньше 200 мм", ["wall thickness ≥ 0.2"]),
+        ("Двери не уже 900 мм и высотой 2100 мм", ["door width ≥ 0.9", "door height = 2.1"]),
+        ("Ширина дверных блоков ДГ-1 от 900 мм", ["door width ≥ 0.9"]),
+        ("Ширина дверей в свету не менее 900 мм", ["door width ≥ 0.9"]),
+        ("Для стен марки СТ-1 принять предел огнестойкости REI 90", ["wall fire-rating ≥ 90"]),
+        ("Степень огнестойкости стен СТ-1 не ниже REI 90", ["wall fire-rating ≥ 90"]),
+        ("Стены СТ-1 должны соответствовать REI 90", ["wall fire-rating ≥ 90"]),
+        ("Наружные стены: R не менее 3,2 м²·°С/Вт", ["wall thermal ≥ 3.2"]),
+        ("R0 наружных стен не менее 3,2 м²·К/Вт", ["wall thermal ≥ 3.2"]),
+        # A required value is a limit: a warmer wall is not a violation.
+        ("Требуемое сопротивление теплопередаче стен 3,2 м²·°С/Вт", ["wall thermal ≥ 3.2"]),
+        (
+            "Коэффициент теплопередачи наружных стен не более 0,31 Вт/(м²·°С)",
+            ["wall transmittance ≤ 0.31"],
+        ),
+        ("Коэффициент теплопередачи окон 1,4 Вт/(м²·К)", ["window transmittance ≤ 1.4"]),
     ],
 )
 def test_ordinary_sentence_is_read(sentence: str, expected: list[str]) -> None:
@@ -76,13 +94,18 @@ def test_ordinary_sentence_is_read(sentence: str, expected: list[str]) -> None:
         "Стены помещения 101 — REI 60",
         "Стены, кроме перегородок, REI 60",
         "Стены толщиной не менее 200 мм не допускаются",
+        "Двери шириной 800 мм не допускаются",
+        "Двери уже 900 мм",
+        "Высота дверей не уже 900 мм",
+        # The model does not show which doors stand on the escape routes.
+        "Ширина дверей на путях эвакуации не менее 0,9 м",
+        "Сопротивление теплопередаче стен в свету 3,2 м²·°С/Вт",
         "Толщина стен в осях 1-5 не менее 200 мм",
         # The value belongs to something else.
         "Толщина защитного слоя бетона не менее 30 мм",
         "Толщина стяжки 50 мм",
         "Площадь остекления не менее 2 м²",
         "Ширина коридоров не менее 1,4 м",
-        "Двери шириной не менее 900 мм в свету",
         "Бетон В25 W6 F150",
         # More than one reading.
         "Толщина стен от 200 до 250 мм",
@@ -141,6 +164,18 @@ def test_bare_value_and_bound_are_told_apart() -> None:
 
     assert (bare.plain, bare.operator) == (True, ComparisonOperator.EQUALS)
     assert (bound.plain, bound.operator) == (False, ComparisonOperator.GREATER_OR_EQUAL)
+
+
+@pytest.mark.parametrize(
+    "sentence",
+    ["Ширина дверей в свету не менее 900 мм", "Двери шириной не менее 900 мм в свету"],
+)
+def test_clear_width_is_kept_apart_from_the_width_of_the_frame(sentence: str) -> None:
+    [clear] = read_clauses(sentence).clauses
+    [frame] = read_clauses("Ширина дверей не менее 900 мм").clauses
+
+    assert clear.clear
+    assert not frame.clear
 
 
 def test_clause_becomes_a_row_of_the_requirement_list() -> None:

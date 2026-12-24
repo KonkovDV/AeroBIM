@@ -303,7 +303,7 @@ class ExportRuntimeBaselineSchemaTests(unittest.TestCase):
         self.assertEqual(baseline["attestation"]["gates_attested"], [])
 
     def test_hd20_ci01_readme_extras_need_is_not_attested_metric_source(self) -> None:
-        """HD20-CI-01: extras is a need (jury clone) but not a baseline artifact source."""
+        """HD20-CI-01: extras is a need (first clone) but not a baseline artifact source."""
         workflow = (_REPO / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
         start = workflow.find("\n  baseline-integrity:")
         end = workflow.find("\n  frontend:", start)
@@ -655,28 +655,30 @@ class ExportRuntimeBaselineSchemaTests(unittest.TestCase):
         self.assertTrue(any("tree_sha" in err for err in errors))
 
 
+def _repo_with_settings(root: Path, documented: str, stored: list[str]) -> Path:
+    (root / "docs" / "evidence").mkdir(parents=True)
+    rows = "".join(f"| `{name}` | – | – |\n" for name in documented.split())
+    (root / "docs" / "configuration.md").write_text(
+        "| a | b | c |\n|---|---|---|\n" + rows, "utf-8"
+    )
+    (root / "docs" / "evidence" / "runtime-baseline-latest.json").write_text(
+        json.dumps({"documented_env_vars": stored}), encoding="utf-8"
+    )
+    return root
+
+
 class DocumentedEnvSetTests(unittest.TestCase):
-    def test_marker_noise_not_treated_as_env_name(self) -> None:
+    def test_same_names_agree(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
-            repo = Path(tmp)
-            (repo / "docs" / "evidence").mkdir(parents=True)
-            readme = (
-                "## Configuration\n\n"
-                "| Variable | Default | Description |\n"
-                "|---|---|---|\n"
-                "| `AEROBIM_HOST` | `127.0.0.1` | Bind |\n"
-                "| `AEROBIM_PORT` | `8080` | Port |\n"
-                "\n"
-                "<!-- AEROBIM_DOCUMENTED_ENV:BEGIN -->\n"
-                "AEROBIM_HOST\n"
-                "AEROBIM_PORT\n"
-                "<!-- AEROBIM_DOCUMENTED_ENV:END -->\n"
-                "\n## Project Structure\n"
+            repo = _repo_with_settings(
+                Path(tmp), "AEROBIM_HOST AEROBIM_PORT", ["AEROBIM_PORT", "AEROBIM_HOST"]
             )
-            (repo / "README.md").write_text(readme, encoding="utf-8")
-            (repo / "README.ru.md").write_text(readme, encoding="utf-8")
-            errors = _check_documented_env_sets(repo)
-            self.assertEqual(errors, [])
+            self.assertEqual(_check_documented_env_sets(repo), [])
+
+    def test_empty_document_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = _repo_with_settings(Path(tmp), "", [])
+            self.assertTrue(_check_documented_env_sets(repo))
 
 
 class CodeEnvInventoryTests(unittest.TestCase):
@@ -698,38 +700,11 @@ class CodeEnvInventoryTests(unittest.TestCase):
         self.assertEqual(errors, [])
 
     def test_equal_counts_different_names_fail_with_symdiff(self) -> None:
-        """Count equality must not pass — sets must match (symmetric difference)."""
+        """The same number of names is not enough: the names themselves must match."""
         with tempfile.TemporaryDirectory() as tmp:
-            repo = Path(tmp)
-            (repo / "docs" / "evidence").mkdir(parents=True)
-            en = (
-                "## Configuration\n\n"
-                "| Variable | Default | Description |\n"
-                "|---|---|---|\n"
-                "| `AEROBIM_HOST` | `127.0.0.1` | Bind |\n"
-                "| `AEROBIM_PORT` | `8080` | Port |\n"
-                "\n"
-                "<!-- AEROBIM_DOCUMENTED_ENV:BEGIN -->\n"
-                "AEROBIM_HOST\n"
-                "AEROBIM_PORT\n"
-                "<!-- AEROBIM_DOCUMENTED_ENV:END -->\n"
-                "\n## Other\n"
+            repo = _repo_with_settings(
+                Path(tmp), "AEROBIM_HOST AEROBIM_PORT", ["AEROBIM_HOST", "AEROBIM_DEBUG"]
             )
-            ru = (
-                "## Configuration\n\n"
-                "| Variable | Default | Description |\n"
-                "|---|---|---|\n"
-                "| `AEROBIM_HOST` | `127.0.0.1` | Bind |\n"
-                "| `AEROBIM_DEBUG` | `false` | Debug |\n"
-                "\n"
-                "<!-- AEROBIM_DOCUMENTED_ENV:BEGIN -->\n"
-                "AEROBIM_HOST\n"
-                "AEROBIM_DEBUG\n"
-                "<!-- AEROBIM_DOCUMENTED_ENV:END -->\n"
-                "\n## Other\n"
-            )
-            (repo / "README.md").write_text(en, encoding="utf-8")
-            (repo / "README.ru.md").write_text(ru, encoding="utf-8")
             errors = _check_documented_env_sets(repo)
             self.assertTrue(errors, "equal cardinality with different names must fail")
             blob = " ".join(errors)
@@ -812,12 +787,9 @@ class BaselineDriftAndReadmeAttackTests(unittest.TestCase):
                 "<!-- AEROBIM_RUNTIME_BASELINE:BEGIN -->\n"
                 f"{forged}\n"
                 "<!-- AEROBIM_RUNTIME_BASELINE:END -->\n"
-                "<!-- AEROBIM_DOCUMENTED_ENV:BEGIN -->\n"
-                "AEROBIM_HOST\n"
-                "<!-- AEROBIM_DOCUMENTED_ENV:END -->\n"
             )
             (repo / "README.md").write_text(readme, encoding="utf-8")
-            (repo / "README.ru.md").write_text(readme, encoding="utf-8")
+            (repo / "README.en.md").write_text(readme, encoding="utf-8")
             # Avoid env/inventory side checks by stubbing helpers if needed — markers only.
             with (
                 patch(
@@ -841,7 +813,7 @@ class BaselineDriftAndReadmeAttackTests(unittest.TestCase):
                     return_value=[],
                 ),
                 patch(
-                    "aerobim.tools.export_runtime_baseline._check_jury_surfaces_pin_echo",
+                    "aerobim.tools.export_runtime_baseline._check_pin_echo_surfaces",
                     return_value=[],
                 ),
             ):
@@ -866,7 +838,7 @@ class BaselineDriftAndReadmeAttackTests(unittest.TestCase):
                 "<!-- AEROBIM_RUNTIME_BASELINE:END -->\n"
             )
             (repo / "README.md").write_text(readme, encoding="utf-8")
-            (repo / "README.ru.md").write_text(readme, encoding="utf-8")
+            (repo / "README.en.md").write_text(readme, encoding="utf-8")
             with (
                 patch(
                     "aerobim.tools.export_runtime_baseline._check_documented_env_sets",
@@ -889,7 +861,7 @@ class BaselineDriftAndReadmeAttackTests(unittest.TestCase):
                     return_value=[],
                 ),
                 patch(
-                    "aerobim.tools.export_runtime_baseline._check_jury_surfaces_pin_echo",
+                    "aerobim.tools.export_runtime_baseline._check_pin_echo_surfaces",
                     return_value=[],
                 ),
             ):
@@ -897,22 +869,22 @@ class BaselineDriftAndReadmeAttackTests(unittest.TestCase):
             self.assertEqual(errors, [])
 
 
-class JuryPinEchoTests(unittest.TestCase):
-    def test_readme_is_not_a_jury_pin_surface(self) -> None:
-        from aerobim.tools.export_runtime_baseline import _JURY_PIN_SURFACES
+class PinEchoSurfaceTests(unittest.TestCase):
+    def test_readme_is_not_a_pin_echo_surface(self) -> None:
+        from aerobim.tools.export_runtime_baseline import _PIN_ECHO_SURFACES
 
-        self.assertNotIn("README.md", _JURY_PIN_SURFACES)
-        self.assertNotIn("README.ru.md", _JURY_PIN_SURFACES)
+        self.assertNotIn("README.md", _PIN_ECHO_SURFACES)
+        self.assertNotIn("README.en.md", _PIN_ECHO_SURFACES)
 
-    def test_real_repo_jury_surfaces_do_not_echo_pin_integers(self) -> None:
-        from aerobim.tools.export_runtime_baseline import _check_jury_surfaces_pin_echo
+    def test_real_repo_pin_surfaces_do_not_echo_pin_integers(self) -> None:
+        from aerobim.tools.export_runtime_baseline import _check_pin_echo_surfaces
 
-        self.assertEqual(_check_jury_surfaces_pin_echo(_REPO), [])
+        self.assertEqual(_check_pin_echo_surfaces(_REPO), [])
 
     def test_embedded_pin_count_is_killed(self) -> None:
         from aerobim.tools.export_runtime_baseline import (
-            _JURY_PIN_SURFACES,
-            _check_jury_surfaces_pin_echo,
+            _PIN_ECHO_SURFACES,
+            _check_pin_echo_surfaces,
         )
 
         with tempfile.TemporaryDirectory() as tmp:
@@ -923,14 +895,14 @@ class JuryPinEchoTests(unittest.TestCase):
                 json.dumps({"backend": {"tests_passed": 99, "tests_collected": 100}}),
                 encoding="utf-8",
             )
-            for rel in _JURY_PIN_SURFACES:
+            for rel in _PIN_ECHO_SURFACES:
                 path = repo / rel
                 path.parent.mkdir(parents=True, exist_ok=True)
                 body = "see runtime-baseline-latest.json\n"
                 if rel.endswith("CRITICAL_BLOCKERS.md"):
                     body += "backend **99** passed on this clone\n"
                 path.write_text(body, encoding="utf-8")
-            errors = _check_jury_surfaces_pin_echo(repo)
+            errors = _check_pin_echo_surfaces(repo)
             self.assertTrue(any("embeds pin count" in item for item in errors))
 
 

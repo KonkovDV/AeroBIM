@@ -111,19 +111,6 @@ class LlmExtractionPortTests(unittest.TestCase):
             skipped_qwen = qwen.extract_candidates("текст без ключей", source_id="t")
             self.assertEqual(skipped_qwen[0].status, "skipped")
 
-    def test_evaluate_llm_extraction_mock_path(self) -> None:
-        from aerobim.tools.evaluate_llm_extraction import evaluate_llm_extraction
-
-        repo = Path(__file__).resolve().parents[2]
-        corpus = repo / "samples" / "benchmarks" / "russian-aec-ground-truth.json"
-        payload = evaluate_llm_extraction(corpus, write_evidence=False)
-        self.assertEqual(payload["claim_level"], "fixture_only")
-        self.assertFalse(payload["live_provider"])
-        self.assertIn("regex", payload["summary"])
-        self.assertIn("kimi", payload["summary"])
-        self.assertIn("qwen", payload["summary"])
-        self.assertIn("not established", payload["conclusion"].lower())
-
     def test_extraction_not_on_analyze_use_case_ctor(self) -> None:
         import inspect
 
@@ -139,28 +126,6 @@ class LlmExtractionPortTests(unittest.TestCase):
         text = source.read_text(encoding="utf-8") if source.exists() else ""
         self.assertNotIn("LlmExtractionPort", text)
         self.assertNotIn("LLM_EXTRACTION", text)
-
-
-class DwgFailClosedStillHolds(unittest.TestCase):
-    def test_dwg_blocker_memo_exists(self) -> None:
-        memo = (
-            Path(__file__).resolve().parents[2]
-            / "docs"
-            / "evidence"
-            / "tz-proxy-rehearsal-2026-08.md"
-        )
-        self.assertTrue(memo.is_file())
-        text = memo.read_text(encoding="utf-8")
-        self.assertIn("TZ_MANDATORY_UNSUPPORTED", text)
-        adr = (
-            Path(__file__).resolve().parents[2]
-            / "docs"
-            / "architecture"
-            / "ADR-003-dwg-oda-trial-kt3-2026.md"
-        )
-        adr_text = adr.read_text(encoding="utf-8")
-        self.assertIn("CADSoftTools", adr_text)
-        self.assertIn("fail-closed", text.lower() + adr_text.lower())
 
 
 if __name__ == "__main__":

@@ -57,19 +57,6 @@ def test_every_samples_file_is_listed_and_hashes_match() -> None:
     )
 
 
-def test_unsigned_oos_templates_are_listed() -> None:
-    entries = _entries()
-    for rel in (
-        "oos/README.md",
-        "oos/mep_federated.unsigned.json",
-        "oos/qto_space_area.unsigned.json",
-        "oos/rebar_class4.unsigned.json",
-    ):
-        assert rel in entries, rel
-        assert "never customer evidence" in str(entries[rel]["production_use"])
-        assert "does not close RT-001/002/003" in str(entries[rel]["source"])
-
-
 def test_merge_missing_does_not_refresh_existing_by_default() -> None:
     from aerobim.tools.export_samples_manifest import merge_missing_into
 

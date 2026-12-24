@@ -124,6 +124,40 @@ def _values(scan: TableScan) -> list[tuple[str, str, float]]:
             [("СТ-1", "thickness", 0.35)],
             id="total of the layers is not added twice",
         ),
+        pytest.param(
+            [
+                ["Экспликация помещений"],
+                ["Номер по плану", "Назначение", "Площадь, м2"],
+                ["101", "Кабинет", "18,4"],
+            ],
+            [("101", "area", 18.4)],
+            id="number on the plan is the number of a room",
+        ),
+        pytest.param(
+            [["Помещение", "Площадь (м²)"], ["101", "18,42"]],
+            [("101", "area", 18.42)],
+            id="room and area alone",
+        ),
+        pytest.param(
+            [["Обозначение стены", "Толщина (мм)"], ["СТ-1", 250]],
+            [("СТ-1", "thickness", 0.25)],
+            id="designation of a wall is its mark",
+        ),
+        pytest.param(
+            [["Марка элемента", "Наименование", "b, мм"], ["СТ-1", "Стена", 250]],
+            [("СТ-1", "thickness", 0.25)],
+            id="thickness called b",
+        ),
+        pytest.param(
+            [["Марка", "Наименование", "Число"], ["ДГ-1", "Дверь внутренняя", 4]],
+            [("ДГ-1", "count", 4.0)],
+            id="number of doors",
+        ),
+        pytest.param(
+            [["Обозначение", "Наименование", "Итого, шт."], ["ОК-1", "Окно", 7]],
+            [("ОК-1", "count", 7.0)],
+            id="grand total of windows",
+        ),
     ],
 )
 def test_values_are_taken(rows: list[list[object]], expected: list[tuple[str, str, float]]) -> None:
@@ -165,6 +199,10 @@ def test_values_are_taken(rows: list[list[object]], expected: list[tuple[str, st
             id="flats",
         ),
         pytest.param([["Марка", "Толщина"], ["1", "5"]], id="a bare number in an unnamed table"),
+        pytest.param(
+            [["Обозначение документа", "Толщина, мм"], ["ГОСТ 530-2012", 250]],
+            id="designation of a document is not a mark",
+        ),
     ],
 )
 def test_other_tables_are_left_alone(rows: list[list[object]]) -> None:
@@ -231,7 +269,9 @@ def test_csv_is_a_table(delimiter: str) -> None:
     assert scan.facts[0].place == "строка 3, столбец 2"
 
 
-@pytest.mark.parametrize("text", ["СТ-1", "Ст 1", "CT1", "СТ–1", "Стена СТ-1", "тип СТ-1"])
+@pytest.mark.parametrize(
+    "text", ["СТ-1", "Ст 1", "CT1", "СТ–1", "Стена СТ-1", "Стена СТ 1", "тип СТ-1"]
+)
 def test_spellings_of_one_mark_have_one_key(text: str) -> None:
     assert mark_key(text) == mark_key("СТ-1")
 
@@ -269,14 +309,25 @@ def _callouts(*texts: str) -> list[tuple[str, float, bool]]:
     return [(f.mark, f.value, f.assumed) for f in scan_callouts(cells, document="лист.pdf")]
 
 
-@pytest.mark.parametrize("text", ["СТ-1 t=250", "СТ-1 δ = 250 мм", "Стена СТ-1 толщ. 250"])
+@pytest.mark.parametrize(
+    "text", ["СТ-1 t=250", "СТ-1 b=250", "СТ-1 δ = 250 мм", "Стена СТ-1 толщ. 250"]
+)
 def test_named_thickness_beside_a_mark(text: str) -> None:
     assert _callouts(text) == [("СТ-1", 0.25, False)]
 
 
-@pytest.mark.parametrize("text", ["СТ-1 250", "СТ-1, 250 мм", "СТ-1 (250)"])
+@pytest.mark.parametrize(
+    "text", ["СТ-1 250", "СТ-1, 250 мм", "СТ-1 (250)", "СТ-1 / 250", "Тип СТ-1: 250 мм"]
+)
 def test_bare_number_beside_a_mark_is_only_assumed(text: str) -> None:
     assert _callouts(text) == [("СТ-1", 0.25, True)]
+
+
+def test_thick_brick_wall_is_not_lost() -> None:
+    assert _callouts("СТ-1 толщ. 770 мм", "СТ-2 640") == [
+        ("СТ-1", 0.77, False),
+        ("СТ-2", 0.64, True),
+    ]
 
 
 @pytest.mark.parametrize(

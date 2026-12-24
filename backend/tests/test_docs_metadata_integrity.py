@@ -44,9 +44,7 @@ class DocsMetadataIntegrityTests(unittest.TestCase):
             "## Non-claims (explicit boundaries)\n\n"
             "1. first\n2. second\n9. skipped eight\n10. tenth\n"
         )
-        hits = continuity(
-            Path("docs/pilot-claim-boundary-2026.md"), text, "Non-claims (explicit boundaries)"
-        )
+        hits = continuity(Path("LIMITS.md"), text, "Non-claims (explicit boundaries)")
         self.assertEqual(len(hits), 1)
 
     def test_engineering_status_missing_tests_collected_is_error(self) -> None:

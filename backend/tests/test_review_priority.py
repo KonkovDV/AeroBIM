@@ -1,4 +1,4 @@
-"""Tests for reviewer priority profiles (TechLab)."""
+"""Tests for reviewer priority profiles."""
 
 from __future__ import annotations
 

@@ -66,9 +66,9 @@ class MoscowAgr2026PackTests(unittest.TestCase):
 
     def test_does_not_claim_customer_signed_profile(self) -> None:
         boundary = (PACK_PATH.parent / "APPROVAL_BOUNDARY.md").read_text(encoding="utf-8")
-        self.assertIn("RT-002b", boundary)
-        self.assertIn("customer_go", boundary)
-        self.assertIn("Appointing-party internals remain out of scope", boundary)
+        self.assertIn("не заказчик AeroBIM", boundary)
+        self.assertIn("не одобрял", boundary)
+        self.assertIn("никто не подтвердил", boundary)
 
 
 if __name__ == "__main__":

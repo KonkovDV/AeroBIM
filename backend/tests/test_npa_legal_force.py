@@ -11,8 +11,6 @@ from aerobim.domain.npa_legal_force import (
     AGR_EXCHANGE_LEGAL,
     AS_OF,
     DEFAULT_CONFIG_RELATIVE,
-    EGRZ_INTAKE_LEGAL,
-    FORCE_AGENCY_ORDER,
     FORCE_DRAFT,
     FORCE_NOT_NPA,
     FORCE_TERRITORIAL_NPA,
@@ -25,7 +23,6 @@ from aerobim.domain.npa_legal_force import (
     overlay_egrz_intake,
     overlay_ids_pack,
 )
-from aerobim.domain.tz_proxy_constructs import egrz_intake_xml_proxy, public_jurisdiction_ids_packs
 from aerobim.tools.run_agr_exchange_fixture import run_manifest
 
 REPO = Path(__file__).resolve().parents[2]
@@ -36,9 +33,8 @@ POINTERS = (
     REPO / "samples" / "ids" / "spbexp" / "jurisdiction-profile-pointer.json",
 )
 LIVING_DOCS = (
-    REPO / "docs" / "regulatory-baseline-2026.md",
-    REPO / "docs" / "capability-claim-matrix-2026.md",
-    REPO / "docs" / "partners" / "CUSTOMER_ACCEPTANCE_PROFILE_V0_1_2026_08_15.md",
+    REPO / "docs" / "norms.md",
+    REPO / "CLAIMS_REGISTRY.md",
 )
 
 
@@ -73,27 +69,6 @@ class NpaLegalForceTests(unittest.TestCase):
             overlay_ids_pack("MOEXP-GAU-IDS", {"closes_rt002": True})
         with self.assertRaises(ValueError):
             overlay_egrz_intake({"closes_rt001": True})
-
-    def test_egrz_intake_is_agency_order_precheck_not_expertise(self) -> None:
-        self.assertEqual(EGRZ_INTAKE_LEGAL["product_function"], "egrz_intake_precheck")
-        self.assertEqual(EGRZ_INTAKE_LEGAL["legal_force_of_cited_npa"], FORCE_AGENCY_ORDER)
-        self.assertEqual(EGRZ_INTAKE_LEGAL["xsd_files_legal_force"], FORCE_NOT_NPA)
-        self.assertFalse(EGRZ_INTAKE_LEGAL["substitutes_grk_art_49_expertise"])
-        self.assertFalse(EGRZ_INTAKE_LEGAL["substitutes_egrz_remark_corpus"])
-        proxy = egrz_intake_xml_proxy()
-        self.assertFalse(proxy["closes_rt001"])
-        self.assertEqual(proxy["product_function"], "egrz_intake_precheck")
-
-    def test_proxy_packs_carry_legal_force(self) -> None:
-        packs = public_jurisdiction_ids_packs()
-        self.assertEqual(len(packs), 3)
-        for row in packs:
-            self.assertEqual(row["legal_force"], FORCE_NOT_NPA)
-            self.assertFalse(row["closes_rt001"])
-            self.assertFalse(row["closes_rt002"])
-            self.assertFalse(row["closes_rt003"])
-            self.assertFalse(row["substitutes_grk_art_49_expertise"])
-            self.assertFalse(row["substitutes_agr_certificate"])
 
     def test_checked_in_pointers_match_domain(self) -> None:
         for path in POINTERS:

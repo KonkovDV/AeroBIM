@@ -20,9 +20,7 @@ class LintClaimsTests(unittest.TestCase):
             try:
                 from lint_claims import lint_claims  # type: ignore[import-not-found]
 
-                hits = lint_claims(
-                    matrix_path=_REPO / "docs" / "capability-claim-matrix-2026.md", roots=[path]
-                )
+                hits = lint_claims(matrix_path=_REPO / "CLAIMS_REGISTRY.md", roots=[path])
             finally:
                 if sys.path and sys.path[0] == str(_REPO / "scripts"):
                     sys.path.pop(0)
@@ -40,9 +38,7 @@ class LintClaimsTests(unittest.TestCase):
             try:
                 from lint_claims import lint_claims  # type: ignore[import-not-found]
 
-                hits = lint_claims(
-                    matrix_path=_REPO / "docs" / "capability-claim-matrix-2026.md", roots=[path]
-                )
+                hits = lint_claims(matrix_path=_REPO / "CLAIMS_REGISTRY.md", roots=[path])
             finally:
                 if sys.path[0] == str(_REPO / "scripts"):
                     sys.path.pop(0)
@@ -79,9 +75,7 @@ class LintClaimsTests(unittest.TestCase):
             try:
                 from lint_claims import lint_claims  # type: ignore[import-not-found]
 
-                hits = lint_claims(
-                    matrix_path=_REPO / "docs" / "capability-claim-matrix-2026.md", roots=[path]
-                )
+                hits = lint_claims(matrix_path=_REPO / "CLAIMS_REGISTRY.md", roots=[path])
             finally:
                 if sys.path and sys.path[0] == str(_REPO / "scripts"):
                     sys.path.pop(0)
@@ -116,9 +110,7 @@ class LintClaimsTests(unittest.TestCase):
             try:
                 from lint_claims import lint_claims  # type: ignore[import-not-found]
 
-                hits = lint_claims(
-                    matrix_path=_REPO / "docs" / "capability-claim-matrix-2026.md", roots=[path]
-                )
+                hits = lint_claims(matrix_path=_REPO / "CLAIMS_REGISTRY.md", roots=[path])
             finally:
                 if sys.path and sys.path[0] == str(_REPO / "scripts"):
                     sys.path.pop(0)
@@ -171,7 +163,7 @@ class LintClaimsTests(unittest.TestCase):
                 from lint_claims import lint_claims  # type: ignore[import-not-found]
 
                 hits = lint_claims(
-                    matrix_path=_REPO / "docs" / "capability-claim-matrix-2026.md",
+                    matrix_path=_REPO / "CLAIMS_REGISTRY.md",
                     roots=[path],
                 )
             finally:
@@ -187,7 +179,7 @@ class LintClaimsTests(unittest.TestCase):
             from lint_claims import lint_claims  # type: ignore[import-not-found]
 
             hits = lint_claims(
-                matrix_path=_REPO / "docs" / "capability-claim-matrix-2026.md",
+                matrix_path=_REPO / "CLAIMS_REGISTRY.md",
                 roots=[_REPO / "README.md"],
             )
         finally:
@@ -259,30 +251,8 @@ class LintClaimsTests(unittest.TestCase):
             hits = lint_citation_twins(roots=[path])
         self.assertEqual(hits, [])
 
-    def test_partners_speech_docs_are_not_directory_blind(self) -> None:
-        """HDX-LINT-01: docs/partners/ is a scan root and must actually be linted."""
-        sys.path.insert(0, str(_REPO / "scripts"))
-        try:
-            from lint_claims import (  # type: ignore[import-not-found]
-                _should_scan,
-                lint_claims,
-            )
-        finally:
-            if sys.path and sys.path[0] == str(_REPO / "scripts"):
-                sys.path.pop(0)
-        glossary = _REPO / "docs" / "partners" / "GLOSSARY_JURY_RU_2026_08.md"
-        competitive = _REPO / "docs" / "partners" / "diagrams" / "04-competitive-matrix.md"
-        self.assertTrue(glossary.is_file())
-        self.assertTrue(_should_scan(glossary))
-        self.assertFalse(_should_scan(competitive))
-        hits = lint_claims(
-            matrix_path=_REPO / "docs" / "capability-claim-matrix-2026.md",
-            roots=[glossary],
-        )
-        self.assertEqual(hits, [])
-
-    def test_jury_trees_are_not_directory_blind(self) -> None:
-        """HDX-LINT-01: architecture/quality/gtm scan; RED_TEAM stays fragment-excluded."""
+    def test_document_folders_are_not_skipped(self) -> None:
+        """Ни одна папка с документами не выпадает из проверки целиком."""
         sys.path.insert(0, str(_REPO / "scripts"))
         try:
             from lint_claims import (  # type: ignore[import-not-found]
@@ -294,21 +264,9 @@ class LintClaimsTests(unittest.TestCase):
                 sys.path.pop(0)
         self.assertNotIn("docs/architecture/", _EXCLUDE_PATH_FRAGMENTS)
         self.assertNotIn("docs/quality/", _EXCLUDE_PATH_FRAGMENTS)
-        self.assertNotIn("docs/gtm/", _EXCLUDE_PATH_FRAGMENTS)
-        self.assertTrue(
-            _should_scan(_REPO / "docs" / "architecture" / "ADR-001-verdict-ownership-2026.md")
-        )
-        self.assertTrue(
-            _should_scan(_REPO / "docs" / "quality" / "INTERPRETATION_USE_LEDGER_2026_08.md")
-        )
-        self.assertTrue(
-            _should_scan(
-                _REPO / "docs" / "architecture" / "ADR-002-open-core-commercial-boundary-2026.md"
-            )
-        )
-        self.assertFalse(
-            _should_scan(_REPO / "docs" / "quality" / "RED_TEAM_ACADEMIC_KT2_2026_08_15.md")
-        )
+        self.assertTrue(_should_scan(_REPO / "docs" / "architecture" / "adr-001-verdict.md"))
+        self.assertTrue(_should_scan(_REPO / "docs" / "measurement.md"))
+        self.assertTrue(_should_scan(_REPO / "docs" / "architecture" / "adr-002-open-code.md"))
 
     def test_exclusion_stats_count_fragment_blind_zone(self) -> None:
         sys.path.insert(0, str(_REPO / "scripts"))
@@ -345,16 +303,6 @@ class LintClaimsTests(unittest.TestCase):
             )
         )
 
-    def test_scan_roots_include_submission_pack(self) -> None:
-        """HDS-SUB-01: jury-facing submission/ stays in default scan roots."""
-        sys.path.insert(0, str(_REPO / "scripts"))
-        try:
-            from lint_claims import _SCAN_ROOTS  # type: ignore[import-not-found]
-        finally:
-            if sys.path and sys.path[0] == str(_REPO / "scripts"):
-                sys.path.pop(0)
-        self.assertIn(_REPO / "submission", _SCAN_ROOTS)
-
     def test_heading_negation_covers_following_list_items(self) -> None:
         """HDS-SUB-02: list items inherit a heading/list negation marker."""
         with tempfile.TemporaryDirectory() as tmp:
@@ -368,7 +316,7 @@ class LintClaimsTests(unittest.TestCase):
                 from lint_claims import lint_claims  # type: ignore[import-not-found]
 
                 hits = lint_claims(
-                    matrix_path=_REPO / "docs" / "capability-claim-matrix-2026.md",
+                    matrix_path=_REPO / "CLAIMS_REGISTRY.md",
                     roots=[path],
                 )
             finally:
@@ -388,7 +336,7 @@ class LintClaimsTests(unittest.TestCase):
                 from lint_claims import lint_claims  # type: ignore[import-not-found]
 
                 hits = lint_claims(
-                    matrix_path=_REPO / "docs" / "capability-claim-matrix-2026.md",
+                    matrix_path=_REPO / "CLAIMS_REGISTRY.md",
                     roots=[path],
                 )
             finally:
@@ -398,8 +346,8 @@ class LintClaimsTests(unittest.TestCase):
             self.assertTrue(any("We are production-ready" in hit for hit in hits))
 
     def test_presentation_readme_is_scanned_without_allow_file(self) -> None:
-        """Jury presentation pack is content-scanned; heading negation must hold."""
-        path = _REPO / "submission" / "03-presentation" / "README.md"
+        """Описание презентации проверяется наравне с остальными текстами."""
+        path = _REPO / "presentation" / "README.md"
         text = path.read_text(encoding="utf-8")
         self.assertNotIn("claims-lint: allow-file", text[:400])
         sys.path.insert(0, str(_REPO / "scripts"))
@@ -407,7 +355,7 @@ class LintClaimsTests(unittest.TestCase):
             from lint_claims import lint_claims  # type: ignore[import-not-found]
 
             hits = lint_claims(
-                matrix_path=_REPO / "docs" / "capability-claim-matrix-2026.md",
+                matrix_path=_REPO / "CLAIMS_REGISTRY.md",
                 roots=[path],
             )
         finally:
@@ -415,7 +363,7 @@ class LintClaimsTests(unittest.TestCase):
                 sys.path.pop(0)
         self.assertEqual(hits, [])
 
-    def test_kitchen_tokens_absent_from_jury_surfaces(self) -> None:
+    def test_private_words_absent_from_public_texts(self) -> None:
         sys.path.insert(0, str(_REPO / "scripts"))
         try:
             from kitchen_denylist import denylist_materialized  # type: ignore[import-not-found]

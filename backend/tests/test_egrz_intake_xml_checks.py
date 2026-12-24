@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import unittest
 from pathlib import Path
 
@@ -24,7 +25,6 @@ from aerobim.domain.npa_legal_force import (
     FORCE_NOT_NPA,
     overlay_egrz_intake,
 )
-from aerobim.domain.tz_proxy_constructs import egrz_intake_xml_proxy
 
 REPO = Path(__file__).resolve().parents[2]
 XSD_DIR = REPO / "samples" / "xsd" / "minstroy"
@@ -55,20 +55,15 @@ class CatalogHonestyTests(unittest.TestCase):
         self.assertTrue((REPO / schema_by_kind("survey_assignment")["rel"]).is_file())
         self.assertTrue((REPO / schema_by_kind("survey_report")["rel"]).is_file())
 
-    def test_source_md_refuses_rt001_closed_and_names_dev_folder(self) -> None:
+    def test_the_source_page_names_every_schema_with_its_checksum(self) -> None:
         text = (XSD_DIR / "SOURCE.md").read_text(encoding="utf-8")
-        self.assertIn("Does **not** close RT-001", text)
-        self.assertIn("01.07", text)
-        self.assertIn("01.01", text)
-        self.assertIn("dev_", text)
-        self.assertIn("duplicate", text.casefold())
-        self.assertIn("EngineeringSurveysTask", text)
-        self.assertIn("GeologicalReport", text)
-        self.assertIn("Construction-stage catalog gap", text)
+        for path in XSD_DIR.glob("*.xsd"):
+            self.assertIn(path.name, text)
+            self.assertIn(hashlib.sha256(path.read_bytes()).hexdigest(), text)
+        self.assertIn("Решение о приёме принимает экспертиза", text)
+        self.assertIn("Схем этапа строительства", text)
 
     def test_vendored_xsd_sha256_pins(self) -> None:
-        import hashlib
-
         pins = {
             "conclusion-01-03.xsd": (
                 "46387fa5b4d41f7fad64ff67e8d9aa0b48c6d59864b2eca2acc4c9822aba90ec"
@@ -127,14 +122,6 @@ class CatalogHonestyTests(unittest.TestCase):
         )
         self.assertEqual(EGRZ_INTAKE_LEGAL["xsd_files_legal_force"], FORCE_NOT_NPA)
         self.assertFalse(EGRZ_INTAKE_LEGAL["substitutes_egrz_remark_corpus"])
-
-    def test_proxy_stays_intake_not_expertise(self) -> None:
-        proxy = egrz_intake_xml_proxy()
-        self.assertEqual(proxy["claim_level"], "egrz_intake_precheck")
-        self.assertFalse(proxy["closes_rt001"])
-        self.assertFalse(proxy["substitutes_grk_art_49_expertise"])
-        self.assertFalse(proxy["substitutes_ukep_check"])
-        self.assertEqual(proxy["stale_kinds"], [])
 
 
 class FailFixtureTests(unittest.TestCase):

@@ -1,277 +1,141 @@
+"""Запуск страницы и двух файлов в корне: run-demo и start."""
+
 from __future__ import annotations
 
-import importlib.util
-import sys
-import unittest
+import io
+from contextlib import redirect_stdout
 from pathlib import Path
-from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+import pytest
 
 from aerobim.tools.run_live_review_smoke import (
     build_backend_env,
     ensure_frontend_dependencies,
+    ensure_port_free,
     frontend_vite_installed,
     repo_root,
 )
 from aerobim.tools.run_review_stand import (
-    CLAIM_BOUNDARY,
     default_storage_dir,
     print_stand_card,
+    run_review_stand,
 )
 from aerobim.tools.seed_smoke_report import SMOKE_TENANT_ID
 
+ROOT = repo_root()
 
-class ReviewStandTests(unittest.TestCase):
-    def test_default_storage_is_isolated_under_local(self) -> None:
-        storage = default_storage_dir()
-        self.assertEqual(storage, repo_root() / ".local" / "review-stand")
-        self.assertNotEqual(storage, repo_root() / "backend" / "var" / "reports")
 
-    def test_stand_reuses_anonymous_dev_env_and_does_not_claim_customer_go(self) -> None:
-        env = build_backend_env(
-            base_env={"PATH": "example", "AEROBIM_API_BEARER_TOKEN": "secret"},
-            storage_dir=Path("c:/tmp/review-stand"),
-            port=8080,
-            frontend_origin="http://127.0.0.1:5173",
+def test_reports_of_the_page_live_in_their_own_folder() -> None:
+    storage = default_storage_dir()
+    assert storage == ROOT / ".local" / "review-stand"
+    assert storage != ROOT / "backend" / "var" / "reports"
+
+
+def test_the_page_opens_without_accounts_and_only_on_this_computer() -> None:
+    env = build_backend_env(
+        base_env={"PATH": "example", "AEROBIM_API_BEARER_TOKEN": "secret"},
+        storage_dir=Path("c:/tmp/review-stand"),
+        port=8080,
+        frontend_origin="http://127.0.0.1:5173",
+    )
+    assert env["AEROBIM_ENV"] == env["AEROBIM_SIGNOFF_PROFILE"] == "development"
+    assert env["AEROBIM_ALLOW_ANONYMOUS_DEV"] == "true"
+    assert env["AEROBIM_API_TENANT_ID"] == SMOKE_TENANT_ID
+    assert env["AEROBIM_HOST"] == "127.0.0.1"
+    assert (env.get("AEROBIM_DEV_REVIEWER_TOKEN") or "").strip()
+    assert "AEROBIM_API_BEARER_TOKEN" not in env
+
+
+def test_the_card_says_what_to_press_and_how_to_stop() -> None:
+    from aerobim.presentation.http.routes import demo  # noqa: F401  кнопка существует
+
+    said = io.StringIO()
+    with redirect_stdout(said):
+        print_stand_card(
+            frontend_url="http://127.0.0.1:5173",
+            backend_url="http://127.0.0.1:8080",
+            storage=Path("c:/tmp/review-stand"),
         )
-        self.assertEqual(env["AEROBIM_ENV"], "development")
-        self.assertEqual(env["AEROBIM_ALLOW_ANONYMOUS_DEV"], "true")
-        self.assertEqual(env["AEROBIM_API_TENANT_ID"], SMOKE_TENANT_ID)
-        self.assertNotIn("AEROBIM_API_BEARER_TOKEN", env)
-        self.assertTrue((env.get("AEROBIM_DEV_REVIEWER_TOKEN") or "").strip())
-        self.assertEqual(env["AEROBIM_SIGNOFF_PROFILE"], "development")
-        self.assertEqual(env["AEROBIM_HOST"], "127.0.0.1")
-        self.assertIn("customer_go false", CLAIM_BOUNDARY)
-        self.assertNotIn("customer pack processed", CLAIM_BOUNDARY.lower())
-        self.assertNotIn("Empty storage", CLAIM_BOUNDARY)
-
-    def test_stand_card_prints_the_demo_button(self) -> None:
-        import io
-        from contextlib import redirect_stdout
-
-        buffer = io.StringIO()
-        with redirect_stdout(buffer):
-            print_stand_card(
-                frontend_url="http://127.0.0.1:5173",
-                backend_url="http://127.0.0.1:8080",
-                storage=Path("c:/tmp/review-stand"),
-            )
-        text = buffer.getvalue()
-        self.assertIn("Загрузить демонстрационный комплект", text)
-        self.assertIn("customer_go=False", text)
-        self.assertIn("http://127.0.0.1:5173", text)
-        self.assertIn("Ctrl+C stops both processes", text)
+    text = said.getvalue()
+    label = "Загрузить учебный комплект"
+    assert label in text
+    assert f'demoSeed: "{label}"' in (ROOT / "frontend/src/lib/i18n/ru.ts").read_text("utf-8")
+    assert "http://127.0.0.1:5173" in text and "Ctrl+C" in text
 
 
-def _load_review_shell_wrapper():
-    path = repo_root() / "scripts" / "run_review_shell.py"
-    spec = importlib.util.spec_from_file_location("run_review_shell", path)
-    assert spec is not None and spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+def test_the_port_of_another_tool_is_refused() -> None:
+    with pytest.raises(ValueError):
+        run_review_stand(frontend_port=3000)
 
 
-class ReviewShellLauncherTests(unittest.TestCase):
-    def test_wrapper_finds_backend_venv_python(self) -> None:
-        module = _load_review_shell_wrapper()
-        repo = Path(self.enterContext(TemporaryDirectory()))
-        posix = repo / "backend" / ".venv" / "bin" / "python"
-        posix.parent.mkdir(parents=True)
-        posix.write_text("", encoding="utf-8")
-        self.assertEqual(module.backend_venv_python(repo), posix)
+def test_a_busy_port_is_explained_in_plain_words() -> None:
+    with (
+        patch("aerobim.tools.run_live_review_smoke.port_is_busy", return_value=True),
+        pytest.raises(RuntimeError, match="Закройте прежний запуск"),
+    ):
+        ensure_port_free("127.0.0.1", 8080, role="Серверу")
 
-    def test_wrapper_prefers_windows_python_exe_when_both_exist(self) -> None:
-        module = _load_review_shell_wrapper()
-        repo = Path(self.enterContext(TemporaryDirectory()))
-        windows = repo / "backend" / ".venv" / "Scripts" / "python.exe"
-        posix = repo / "backend" / ".venv" / "bin" / "python"
-        windows.parent.mkdir(parents=True)
-        posix.parent.mkdir(parents=True)
-        windows.write_text("", encoding="utf-8")
-        posix.write_text("", encoding="utf-8")
-        self.assertEqual(module.backend_venv_python(repo), windows)
 
-    def test_wrapper_missing_venv_is_explicit(self) -> None:
-        module = _load_review_shell_wrapper()
-        missing = Path(self.enterContext(TemporaryDirectory()))
-        with self.assertRaises(FileNotFoundError) as raised:
-            module.backend_venv_python(missing)
-        self.assertIn("backend/.venv not found", str(raised.exception))
-
-    def test_ensure_skips_npm_ci_when_vite_is_present(self) -> None:
-        tmp = Path(self.enterContext(TemporaryDirectory()))
-        vite = tmp / "node_modules" / "vite"
+def test_libraries_of_the_page_are_installed_once(tmp_path: Path) -> None:
+    vite = tmp_path / "node_modules" / "vite"
+    with (
+        patch("aerobim.tools.run_live_review_smoke.frontend_dir", return_value=tmp_path),
+        patch("aerobim.tools.run_live_review_smoke.shutil.which", return_value="npm"),
+        patch("aerobim.tools.run_live_review_smoke.run_foreground_command") as npm_ci,
+    ):
+        assert not frontend_vite_installed(tmp_path)
+        ensure_frontend_dependencies()
+        npm_ci.assert_called_once()
+        assert npm_ci.call_args.args[0][1] == "ci"
+        assert npm_ci.call_args.kwargs["cwd"] == tmp_path
         vite.mkdir(parents=True)
         (vite / "package.json").write_text("{}", encoding="utf-8")
-        self.assertTrue(frontend_vite_installed(tmp))
-        with (
-            patch("aerobim.tools.run_live_review_smoke.frontend_dir", return_value=tmp),
-            patch("aerobim.tools.run_live_review_smoke.run_foreground_command") as npm_ci,
-        ):
-            ensure_frontend_dependencies()
-            npm_ci.assert_not_called()
-
-    def test_ensure_runs_npm_ci_when_vite_is_missing(self) -> None:
-        tmp = Path(self.enterContext(TemporaryDirectory()))
-        self.assertFalse(frontend_vite_installed(tmp))
-        with (
-            patch("aerobim.tools.run_live_review_smoke.frontend_dir", return_value=tmp),
-            patch("aerobim.tools.run_live_review_smoke.shutil.which", return_value="npm"),
-            patch("aerobim.tools.run_live_review_smoke.run_foreground_command") as npm_ci,
-        ):
-            ensure_frontend_dependencies()
-            npm_ci.assert_called_once()
-            command = npm_ci.call_args.args[0]
-            self.assertEqual(command[1], "ci")
-            self.assertEqual(npm_ci.call_args.kwargs["cwd"], tmp)
-            self.assertEqual(npm_ci.call_args.kwargs["label"], "npm ci")
-
-    def test_ensure_explains_missing_npm(self) -> None:
-        tmp = Path(self.enterContext(TemporaryDirectory()))
-        with (
-            patch("aerobim.tools.run_live_review_smoke.frontend_dir", return_value=tmp),
-            patch("aerobim.tools.run_live_review_smoke.shutil.which", return_value=None),
-        ):
-            with self.assertRaises(RuntimeError) as raised:
-                ensure_frontend_dependencies()
-        self.assertIn("Node.js / npm not found", str(raised.exception))
-        self.assertIn("run_kt3_jury", str(raised.exception))
-
-    def test_wrapper_stays_in_foreground_via_subprocess(self) -> None:
-        module = _load_review_shell_wrapper()
-        fake = Path("C:/fake-venv/python.exe")
-        with (
-            patch.object(module, "backend_venv_python", return_value=fake),
-            patch.object(module.subprocess, "call", return_value=0) as call,
-        ):
-            self.assertEqual(module.main(["--help"]), 0)
-        command = call.call_args.args[0]
-        self.assertEqual(command[0], str(fake))
-        self.assertEqual(command[1:3], ["-m", "aerobim.tools.run_review_stand"])
-        self.assertEqual(command[-1], "--help")
-
-    def test_root_run_jury_bat_is_the_windows_first_clone(self) -> None:
-        text = (repo_root() / "run-jury.bat").read_text(encoding="utf-8")
-        self.assertIn("py -3.12 -m venv .venv", text)
-        self.assertIn('pip install -e ".[dev,raster]"', text)
-        self.assertIn("-m aerobim.tools.check_local_launch", text)
-        self.assertIn("-m aerobim.tools.run_kt3_jury", text)
-        self.assertNotIn("run_review_stand", text)
-        self.assertIn("customer_go false", text)
-        self.assertIn("is not CPython 3.12", text)
-        self.assertIn("Trying python if it is CPython 3.12", text)
-        check = (repo_root() / "check-launch.bat").read_text(encoding="utf-8")
-        self.assertIn("backend\\.venv\\Scripts\\python.exe", check)
-        self.assertIn("check_local_launch", check)
-        self.assertIn("run-jury.bat", check)
-        self.assertIn("pause", check)
-        self.assertNotIn("run_review_stand", check)
-        sh = (repo_root() / "run-jury.sh").read_text(encoding="utf-8")
-        self.assertIn("python3.12 -m venv .venv", sh)
-        self.assertIn("is not CPython 3.12", sh)
-        self.assertIn('pip install -e ".[dev,raster]"', sh)
-        attrs = (repo_root() / ".gitattributes").read_text(encoding="utf-8")
-        self.assertIn("*.bat text eol=crlf", attrs)
-        self.assertIn("*.sh text eol=lf", attrs)
-
-    def test_readme_points_diagnostics_at_check_launch_bat(self) -> None:
-        for name in ("README.md", "README.ru.md"):
-            text = (repo_root() / name).read_text(encoding="utf-8")
-            self.assertIn("run-jury.bat", text, msg=name)
-            self.assertIn(".\\check-launch.bat", text, msg=name)
-            self.assertIn("./run-jury.sh", text, msg=name)
-            self.assertIn("VC++ 2015-2022", text, msg=name)
-            self.assertNotIn("один путь в коде", text, msg=name)
-            self.assertNotIn("same code path", text, msg=name)
-        en = (repo_root() / "README.md").read_text(encoding="utf-8")
-        ru = (repo_root() / "README.ru.md").read_text(encoding="utf-8")
-        self.assertIn("один порт и два адаптера", ru)
-        self.assertIn("one port and two adapters", en)
-        self.assertIn("не импорт в СОД", ru)
-        self.assertIn("not CDE import proof", en)
-
-    def test_root_start_bat_calls_the_review_stand(self) -> None:
-        text = (repo_root() / "start.bat").read_text(encoding="utf-8")
-        self.assertIn("-m aerobim.tools.run_review_stand", text)
-        self.assertIn("backend\\.venv\\Scripts\\python.exe", text)
-        self.assertIn(".\\start.bat", text)
-        self.assertIn("python.exe -m pip install", text)
-        self.assertIn("Node 22.22.2+", text)
-        self.assertIn("run-jury.bat", text)
-        self.assertNotIn("run_kt3_jury", text)
-
-    def test_root_start_ps1_calls_the_review_stand(self) -> None:
-        text = (repo_root() / "start.ps1").read_text(encoding="utf-8")
-        self.assertIn("aerobim.tools.run_review_stand", text)
-        self.assertIn("backend\\.venv\\Scripts\\python.exe", text)
-        self.assertIn(".\\start.bat", text)
-        self.assertIn("python.exe -m pip install", text)
-        self.assertIn("Node 22.22.2+", text)
-        self.assertIn("run-jury.bat", text)
-        self.assertNotIn("run_kt3_jury", text)
-
-    def test_root_start_sh_and_vite_identity(self) -> None:
-        sh = (repo_root() / "start.sh").read_text(encoding="utf-8")
-        self.assertIn("aerobim.tools.run_review_stand", sh)
-        self.assertIn("backend/.venv/bin/python", sh)
-        self.assertIn("run-jury.sh", sh)
-        self.assertNotIn("next.config", sh)
-        from aerobim.tools.run_review_stand import run_review_stand
-
-        with self.assertRaises(ValueError):
-            run_review_stand(frontend_port=3000)
-        wrapper = (repo_root() / "frontend" / "scripts" / "start-review-shell.mjs").read_text(
-            encoding="utf-8"
-        )
-        self.assertIn("AEROBIM_BACKEND_DIR", wrapper)
-        self.assertNotIn("next dev", wrapper)
-        for rel in ("next.config.mjs", "frontend/app/page.tsx"):
-            self.assertFalse((repo_root() / rel).exists(), msg=rel)
-
-    def test_readme_power_shell_recipe_requires_dot_slash(self) -> None:
-        for name in ("README.md", "README.ru.md"):
-            text = (repo_root() / name).read_text(encoding="utf-8")
-            self.assertIn(".\\start.bat", text, msg=name)
-            self.assertIn("Start-Process", text, msg=name)
-
-    def test_readme_windows_clone_calls_venv_python_exe(self) -> None:
-        for name in ("README.md", "README.ru.md"):
-            text = (repo_root() / name).read_text(encoding="utf-8")
-            self.assertIn(
-                r".\.venv\Scripts\python.exe -m pip install -e",
-                text,
-                msg=name,
-            )
-            self.assertIn(
-                r".\.venv\Scripts\python.exe -m aerobim.tools.run_kt3_jury",
-                text,
-                msg=name,
-            )
-            self.assertIn("Node 22.22.2+", text, msg=name)
-            self.assertIn("requirements-lock.txt", text, msg=name)
-            self.assertIn("requirements-win-lock.txt", text, msg=name)
-            self.assertIn("uv pip install -e", text, msg=name)
-            self.assertIn(".devcontainer/", text, msg=name)
-            self.assertIn("customer_pilot", text, msg=name)
-
-    def test_prototype_hop_uses_venv_python_exe_from_clone_root(self) -> None:
-        text = (repo_root() / "submission" / "04-prototype" / "README.md").read_text(
-            encoding="utf-8"
-        )
-        self.assertIn(r".\.venv\Scripts\python.exe -m pip", text)
-        self.assertIn("run-jury.bat", text)
-        self.assertIn(r".\start.bat", text)
-        self.assertIn("не из `frontend/`", text)
-        self.assertNotIn("cd frontend", text)
-        repository = (repo_root() / "submission" / "01-repository" / "README.md").read_text(
-            encoding="utf-8"
-        )
-        self.assertIn(r".\.venv\Scripts\python.exe -m pip", repository)
-        self.assertIn("run-jury.bat", repository)
+        ensure_frontend_dependencies()
+        npm_ci.assert_called_once()
 
 
-if __name__ == "__main__":
-    unittest.main()
+def test_missing_node_is_explained_and_offers_a_way_without_it(tmp_path: Path) -> None:
+    with (
+        patch("aerobim.tools.run_live_review_smoke.frontend_dir", return_value=tmp_path),
+        patch("aerobim.tools.run_live_review_smoke.shutil.which", return_value=None),
+        pytest.raises(RuntimeError, match=r"Node 22\.22\.2\+.*check_folder"),
+    ):
+        ensure_frontend_dependencies()
+
+
+@pytest.mark.parametrize("name", ["run-demo.sh", "run-demo.bat"])
+def test_first_run_installs_checks_and_shows_a_report(name: str) -> None:
+    text = (ROOT / name).read_text(encoding="utf-8")
+    for needed in (
+        "-3.12 -m venv .venv" if name.endswith(".bat") else "python3.12 -m venv .venv",
+        '-m pip install -q -e ".[raster]"',
+        "-m aerobim.tools.check_local_launch",
+        "-m aerobim.tools.demo_package --open",
+        "-m aerobim.tools.check_folder",
+        "https://www.python.org/downloads/",
+        "sys.version_info[:2] != (3, 12)",
+    ):
+        assert needed in text, needed
+    order = [
+        text.index(step) for step in ("pip install -q -e", "check_local_launch", "demo_package")
+    ]
+    assert order == sorted(order)
+
+
+@pytest.mark.parametrize("name", ["start.sh", "start.bat"])
+def test_start_opens_the_page_from_the_installed_program(name: str) -> None:
+    text = (ROOT / name).read_text(encoding="utf-8")
+    assert "-m aerobim.tools.run_review_stand" in text
+    assert "run-demo" in text and "Node 22.22.2+" in text
+
+
+@pytest.mark.parametrize("name", ["run-demo.bat", "start.bat"])
+def test_windows_files_are_ascii_with_windows_line_ends(name: str) -> None:
+    """cmd.exe теряет метки goto в файлах UTF-8 и в файлах с концами строк Linux."""
+
+    data = (ROOT / name).read_bytes()
+    assert data.isascii()
+    assert data.count(b"\n") == data.count(b"\r\n")
+    attributes = (ROOT / ".gitattributes").read_text(encoding="utf-8")
+    assert "*.bat text eol=crlf" in attributes and "*.sh text eol=lf" in attributes

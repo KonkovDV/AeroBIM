@@ -28,6 +28,7 @@ from aerobim.domain.mark_consistency import (
     RULE_THICKNESS,
 )
 from aerobim.domain.models import (
+    CapabilityState,
     DrawingSource,
     PackageOutcome,
     Severity,
@@ -137,6 +138,25 @@ def test_note_on_a_sheet_is_matched_by_the_mark(tmp_path: Path, line: str, rule_
     (message,) = messages_of(report, rule_id)
     assert message.startswith("Стена СТ-1:") and "250" in message and "200 мм" in message
     assert report.summary.passed is False
+
+
+def test_sheet_read_from_its_text_does_not_block_a_correct_package(tmp_path: Path) -> None:
+    """Выноски прочитаны и сошлись: лист не пустой, хотя рисунок на нём не разобран."""
+
+    sheet = pdf_file(tmp_path / "Лист АР-1.pdf", ["План этажа", "СТ-1 t=200", "Масштаб 1:100"])
+    report = check_package(ifc=_walls(tmp_path, _wall()), drawings=[sheet])
+
+    assert report.summary.outcome is PackageOutcome.REVIEW_REQUIRED
+    assert report.capabilities.raster.status is not CapabilityState.FAILED
+    [sparse] = [i for i in report.issues if i.rule_id == "AEROBIM-LOGIC-SPARSE-PACKAGE"]
+    assert sparse.severity is Severity.INFO
+
+
+def test_sheet_without_a_single_value_blocks_the_pass(tmp_path: Path) -> None:
+    sheet = pdf_file(tmp_path / "Лист АР-1.pdf", ["План этажа", "Масштаб 1:100"])
+    report = check_package(ifc=_walls(tmp_path, _wall()), drawings=[sheet])
+
+    assert report.summary.outcome is PackageOutcome.BLOCKED
 
 
 @pytest.mark.parametrize("line", ["СТ-1 толщина 200 мм", "СТ-1 t=200", "СТ-1  200", "СТ-9  250"])

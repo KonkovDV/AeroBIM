@@ -1,6 +1,6 @@
 """WP-FE-15 lab RBAC: viewer verified BFF cookie → 403; default BFF stays 501.
 
-Not customer SSO. Hard profiles remain 501 (see test_rt_c3po_post05_bff).
+Not customer SSO. Hard profiles remain 501 (see test_bff_is_lab_only).
 """
 
 from __future__ import annotations

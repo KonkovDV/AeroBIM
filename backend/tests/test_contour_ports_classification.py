@@ -20,7 +20,6 @@ _DECLARING_MODULES = (
     "aerobim.domain.tz_architecture_ports",
     "aerobim.domain.mep",
     "aerobim.domain.architecture",
-    "aerobim.application.services.ids_assist_boundary",
     "aerobim.application.services.compliance_agent_orchestrator",
     "aerobim.application.services.agentic_review_orchestrator",
 )

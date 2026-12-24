@@ -24,7 +24,6 @@ class LiveEvidenceFreshnessTests(unittest.TestCase):
         self.assertIn("sla-package-scale-latest.json", names)
         self.assertIn("data-residency-inventory-latest.json", names)
         self.assertIn("substitution-matrix-latest.json", names)
-        self.assertNotIn("aecv-bench-eval-latest.json", names)
         self.assertNotIn("runtime-baseline-latest.json", names)
 
     def test_missing_and_stale_fail(self) -> None:

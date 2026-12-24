@@ -90,22 +90,13 @@ def test_ssot_covers_ru_markers_and_core_surfaces() -> None:
         assert marker in markers
     for rel in (
         "README.md",
-        "README.ru.md",
-        "docs/TIER0_INDEX.md",
-        "docs/docs.md",
-        "docs/demo/KT2_JURY_FAQ_2026_08_12.md",
-        "docs/pilot-claim-boundary-2026.md",
-        "submission/README.md",
-        "submission/01-repository/README.md",
-        "submission/02-documentation/README.md",
-        "submission/03-presentation/README.md",
-        "submission/03-presentation/demo_day_slides.md",
-        "submission/04-prototype/README.md",
-        "submission/05-additional/README.md",
-        "submission/TZ_REQUIREMENTS_COVERAGE_2026_08.md",
-        "docs/quality/AI_SYSTEM_IMPACT_ASSESSMENT_GOST_R_72514_2026.md",
-        "docs/quality/AI_TRANSPARENCY_TAXONOMY_GOST_R_72515_2026.md",
-        "docs/quality/PUBLIC_SURFACES_PROTOCOL_2026.md",
+        "README.en.md",
+        "docs/README.md",
+        "docs/known-issues.md",
+        "presentation/README.md",
+        "LIMITS.md",
+        "docs/ai.md",
+        "docs/ai.md",
     ):
         assert rel in scanned
 
