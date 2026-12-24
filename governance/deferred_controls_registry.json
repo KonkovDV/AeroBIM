@@ -43,7 +43,7 @@
     {
       "id": "N49-hitl-role-profile-boundary",
       "control": "Заявление границы: HITL role gate только pilot/production",
-      "mechanism": "docs/pilot-claim-boundary-2026.md + profile matrix test",
+      "mechanism": "LIMITS.md + profile matrix test",
       "state": "active",
       "reason": "Закрыто тестом матрицы профилей и строкой границы",
       "activates_on": "2026-08-09",

@@ -67,7 +67,7 @@
     "docs/demo/KT3_JURY_FAQ_2026_08_25.md",
     "audit/reports/CLAIMS_LOCK_2026_07_17.md",
     "audit/reports/CRITICAL_BLOCKERS.md",
-    "docs/pilot-claim-boundary-2026.md",
+    "LIMITS.md",
     "audit/evidence/cde-import-proof/STATUS.json",
     "backend/src/aerobim/tools/measure_adjudicator_agreement.py"
   ]
