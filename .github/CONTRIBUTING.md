@@ -8,10 +8,10 @@ AeroBIM is an open-source platform for cross-modal BIM validation. Contributions
 
 1. [README.md](../README.md)
 2. [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
-3. [docs/TIER0_INDEX.md](../docs/TIER0_INDEX.md) · [docs/README.md](../docs/README.md)
-4. [docs/architecture/TARGET_HYBRID_ARCHITECTURE_TZ_2026.md](../docs/architecture/TARGET_HYBRID_ARCHITECTURE_TZ_2026.md)
-5. [docs/pilot-claim-boundary-2026.md](../docs/pilot-claim-boundary-2026.md)
-6. [SECURITY.md](SECURITY.md) · [audit/reports/CLAIMS_LOCK_2026_07_17.md](../audit/reports/CLAIMS_LOCK_2026_07_17.md)
+3. docs/TIER0_INDEX.md · [docs/README.md](../docs/README.md)
+4. docs/architecture/TARGET_HYBRID_ARCHITECTURE_TZ_2026.md
+5. [LIMITS.md](../LIMITS.md)
+6. [SECURITY.md](SECURITY.md) · audit/reports/CLAIMS_LOCK_2026_07_17.md
 
 ## Contribution Principles
 
@@ -20,7 +20,7 @@ AeroBIM is an open-source platform for cross-modal BIM validation. Contributions
 - Preserve deterministic behavior in validation flows where deterministic mode already exists.
 - Treat auditability as a feature: new behavior should be explainable in report artifacts.
 - Keep diffs focused and reviewable.
-- Do not claim customer accuracy, CDE-ready BCF, MEP system clash, or calculation *correctness* without evidence cited in [`audit/reports/CLAIMS_LOCK_2026_07_17.md`](../audit/reports/CLAIMS_LOCK_2026_07_17.md).
+- Do not claim customer accuracy, CDE-ready BCF, MEP system clash, or calculation *correctness* without evidence cited in `audit/reports/CLAIMS_LOCK_2026_07_17.md`.
 
 ## Maintenance
 
@@ -28,7 +28,7 @@ Public GitHub may show a single contributor on origin. Dual-rater labeling (RT-0
 
 ## Local Setup
 
-Canonical clone recipe: [README Try it](../README.md#try-it). Windows Explorer: `run-jury.bat` at the clone root. If PowerShell blocks `Activate.ps1`, skip activation:
+Canonical clone recipe: [README Try it](../README.md#try-it). Windows Explorer: `run-demo.bat` at the clone root. If PowerShell blocks `Activate.ps1`, skip activation:
 
 ```powershell
 cd backend
@@ -80,7 +80,7 @@ python -m ruff format src tests
 
 ## Agent bus
 
-Parallel sessions coordinate on issues, not in a second status channel. The protocol, claim comment, and CI rule are in [the agent bus](../docs/GH_AGENT_BUS.md). Check a comment or a run payload with `python -m aerobim.tools.agent_bus`.
+Parallel sessions coordinate on issues, not in a second status channel. The protocol, claim comment, and CI rule are in the agent bus. Check a comment or a run payload with `python -m aerobim.tools.agent_bus`.
 
 ## Git commits
 

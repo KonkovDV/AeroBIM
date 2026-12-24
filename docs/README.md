@@ -1,32 +1,51 @@
----
-title: "Документация AeroBIM — вход для жюри Техлаба и МИК"
-status: active
-version: "3.7.1"
-last_updated: "2026-10-20"
-tags: [aerobim, documentation, customer, techlab, jury]
-claim_boundary: "Public GitHub = TechLab jury pack only. Checkpoint GO; customer_go false. Eng readiness ≠ customer GO. Operator notes stay local, outside git."
----
+# Документы
 
-# Документация
+Начните с [инструкции](user-guide.md): что положить в папку, как прочитать отчёт. Что программа не умеет, собрано в [LIMITS.md](../LIMITS.md), что доказано, в [CLAIMS_REGISTRY.md](../CLAIMS_REGISTRY.md).
 
-На учебном комплекте проверка уже поднимает находку. Checkpoint — **`GO`** (`regulatory_measurement_mvp`). Публичные IDS экспертизы — линейка измерения (RT-002a). EIR v4 на канале — носитель (RT-002b CLOSED). RT-002a и RT-002c называйте раздельно.
+## Пользоваться
 
-Полная карта: [`TIER0_INDEX.md`](TIER0_INDEX.md). Пакет формы: [`../submission/README.md`](../submission/README.md).
-
-Показ для сидящего члена жюри — живая команда `python -m aerobim.tools.run_kt3_jury`. Оболочка ревью (`../frontend/`) — браузерный стол эксперта.
-
-| Документ | Зачем |
+| Документ | О чём |
 |---|---|
-| [`docs.md`](docs.md) | Техническое обоснование |
-| [`demo/KT3_JURY_FAQ_2026_08_25.md`](demo/KT3_JURY_FAQ_2026_08_25.md) | Карточка речи КТ#3 |
-| [`tz/TZ_COMPLIANCE_MATRIX_2026.md`](tz/TZ_COMPLIANCE_MATRIX_2026.md) | Карта строк ТЗ |
-| [`../submission/TZ_REQUIREMENTS_COVERAGE_2026_08.md`](../submission/TZ_REQUIREMENTS_COVERAGE_2026_08.md) | Карта этой подачи |
-| [`pilot-claim-boundary-2026.md`](pilot-claim-boundary-2026.md) | Граница заявлений |
-| [`../audit/reports/CRITICAL_BLOCKERS.md`](../audit/reports/CRITICAL_BLOCKERS.md) | RT-001 / RT-002a·b / RT-003 |
-| [`evidence/rt-blocker-volumes-2026-09.md`](evidence/rt-blocker-volumes-2026-09.md) | Чем измеряли вместо канала |
-| [`architecture/ADR-001-verdict-ownership-2026.md`](architecture/ADR-001-verdict-ownership-2026.md) | Кто ставит технический статус |
-| [`architecture/ADR-005-customer-data-handling-2026.md`](architecture/ADR-005-customer-data-handling-2026.md) | Производные канала заказчика не в публичный git |
-| [`evidence/DATA_STATEMENT_2026_08.md`](evidence/DATA_STATEMENT_2026_08.md) | Какие данные есть |
-| [`../frontend/README.md`](../frontend/README.md) | Оболочка ревью в браузере |
+| [Инструкция](user-guide.md) | Какие файлы понимает программа, как назвать столбцы, как читать отчёт |
+| [Справочник](reference.md) | Итоги, коды замечаний, проверки, команды, API |
+| [Словарь](glossary.md) | IFC, IDS, BCF, марка и другие слова |
+| [Готовые отчёты](demo) | Учебный дом с ошибками и без них, файлы для браузера |
 
-Показ идёт живой командой.
+## Поставить и защитить
+
+| Документ | О чём |
+|---|---|
+| [Установка](install.md) | Компьютер, Docker, частые трудности |
+| [Закрытый контур](offline.md) | Сервер без интернета |
+| [Настройки](configuration.md) | Все переменные окружения |
+| [Безопасность](security.md) | От чего защищает программа и чего пока нет |
+
+## Проверить нас
+
+| Документ | О чём |
+|---|---|
+| [Качество](quality.md) | Опыт с подброшенными ошибками, тесты, повторяемость |
+| [Как мерить точность](measurement.md) | Порядок замера на настоящем проекте |
+| [Требования и состояние](requirements.md) | Что сделано, что частично, что ждёт заказчика |
+| [Уровень готовности](readiness.md) | Почему 4 из 9 |
+| [Известные недостатки](known-issues.md) | Что сломано или сделано временно |
+| [Доказательства](evidence/README.md) | Файлы замеров и чем они созданы |
+| [Близкие работы](related-work.md) | Статьи и стандарты, на которые мы опираемся |
+
+## Нормы, права, внедрение
+
+| Документ | О чём |
+|---|---|
+| [Нормы и их статус](norms.md) | Что из документов обязательно, а что методика |
+| [Пакеты правил](rule-packs.md) | Как записать свои требования |
+| [Версии IFC](ifc.md) | Что есть в 2x3, 4 и 4x3 |
+| [Лицензии](licenses.md) | Условия библиотек |
+| [Данные](datasets.md) | Откуда учебные файлы и что с ними можно делать |
+| [Языковая модель](ai.md) | Где она может помочь и где ей запрещено |
+| [Пилот](pilot.md) | Как проверить программу на своём проекте |
+
+## Для разработчика
+
+[Устройство программы](architecture/README.md), [итог ставят правила](architecture/adr-001-verdict.md), [открытый код](architecture/adr-002-open-code.md), [данные заказчика](architecture/adr-005-customer-data.md), [как предложить правку](../.github/CONTRIBUTING.md).
+
+Числа о состоянии программы не переписываются в тексты руками. Их источник: [evidence.json](../evidence.json) и снимок CI [runtime-baseline-latest.json](evidence/runtime-baseline-latest.json).

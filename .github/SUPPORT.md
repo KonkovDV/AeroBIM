@@ -25,7 +25,7 @@ Read:
 2. [CONTRIBUTING.md](CONTRIBUTING.md)
 3. [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
 4. [SECURITY.md](SECURITY.md)
-5. [docs/TIER0_INDEX.md](../docs/TIER0_INDEX.md) · [docs/pilot-claim-boundary-2026.md](../docs/pilot-claim-boundary-2026.md)
+5. docs/TIER0_INDEX.md · [LIMITS.md](../LIMITS.md)
 
 ## Public Channels
 
