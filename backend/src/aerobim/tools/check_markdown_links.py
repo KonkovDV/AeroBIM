@@ -1,4 +1,4 @@
-"""CI markdown link checker — fail on dead relative links in jury-facing Markdown."""
+"""CI markdown link checker — fail on dead relative links in public Markdown."""
 
 from __future__ import annotations
 
@@ -20,11 +20,14 @@ def _iter_markdown(root: Path) -> list[Path]:
     files: list[Path] = []
     for pattern in (
         "README.md",
-        "README.ru.md",
+        "README.en.md",
         ".github/*.md",
         "docs/**/*.md",
-        "audit/reports/*.md",
-        "submission/**/*.md",
+        "presentation/*.md",
+        "frontend/README.md",
+        "deploy/**/*.md",
+        "samples/**/README.md",
+        "samples/**/SOURCE.md",
     ):
         files.extend(root.glob(pattern))
     # De-dupe while preserving order

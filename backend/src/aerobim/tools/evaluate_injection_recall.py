@@ -7,7 +7,7 @@ against the unmutated CONTROL variant. A mutant counts as **killed** when the
 contour's output changes at all (novel or vanished issues) — standard
 mutation-testing semantics, not a semantic confirmation of the defect.
 
-Deviation from ``docs/evidence/DEFECT_INJECTION_RECALL_PLAN_2026_09.md``: the
+Deviation from ``docs/quality.md``: the
 2026-08-30 plan gated recall on a seam-clean pack passing with
 ``summary.passed=true``. The 2026-09-03 roadmap command runs E2 on the
 house-5 pack from the owner tree, which is **not** seam-clean; attribution is
@@ -23,7 +23,7 @@ Example::
     python -m aerobim.tools.evaluate_injection_recall \
         --manifest var/e2-injection/injected/injection_manifest.json \
         --ids samples/ids/wall-fire-rating.ids \
-        --rules samples/requirements/techlab-demo-rules.txt
+        --rules samples/requirements/demo-package-rules.txt
 """
 
 from __future__ import annotations
@@ -439,7 +439,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--md",
         type=Path,
-        default=Path("docs/evidence/DEFECT_INJECTION_RECALL_RUN_2026_09.md"),
+        default=Path("docs/quality.md"),
     )
     parser.add_argument(
         "--attribution",

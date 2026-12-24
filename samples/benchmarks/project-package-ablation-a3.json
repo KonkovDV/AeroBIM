@@ -12,13 +12,13 @@
   "information_container_id": "cde-ablation-a3-001",
   "request": {
     "ifc_path": "samples/ifc/walls-multi-entity.ifc",
-    "requirement_path": "samples/requirements/techlab-fire-safety-rules.txt",
+    "requirement_path": "samples/requirements/demo-fire-safety-rules.txt",
     "ids_path": "samples/ids/wall-fire-rating.ids",
-    "technical_spec_path": "samples/specifications/techlab-tz.txt",
-    "calculation_path": "samples/calculations/techlab-area-calc.txt",
+    "technical_spec_path": "samples/specifications/demo-tz.txt",
+    "calculation_path": "samples/calculations/demo-area-calc.txt",
     "drawings": [
       {
-        "path": "samples/drawings/techlab-annotations.txt",
+        "path": "samples/drawings/demo-annotations.txt",
         "sheet_id": "A-101",
         "format": "text"
       }

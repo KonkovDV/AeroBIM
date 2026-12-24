@@ -115,7 +115,6 @@ def generate_tz_matrix_status(
         {
             "interpretation_use": {
                 "licensed_use": "engine_regression",
-                "ledger": "docs/quality/INTERPRETATION_USE_LEDGER_2026_08.md",
                 "closes_rt001": False,
             },
             "corpus_kind": "fixture" if not customer_evidence else "customer",

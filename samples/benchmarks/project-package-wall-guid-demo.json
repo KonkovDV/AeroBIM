@@ -7,7 +7,7 @@
   "discipline": "architecture",
   "request": {
     "ifc_path": "samples/ifc/wall-pset-qto-pass.ifc",
-    "requirement_path": "samples/requirements/techlab-demo-rules.txt",
+    "requirement_path": "samples/requirements/demo-package-rules.txt",
     "drawings": [
       {
         "path": "samples/drawings/wall-pset-annotation-with-guid.txt",

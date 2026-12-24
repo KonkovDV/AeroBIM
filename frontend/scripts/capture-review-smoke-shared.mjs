@@ -1,7 +1,7 @@
 /**
  * Shared helpers for the expert-workplace rehearsal scripts.
  *
- * Local Vite-dev stack only. Not the KT#3 jury CLI (`run_kt3_jury`).
+ * Local Vite-dev stack only. Not the fixture demo CLI (`run_fixture_demo`).
  * Not a customer pack, not SSO, not product accuracy.
  */
 import { readFile } from "node:fs/promises";
@@ -40,8 +40,8 @@ export const SMOKE_REPORT_ID = "9".repeat(32);
 
 export const COPY = {
   projects: "Проекты",
-  demoSeed: "Загрузить демонстрационный комплект",
-  demoSeededNeedle: "Учебный комплект, не комплект заказчика",
+  demoSeed: "Загрузить учебный комплект",
+  demoSeededNeedle: "Это учебный комплект, не комплект заказчика",
   trainingNeedle: "ещё не согласован",
   engineFlagNeedle: "Результат формирует сервер",
   pdfHintNeedle: "Черновик карты покрытия",
@@ -494,9 +494,6 @@ export function assertDemoSeedPayload(body) {
   }
   if (body.fixture !== true) {
     throw new Error("demo seed missing fixture:true");
-  }
-  if (body.closes_rt001 !== false || body.closes_rt002 !== false || body.closes_rt003 !== false) {
-    throw new Error("demo seed must keep RT-001/002/003 open");
   }
   if (body.report_id === SMOKE_REPORT_ID) {
     throw new Error("demo seed reused the overlay fixture id — POST did not analyze");

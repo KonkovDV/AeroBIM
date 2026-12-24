@@ -10,7 +10,7 @@ from __future__ import annotations
 from pathlib import Path
 
 _REPO = Path(__file__).resolve().parents[1]
-_OUT = _REPO / "samples" / "demo" / "vertical-slice-2026-08-11" / "techlab-a101-wall-thickness.pdf"
+_OUT = _REPO / "samples" / "demo" / "vertical-slice-2026-08-11" / "a101-wall-thickness.pdf"
 
 
 def _wrap_single_page(content: bytes, page_w: float = 612, page_h: float = 792) -> bytes:

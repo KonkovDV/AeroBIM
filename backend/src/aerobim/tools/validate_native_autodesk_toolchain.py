@@ -54,8 +54,8 @@ def probe_native_autodesk_toolchain() -> dict[str, Any]:
             "native DWG: closed format, no free reader. Never rvt_supported / nwd_ready. "
             "Stock Navisworks does not write IFC."
         ),
-        "ingest_route": "docs/tz/NATIVE_AUTODESK_INGEST_BOUNDARY_2026.md",
-        "format_ingest": "docs/quality/FORMAT_INGEST_TRIAGE_2026_09.md",
+        "ingest_route": "CLAIMS_REGISTRY.md",
+        "format_ingest": "CLAIMS_REGISTRY.md",
     }
 
 

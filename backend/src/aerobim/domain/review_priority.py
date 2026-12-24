@@ -1,4 +1,4 @@
-"""Reviewer priority scoring for assistive QA workflows (incl. TechLab)."""
+"""Reviewer priority scoring for assistive QA workflows."""
 
 from __future__ import annotations
 
@@ -61,7 +61,7 @@ def _clash_triage_boost(issue: ValidationIssue) -> int:
 
 
 def _pilot_profile_boost(issue: ValidationIssue) -> int:
-    """Boost fire-safety and cross-document findings per TechLab task emphasis."""
+    """Boost fire-safety and cross-document findings per pilot task emphasis."""
     boost = 0
     rule_id = (issue.rule_id or "").upper()
 

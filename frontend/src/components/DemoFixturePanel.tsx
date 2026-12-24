@@ -31,7 +31,7 @@ export default function DemoFixturePanel({
     try {
       const result = await seedDemoFixture();
       setStatus("ok");
-      setDetail(UI_COPY.demoSeeded(result.issue_count, result.checkpoint));
+      setDetail(UI_COPY.demoSeeded(result.issue_count));
       onSeeded(result.report_id);
     } catch (error: unknown) {
       setStatus("failed");

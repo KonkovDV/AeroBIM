@@ -52,7 +52,7 @@ CORE_OPERATOR_TOOLS: Final[tuple[str, ...]] = (
     "validate_dwg_toolchain",
     "verify_bcf_t2_evidence",
     "verify_bcf_structural_handoff",
-    "verify_kt2_handoff",
+    "run_fixture_demo",
     "verify_evidence_bundle",
     "verify_release_evidence",
     "compose_advisory_remark",

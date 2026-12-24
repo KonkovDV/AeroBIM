@@ -19,7 +19,7 @@ from pathlib import Path
 _REPO_ROOT = Path(__file__).resolve().parents[3].parent
 
 _TRACKED = {
-    "claims_lock_sha256": "audit/reports/CLAIMS_LOCK_2026_07_17.md",
+    "claims_lock_sha256": "LIMITS.md",
     "dependency_lock_sha256": "backend/requirements-lock.txt",
     "dev_lock_sha256": "backend/requirements-dev-lock.txt",
     "sbom_sha256": "docs/evidence/sbom-backend-latest.json",

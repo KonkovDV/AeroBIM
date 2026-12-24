@@ -94,9 +94,8 @@ def port_is_busy(host: str, port: int) -> bool:
 def ensure_port_free(host: str, port: int, *, role: str) -> None:
     if port_is_busy(host, port):
         raise RuntimeError(
-            f"{role} needs {host}:{port}, already in use. Vite={FIXED_FRONTEND_PORT}, "
-            f"API={FIXED_BACKEND_PORT}, not Next.js {NEXTJS_DEFAULT_PORT}. "
-            "Stop leftover Docker (aerobim-backend) or the previous start.bat."
+            f"{role} нужен адрес {host}:{port}, а он занят. "
+            "Закройте прежний запуск программы или контейнер Docker."
         )
 
 
@@ -277,12 +276,10 @@ def ensure_frontend_dependencies(*, env: Mapping[str, str] | None = None) -> Non
     npm = npm_command()
     if shutil.which(npm) is None:
         raise RuntimeError(
-            "Node.js / npm not found on PATH. The jury CLI "
-            "(python -m aerobim.tools.run_kt3_jury) does not need Node. "
-            "The review shell needs Node 22.22.2+ (Windows: npm.cmd). "
-            "Install an LTS Node, then retry .\\start.bat from the clone root."
+            "Для страницы нужен Node 22.22.2+ с nodejs.org, команда npm не найдена. "
+            "Проверке папки Node не нужен: python -m aerobim.tools.check_folder <папка>."
         )
-    sys.stdout.write("npm ci (frontend dependencies missing)\n")
+    sys.stdout.write("Ставлю библиотеки страницы (npm ci), один раз.\n")
     sys.stdout.flush()
     run_foreground_command(
         [npm_command(), "ci"],
@@ -507,7 +504,7 @@ def run_live_review_smoke(
 
         return {
             "stack": "vite-dev",
-            "jury_cli": "python -m aerobim.tools.run_kt3_jury",
+            "demo_cli": "python -m aerobim.tools.run_fixture_demo",
             "demo_seed_ui": "vite-dev-only",
             "backend": {
                 "base_url": backend_base_url,

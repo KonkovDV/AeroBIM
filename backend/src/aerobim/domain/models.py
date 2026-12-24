@@ -51,7 +51,7 @@ class RulePackStatus(StrEnum):
 
 
 def approval_status_from_pack(status: RulePackStatus) -> NormApprovalStatus:
-    """Map pack manifest status onto the jury-facing approval badge vocabulary."""
+    """Map pack manifest status onto the reviewer-facing approval badge vocabulary."""
 
     if status is RulePackStatus.APPROVED:
         return "customer_approved"
@@ -425,7 +425,7 @@ class NormRulePack:
     norm_edition_date: str | None = None
     """Pack-level edition/effective date string."""
     customer_approval_ref: str | None = None
-    """Jury-facing customer approval reference (mirrors approval_reference)."""
+    """Reviewer-facing customer approval reference (mirrors approval_reference)."""
 
 
 @dataclass(frozen=True)

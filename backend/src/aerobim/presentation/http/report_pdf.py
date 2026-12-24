@@ -1,8 +1,8 @@
-"""PDF rendering for report export (WP-R4: coverage map on first page).
+"""The report as a PDF: the page for a person first, the technical record after it.
 
-Uses ReportLab + a vendored OFL Liberation Sans TTF so Cyrillic findings are
-extractable. Not a custom Unicode PDF engine. Font is shipped in-tree; no
-runtime download. PyMuPDF stays optional ``pdf-agpl`` only.
+ReportLab draws it with the Liberation Sans font that ships with the program, so Russian
+text can be searched and copied and nothing is downloaded at run time. PyMuPDF is under
+AGPL and stays in the optional ``pdf-agpl`` extra.
 """
 
 from __future__ import annotations
@@ -12,12 +12,20 @@ from pathlib import Path
 from typing import Any
 from xml.sax.saxutils import escape
 
+from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import mm
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
-from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer
+from reportlab.platypus import (
+    PageBreak,
+    Paragraph,
+    SimpleDocTemplate,
+    Spacer,
+    Table,
+    TableStyle,
+)
 
 from aerobim.domain.executive_brief import executive_brief
 from aerobim.domain.finding_layer import (
@@ -29,6 +37,7 @@ from aerobim.domain.finding_layer import (
 )
 from aerobim.domain.remark_completeness import incomplete_marker
 from aerobim.domain.review_projection import review_partition_of
+from aerobim.presentation.http.report_front import FrontPage, checked_at, front_page
 from aerobim.presentation.http.report_html import (
     coverage_lines_for_export,
     issue_clause_label,
@@ -67,20 +76,98 @@ def _p(text: str, size: float = 9) -> Paragraph:
     return Paragraph(escape(text).replace("\n", "<br/>"), _style(size))
 
 
+_VERDICT_COLOURS = {
+    "pass": ("#d4edda", "#155724"),
+    "review-required": ("#fff3cd", "#664d03"),
+    "fail": ("#f8d7da", "#721c24"),
+}
+
+
+def _front_story(page: FrontPage, about: list[str]) -> list[Any]:
+    words = page.words
+    ground, ink = _VERDICT_COLOURS[page.css_class]
+    verdict = Table([[_p(page.verdict, 15)], [_p(page.lead, 10)]], colWidths=[174 * mm])
+    verdict.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor(ground)),
+                ("TEXTCOLOR", (0, 0), (-1, -1), colors.HexColor(ink)),
+                ("LEFTPADDING", (0, 0), (-1, -1), 8),
+            ]
+        )
+    )
+    story: list[Any] = [
+        _p(words.title, 16),
+        *(_p(line, 9) for line in about),
+        Spacer(1, 3 * mm),
+        verdict,
+        Spacer(1, 2 * mm),
+        _p(words.note, 9),
+    ]
+    if page.rows:
+        cells = [[_p(column, 9) for column in words.columns]]
+        for number, row in enumerate(page.rows, start=1):
+            kind = " · ".join(part for part in (row.severity, row.state) if part)
+            place = "\n".join(part for part in (row.element, row.guid) if part)
+            cells.append(
+                [
+                    _p(str(number), 9),
+                    _p(f"{row.essence}\n{kind}", 9),
+                    _p(row.basis or "—", 9),
+                    _p(place or "—", 8),
+                ]
+            )
+        widths = [8 * mm, 66 * mm, 62 * mm, 38 * mm]
+        table = Table(cells, colWidths=widths, repeatRows=1)
+        table.setStyle(
+            TableStyle(
+                [
+                    ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#bbbbbb")),
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#f0f0f0")),
+                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ]
+            )
+        )
+        heading = f"{words.mismatches} ({len(page.rows)})"
+        story += [Spacer(1, 4 * mm), _p(heading, 12), Spacer(1, 1 * mm), table]
+    for heading, lines in (
+        (words.compared, page.compared),
+        (words.for_a_person, page.for_a_person),
+        (words.not_run, page.not_run),
+        (words.beyond, page.beyond),
+    ):
+        if lines:
+            story += [Spacer(1, 4 * mm), _p(heading, 12)]
+            story += [_p(f"• {line}".replace("\n", "\n    "), 9) for line in lines]
+    story += [_p(line, 9) for line in page.remarks]
+    return story
+
+
 def render_report_pdf_bytes(
     report_id: str,
     data: dict[str, Any],
     *,
     locale: str = "ru",
 ) -> bytes:
-    """Build a PDF; page 1 starts with the executive brief, then the coverage map."""
+    """Page 1 is for a person; the brief, the coverage map and all records follow."""
 
     normalized = "en" if str(locale).strip().lower().startswith("en") else "ru"
     summary: dict[str, Any] = data.get("summary") or {}
     status, _status_class = summary_headline(summary)
     labels = layer_labels(normalized)
     tz_labels = tz_section_labels(normalized)
+    page = front_page(data, locale=normalized)
+    moment = checked_at(data, locale=normalized)
+    about = [f"{page.words.checked_at}: {moment}"] if moment else []
+    about.append(f"{page.words.report}: {report_id}")
+    if data.get("project_name"):
+        about.insert(0, f"{page.words.package}: {data['project_name']}")
     story: list[Any] = [
+        *_front_story(page, about),
+        PageBreak(),
+        _p(page.words.technical, 14),
+        _p(page.words.technical_note),
+        Spacer(1, 3 * mm),
         _p(f"AeroBIM Validation Report {report_id}", 12),
         _p(f"Outcome: {status}"),
         _p(

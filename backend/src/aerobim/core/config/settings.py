@@ -132,7 +132,7 @@ def _read_llm_advisory_enabled() -> bool:
     """Prefer AEROBIM_LLM_ADVISORY_ENABLED; keep AEROBIM_LLM_LOCAL_ENABLED as alias.
 
     Name ``LOCAL`` contradicted cloud Studio / egress use. Prefer ADVISORY;
-    LOCAL remains until end of KT#3 (remove after 2026-09-21), then delete.
+    LOCAL is deprecated (scheduled removal after 2026-09-21).
     """
 
     if os.getenv("AEROBIM_LLM_ADVISORY_ENABLED") is not None:
@@ -140,7 +140,7 @@ def _read_llm_advisory_enabled() -> bool:
     return _read_bool("AEROBIM_LLM_LOCAL_ENABLED", False)
 
 
-# End of TechLab KT#3 window (3–21 Sep 2026). Delete LOCAL env alias after this date.
+# Deprecated LOCAL env alias: scheduled for removal after this date.
 _LLM_LOCAL_ALIAS_REMOVE_AFTER = "2026-09-21"
 
 
@@ -151,7 +151,7 @@ def _warn_deprecated_llm_local_alias() -> None:
         return
     logging.getLogger(__name__).warning(
         "AEROBIM_LLM_LOCAL_ENABLED is deprecated; use AEROBIM_LLM_ADVISORY_ENABLED. "
-        "Alias will be removed after KT#3 (target %s). "
+        "Alias is scheduled for removal (target %s). "
         "Scripts and docs still on LOCAL will silently diverge.",
         _LLM_LOCAL_ALIAS_REMOVE_AFTER,
     )
@@ -354,7 +354,7 @@ class Settings:
     cross_doc_contradiction_severity: str = "warning"
     """Severity for cross-document contradictions: ``error`` | ``warning`` | ``info``."""
     priority_profile: str = "default"
-    """Reviewer priority profile: ``default`` or ``pilot`` (TechLab fire/cross-doc boost)."""
+    """Reviewer priority profile: ``default`` or ``pilot`` (fire/cross-doc boost)."""
     db_url: str | None = None
     postgres_apply_ddl: bool = True
     """When true (pilot default), PostgresAuditStore runs create_all and the column ALTERs at boot.

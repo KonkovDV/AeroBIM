@@ -11,7 +11,7 @@ appointing-party signed IDS. Signed OOS does not close RT-003.
 ``PrecisionClaim.publishable`` stays false. MEP delivered is not claimed.
 CDE T2 stays ``NOT_VERIFIED``.
 
-KT#2 frozen handoff pins (August 2026) remain historical ``NO_GO`` snapshots.
+Frozen August 2026 handoff pins remain historical ``NO_GO`` snapshots.
 """
 
 from __future__ import annotations

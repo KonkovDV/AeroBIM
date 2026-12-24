@@ -9,7 +9,7 @@ import CoverageMapPanel from "../../components/CoverageMapPanel";
 import CapabilityHonestyPanel from "../../components/CapabilityHonestyPanel";
 import ProvenancePanel from "../../components/ProvenancePanel";
 import DrawingEvidencePanel from "../../components/DrawingEvidencePanel";
-import VerticalSliceKt2 from "../../components/VerticalSliceKt2";
+import VerticalSlice from "../../components/VerticalSlice";
 import FindingListPanel from "../findings/FindingListPanel";
 import RemarkCardPanel from "../findings/RemarkCardPanel";
 import ExportActionsBar from "../export/ExportActionsBar";
@@ -340,7 +340,7 @@ export default function ExpertWorkplace({
 
       {showExportExtras && selectedReport ? (
         <div className="export-preview" data-testid="export-preview">
-          <VerticalSliceKt2 report={selectedReport} issue={activeIssue} />
+          <VerticalSlice report={selectedReport} issue={activeIssue} />
           <CapabilityHonestyPanel
             capabilities={selectedReport.capabilities}
             divergences={selectedReport.divergences}

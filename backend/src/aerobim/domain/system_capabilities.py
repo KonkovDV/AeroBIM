@@ -158,7 +158,7 @@ def build_auth_bff_capability() -> dict[str, object]:
 
     return {
         "status": "NOT_IMPLEMENTED",
-        "design": "docs/security/PILOT_THREAT_MODEL_2026_07.md",
+        "design": "docs/security.md",
         "dev_proxy": "Vite loopback Authorization inject only",
         "phase_2_stubs": "login/callback/logout with CSRF state (no production session)",
         "phase_2_5_pkce": (
@@ -202,7 +202,7 @@ def build_four_direction_contracts() -> list[dict[str, Any]]:
             dependencies=["CadModelIngestor"],
             evidence_refs=[
                 "STUB-ODA-CAD-001",
-                "docs/pilot/FOUR_DIRECTION_GAP_ANALYSIS_2026_07_24.md",
+                "CLAIMS_REGISTRY.md",
             ],
         ),
         capability_contract(
@@ -221,8 +221,7 @@ def build_four_direction_contracts() -> list[dict[str, Any]]:
             ),
             dependencies=["CadModelIngestor"],
             evidence_refs=[
-                "docs/tz/NATIVE_AUTODESK_INGEST_BOUNDARY_2026.md",
-                "docs/quality/FORMAT_INGEST_TRIAGE_2026_09.md",
+                "CLAIMS_REGISTRY.md",
             ],
         ),
         capability_contract(
@@ -256,7 +255,7 @@ def build_four_direction_contracts() -> list[dict[str, Any]]:
             reason="Hard IFC clash via optional ifcclash when configured",
             claim_boundary="Geometric hard clash ≠ full MEP system-aware clash",
             dependencies=["IfcClashDetector"],
-            evidence_refs=["docs/capability-claim-matrix-2026.md"],
+            evidence_refs=["CLAIMS_REGISTRY.md"],
         ),
         capability_contract(
             capability="mep_system_graph",
@@ -295,7 +294,7 @@ def build_four_direction_contracts() -> list[dict[str, Any]]:
             affects_pass=True,
             reason="Service / maintenance envelope checks not implemented",
             claim_boundary="Roadmap after RT-003",
-            evidence_refs=["docs/capability-claim-matrix-2026.md"],
+            evidence_refs=["CLAIMS_REGISTRY.md"],
         ),
         capability_contract(
             capability="calculation_match",
@@ -339,7 +338,6 @@ def build_four_direction_contracts() -> list[dict[str, Any]]:
             dependencies=["IfcSpaceInventory"],
             evidence_refs=[
                 "backend/src/aerobim/infrastructure/adapters/ifc_space_inventory.py",
-                "docs/evidence/deep-study-carrier-facts-2026-08.md",
             ],
         ),
         capability_contract(
@@ -358,7 +356,7 @@ def build_four_direction_contracts() -> list[dict[str, Any]]:
             affects_pass=False,
             reason="T1 structural handoff evidenced",
             claim_boundary="Structural ZIP ≠ CDE interoperable",
-            evidence_refs=["docs/architecture/BCF_EVIDENCE_LADDER_T0_T4_2026_07.md"],
+            evidence_refs=["CLAIMS_REGISTRY.md"],
         ),
         capability_contract(
             capability="bcf_cde_t2_import",
@@ -432,7 +430,7 @@ def build_system_capabilities_payload() -> dict[str, object]:
             ),
             "bcf_cde": (
                 "BCF ZIP structural AVAILABLE (T0/T1); CDE import NOT_VERIFIED (T2) — "
-                "docs/architecture/BCF_EVIDENCE_LADDER_T0_T4_2026_07.md"
+                "CLAIMS_REGISTRY.md"
             ),
             "llm_advisory": (
                 "Advisory-only hybrid contour; cannot set summary.passed / outcome; "
@@ -541,7 +539,7 @@ def build_system_capabilities_payload() -> dict[str, object]:
             ),
             (
                 "auth_bff remains NOT_IMPLEMENTED until POST-05 phases 2–3 ship; "
-                "see docs/security/PILOT_THREAT_MODEL_2026_07.md."
+                "see docs/security.md."
             ),
             (
                 "direction_contracts use unified status vocabulary; "

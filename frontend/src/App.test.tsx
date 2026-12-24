@@ -1137,8 +1137,6 @@ describe("App", () => {
     seeded.project_name = "Git walls fixture";
     seedDemoFixtureMock.mockResolvedValue({
       fixture: true,
-      checkpoint: "GO",
-      closes_rt001: false,
       report_id: seeded.report_id,
       issue_count: seeded.issues.length,
       note: "Git fixture",

@@ -1,6 +1,6 @@
 """Product-path demo: IFC Acceptance Gate. Fail-loud. fixture_only. No new ports.
 
-Primary KT#2 sell: IFC + IDS/rule pack → evidence-backed findings → HTML/JSON/BCF.
+Primary demo: IFC + IDS/rule pack → evidence-backed findings → HTML/JSON/BCF.
 PDF overlay is a P1 modality (`run_demo_vertical_slice`), not this command.
 """
 

@@ -10,7 +10,7 @@ requires-python = ">=3.12"
 # MIT covers AeroBIM's OWN code only; third-party components keep their own
 # licenses. Core PDF path is permissive (pypdfium2 / pdfminer.six); optional
 # ``pdf-agpl`` may still pull PyMuPDF (AGPL/Artifex dual, LIC-001). SSOT:
-# audit/dependency_license_inventory.json + docs/license-policy-2026.md.
+# audit/dependency_license_inventory.json + docs/licenses.md.
 license = { text = "MIT" }
 classifiers = [
   "License :: OSI Approved :: MIT License",
@@ -50,7 +50,7 @@ aerobim-evaluate-ifc-qa = "aerobim.tools.evaluate_ifc_qa:main"
 aerobim-check-markdown-links = "aerobim.tools.check_markdown_links:main"
 aerobim-build-detection-labels = "aerobim.tools.build_detection_labels:main"
 aerobim-run-demo-path = "aerobim.tools.run_demo_path:main"
-aerobim-run-kt3-without-customer = "aerobim.tools.run_kt3_without_customer:main"
+aerobim-run-fixture-demo = "aerobim.tools.run_fixture_demo:main"
 aerobim-review-shell = "aerobim.tools.run_review_stand:main"
 aerobim-measure-adjudicator-agreement = "aerobim.tools.measure_adjudicator_agreement:main"
 aerobim-emit-package-source-hash-chain = "aerobim.tools.emit_package_source_hash_chain:main"

@@ -26,16 +26,11 @@ Version = tuple[int, int, int]
 
 _STALE_DOC_FILES = (
     "README.md",
-    "README.ru.md",
+    "README.en.md",
     "frontend/README.md",
     "start.sh",
     "start.bat",
-    "start.ps1",
-    "deploy/demo/setup-demo.sh",
-    "deploy/demo/setup-demo.ps1",
-    "deploy/demo/setup-demo.bat",
-    "deploy/demo/README.md",
-    "docs/demo-deployment-2026.md",
+    "docs/install.md",
     ".devcontainer/README.md",
 )
 

@@ -163,7 +163,6 @@ CONTOUR_PORTS: dict[Contour, tuple[str, ...]] = {
         "LogicConsistencyAnalyzer",
     ),
     Contour.AI_ADVISORY: (
-        "IdsAssistDraftPort",
         "AdvisoryTextAssist",  # reserved; LLM assist never writes summary.passed
         "RequirementToIdsCompiler",
         "RequirementInterpreterPort",

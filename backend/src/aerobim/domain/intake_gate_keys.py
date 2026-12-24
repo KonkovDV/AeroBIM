@@ -1,4 +1,4 @@
-"""Canonical intake-gate key names. Domain-owned so KT#3 packing does not import application."""
+"""Canonical intake-gate key names. Domain-owned so pack assembly does not import application."""
 
 from __future__ import annotations
 

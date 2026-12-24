@@ -1,0 +1,166 @@
+{
+  "about": "Собирает scripts/build_evidence.py. Руками не править.",
+  "tests": {
+    "backend": 3870,
+    "frontend": 443
+  },
+  "planted_errors": {
+    "source": "docs/evidence/planted-errors.json",
+    "first_run": {
+      "pairs": 264,
+      "named": {
+        "count": 170,
+        "of": 264,
+        "share": 0.6439,
+        "low": 0.5845,
+        "high": 0.6993
+      },
+      "wordings_named": {
+        "count": 27,
+        "of": 42,
+        "share": 0.6429,
+        "low": 0.4917,
+        "high": 0.7701
+      },
+      "said_not_checked": {
+        "count": 90,
+        "of": 264,
+        "share": 0.3409,
+        "low": 0.2864,
+        "high": 0.4
+      },
+      "passed_with_error": {
+        "count": 0,
+        "of": 264,
+        "share": 0.0,
+        "low": 0.0,
+        "high": 0.0143
+      },
+      "false_alarm": {
+        "count": 6,
+        "of": 264,
+        "share": 0.0227,
+        "low": 0.0105,
+        "high": 0.0487
+      }
+    },
+    "held_out": {
+      "pairs": 264,
+      "named": {
+        "count": 258,
+        "of": 264,
+        "share": 0.9773,
+        "low": 0.9513,
+        "high": 0.9895
+      },
+      "wordings_named": {
+        "count": 41,
+        "of": 42,
+        "share": 0.9762,
+        "low": 0.8768,
+        "high": 0.9958
+      },
+      "said_not_checked": {
+        "count": 6,
+        "of": 264,
+        "share": 0.0227,
+        "low": 0.0105,
+        "high": 0.0487
+      },
+      "passed_with_error": {
+        "count": 0,
+        "of": 264,
+        "share": 0.0,
+        "low": 0.0,
+        "high": 0.0143
+      },
+      "false_alarm": {
+        "count": 0,
+        "of": 264,
+        "share": 0.0,
+        "low": 0.0,
+        "high": 0.0143
+      }
+    },
+    "working": {
+      "pairs": 264,
+      "named": {
+        "count": 264,
+        "of": 264,
+        "share": 1.0,
+        "low": 0.9857,
+        "high": 1.0
+      },
+      "wordings_named": {
+        "count": 42,
+        "of": 42,
+        "share": 1.0,
+        "low": 0.9162,
+        "high": 1.0
+      },
+      "said_not_checked": {
+        "count": 0,
+        "of": 264,
+        "share": 0.0,
+        "low": 0.0,
+        "high": 0.0143
+      },
+      "passed_with_error": {
+        "count": 0,
+        "of": 264,
+        "share": 0.0,
+        "low": 0.0,
+        "high": 0.0143
+      },
+      "false_alarm": {
+        "count": 0,
+        "of": 264,
+        "share": 0.0,
+        "low": 0.0,
+        "high": 0.0143
+      }
+    }
+  },
+  "teaching_house": {
+    "source": "samples/packages/house-with-errors.json",
+    "planted": 7
+  },
+  "norm_sentences": {
+    "source": "samples/benchmarks/norm-sentences.json",
+    "count": 77,
+    "wrong_demands": 0
+  },
+  "model_mutants": {
+    "source": "docs/evidence/defect-injection-recall-run-latest.json",
+    "noticed": 10,
+    "of": 10,
+    "low": 0.7225
+  },
+  "expertise_rules": {
+    "moscow_region": {
+      "files": 24,
+      "specifications": 389
+    },
+    "saint_petersburg": {
+      "files": 22,
+      "specifications": 356
+    },
+    "moscow_agr_files": 4
+  },
+  "student_models": {
+    "source": "docs/evidence/open-ifc-stress-2026-08.json",
+    "files": 224,
+    "opened": 223,
+    "gigabytes": 3.3
+  },
+  "program": {
+    "rule_ids": 152,
+    "checks": 19,
+    "architecture": {
+      "public_domain_protocols": 51,
+      "adapter_modules": 82,
+      "di_tokens": 67
+    },
+    "schema": "1.4.0"
+  }
+}

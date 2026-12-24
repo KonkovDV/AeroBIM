@@ -591,7 +591,7 @@ def main() -> None:
     parser.add_argument(
         "--pack",
         type=Path,
-        default=repo_root() / "samples" / "benchmarks" / "project-package-techlab-demo.json",
+        default=repo_root() / "samples" / "benchmarks" / "project-package-demo.json",
         help="Benchmark pack JSON (repo-relative paths)",
     )
     parser.add_argument(

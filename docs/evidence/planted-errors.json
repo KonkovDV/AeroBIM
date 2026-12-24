@@ -1,0 +1,410 @@
+{
+  "artifact_type": "planted_errors",
+  "schema_version": "1.0.0",
+  "command": "python -m aerobim.tools.planted_errors",
+  "seed": 20261224,
+  "pairs_per_cell": 12,
+  "wordings": "samples/benchmarks/planted-errors/wordings.json",
+  "wordings_sha256": "eec59f14b6ae84d0e576ad12bd82d27383dbc01cda4463fc40f0f249bcc65caf",
+  "corpus": "synthetic",
+  "customer_data": false,
+  "held_out_first_run": {
+    "note": "Первый прогон отложенного набора: программа ещё не видела этих формулировок. После него промахи разобрали и исправили, поэтому сегодняшний итог по этому набору выше и уже не годится для оценки новых формулировок.",
+    "date": "2026-12-24",
+    "seed": 20261224,
+    "pairs_per_cell": 12,
+    "pairs": 264,
+    "named": {
+      "count": 170,
+      "of": 264,
+      "share": 0.6439,
+      "low": 0.5845,
+      "high": 0.6993
+    },
+    "wordings_named": {
+      "count": 27,
+      "of": 42,
+      "share": 0.6429,
+      "low": 0.4917,
+      "high": 0.7701
+    },
+    "said_not_checked": {
+      "count": 90,
+      "of": 264,
+      "share": 0.3409,
+      "low": 0.2864,
+      "high": 0.4
+    },
+    "silent": {
+      "count": 0,
+      "of": 264,
+      "share": 0.0,
+      "low": 0.0,
+      "high": 0.0143
+    },
+    "passed_with_error": {
+      "count": 0,
+      "of": 264,
+      "share": 0.0,
+      "low": 0.0,
+      "high": 0.0143
+    },
+    "false_alarm": {
+      "count": 6,
+      "of": 264,
+      "share": 0.0227,
+      "low": 0.0105,
+      "high": 0.0487
+    },
+    "by_kind": {
+      "толщина стены": {
+        "count": 32,
+        "of": 60
+      },
+      "площадь помещения": {
+        "count": 40,
+        "of": 48
+      },
+      "число дверей и окон": {
+        "count": 32,
+        "of": 48
+      },
+      "предел огнестойкости": {
+        "count": 18,
+        "of": 36
+      },
+      "ширина двери": {
+        "count": 24,
+        "of": 36
+      },
+      "теплозащита стены": {
+        "count": 24,
+        "of": 36
+      }
+    }
+  },
+  "sets": {
+    "working": {
+      "pairs": 264,
+      "packages": 528,
+      "named": {
+        "count": 264,
+        "of": 264,
+        "share": 1.0,
+        "low": 0.9857,
+        "high": 1.0
+      },
+      "wordings_named": {
+        "count": 42,
+        "of": 42,
+        "share": 1.0,
+        "low": 0.9162,
+        "high": 1.0
+      },
+      "said_not_checked": {
+        "count": 0,
+        "of": 264,
+        "share": 0.0,
+        "low": 0.0,
+        "high": 0.0143
+      },
+      "silent": {
+        "count": 0,
+        "of": 264,
+        "share": 0.0,
+        "low": 0.0,
+        "high": 0.0143
+      },
+      "passed_with_error": {
+        "count": 0,
+        "of": 264,
+        "share": 0.0,
+        "low": 0.0,
+        "high": 0.0143
+      },
+      "false_alarm": {
+        "count": 0,
+        "of": 264,
+        "share": 0.0,
+        "low": 0.0,
+        "high": 0.0143
+      },
+      "extra_remarks": 0,
+      "by_kind": {
+        "толщина стены": {
+          "count": 60,
+          "of": 60,
+          "share": 1.0,
+          "low": 0.9398,
+          "high": 1.0
+        },
+        "площадь помещения": {
+          "count": 48,
+          "of": 48,
+          "share": 1.0,
+          "low": 0.9259,
+          "high": 1.0
+        },
+        "число дверей и окон": {
+          "count": 48,
+          "of": 48,
+          "share": 1.0,
+          "low": 0.9259,
+          "high": 1.0
+        },
+        "предел огнестойкости": {
+          "count": 36,
+          "of": 36,
+          "share": 1.0,
+          "low": 0.9036,
+          "high": 1.0
+        },
+        "ширина двери": {
+          "count": 36,
+          "of": 36,
+          "share": 1.0,
+          "low": 0.9036,
+          "high": 1.0
+        },
+        "теплозащита стены": {
+          "count": 36,
+          "of": 36,
+          "share": 1.0,
+          "low": 0.9036,
+          "high": 1.0
+        }
+      },
+      "by_file": {
+        "Excel": {
+          "count": 36,
+          "of": 36,
+          "share": 1.0,
+          "low": 0.9036,
+          "high": 1.0
+        },
+        "Word": {
+          "count": 72,
+          "of": 72,
+          "share": 1.0,
+          "low": 0.9493,
+          "high": 1.0
+        },
+        "CSV": {
+          "count": 36,
+          "of": 36,
+          "share": 1.0,
+          "low": 0.9036,
+          "high": 1.0
+        },
+        "PDF": {
+          "count": 72,
+          "of": 72,
+          "share": 1.0,
+          "low": 0.9493,
+          "high": 1.0
+        },
+        "выноска на листе": {
+          "count": 12,
+          "of": 12,
+          "share": 1.0,
+          "low": 0.7575,
+          "high": 1.0
+        },
+        "TXT": {
+          "count": 36,
+          "of": 36,
+          "share": 1.0,
+          "low": 0.9036,
+          "high": 1.0
+        }
+      },
+      "missed": [],
+      "false_alarms": []
+    },
+    "held_out": {
+      "pairs": 264,
+      "packages": 528,
+      "named": {
+        "count": 258,
+        "of": 264,
+        "share": 0.9773,
+        "low": 0.9513,
+        "high": 0.9895
+      },
+      "wordings_named": {
+        "count": 41,
+        "of": 42,
+        "share": 0.9762,
+        "low": 0.8768,
+        "high": 0.9958
+      },
+      "said_not_checked": {
+        "count": 6,
+        "of": 264,
+        "share": 0.0227,
+        "low": 0.0105,
+        "high": 0.0487
+      },
+      "silent": {
+        "count": 0,
+        "of": 264,
+        "share": 0.0,
+        "low": 0.0,
+        "high": 0.0143
+      },
+      "passed_with_error": {
+        "count": 0,
+        "of": 264,
+        "share": 0.0,
+        "low": 0.0,
+        "high": 0.0143
+      },
+      "false_alarm": {
+        "count": 0,
+        "of": 264,
+        "share": 0.0,
+        "low": 0.0,
+        "high": 0.0143
+      },
+      "extra_remarks": 0,
+      "by_kind": {
+        "толщина стены": {
+          "count": 60,
+          "of": 60,
+          "share": 1.0,
+          "low": 0.9398,
+          "high": 1.0
+        },
+        "площадь помещения": {
+          "count": 48,
+          "of": 48,
+          "share": 1.0,
+          "low": 0.9259,
+          "high": 1.0
+        },
+        "число дверей и окон": {
+          "count": 48,
+          "of": 48,
+          "share": 1.0,
+          "low": 0.9259,
+          "high": 1.0
+        },
+        "предел огнестойкости": {
+          "count": 36,
+          "of": 36,
+          "share": 1.0,
+          "low": 0.9036,
+          "high": 1.0
+        },
+        "ширина двери": {
+          "count": 30,
+          "of": 36,
+          "share": 0.8333,
+          "low": 0.6811,
+          "high": 0.9213
+        },
+        "теплозащита стены": {
+          "count": 36,
+          "of": 36,
+          "share": 1.0,
+          "low": 0.9036,
+          "high": 1.0
+        }
+      },
+      "by_file": {
+        "Excel": {
+          "count": 36,
+          "of": 36,
+          "share": 1.0,
+          "low": 0.9036,
+          "high": 1.0
+        },
+        "Word": {
+          "count": 70,
+          "of": 72,
+          "share": 0.9722,
+          "low": 0.9043,
+          "high": 0.9923
+        },
+        "CSV": {
+          "count": 36,
+          "of": 36,
+          "share": 1.0,
+          "low": 0.9036,
+          "high": 1.0
+        },
+        "PDF": {
+          "count": 70,
+          "of": 72,
+          "share": 0.9722,
+          "low": 0.9043,
+          "high": 0.9923
+        },
+        "выноска на листе": {
+          "count": 12,
+          "of": 12,
+          "share": 1.0,
+          "low": 0.7575,
+          "high": 1.0
+        },
+        "TXT": {
+          "count": 34,
+          "of": 36,
+          "share": 0.9444,
+          "low": 0.8186,
+          "high": 0.9846
+        }
+      },
+      "missed": [
+        {
+          "case": "held_out-16-05",
+          "kind": "ширина двери",
+          "file": "Word",
+          "outcome": "blocked",
+          "said_not_checked": true
+        },
+        {
+          "case": "held_out-17-05",
+          "kind": "ширина двери",
+          "file": "PDF",
+          "outcome": "blocked",
+          "said_not_checked": true
+        },
+        {
+          "case": "held_out-18-05",
+          "kind": "ширина двери",
+          "file": "TXT",
+          "outcome": "blocked",
+          "said_not_checked": true
+        },
+        {
+          "case": "held_out-16-11",
+          "kind": "ширина двери",
+          "file": "Word",
+          "outcome": "blocked",
+          "said_not_checked": true
+        },
+        {
+          "case": "held_out-17-11",
+          "kind": "ширина двери",
+          "file": "PDF",
+          "outcome": "blocked",
+          "said_not_checked": true
+        },
+        {
+          "case": "held_out-18-11",
+          "kind": "ширина двери",
+          "file": "TXT",
+          "outcome": "blocked",
+          "said_not_checked": true
+        }
+      ],
+      "false_alarms": []
+    }
+  },
+  "limits": [
+    "Комплекты учебные, фразы и заголовки составлены авторами.",
+    "Доли нельзя переносить на проекты заказчиков.",
+    "Проверяются шесть видов расхождений, а не все ошибки проекта."
+  ]
+}

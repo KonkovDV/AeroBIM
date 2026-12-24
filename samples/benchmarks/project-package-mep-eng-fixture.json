@@ -7,7 +7,7 @@
   "discipline": "mep",
   "request": {
     "ifc_path": "samples/mep/hvac-sprinkler-systems.ifc",
-    "requirement_path": "samples/requirements/techlab-demo-rules.txt",
+    "requirement_path": "samples/requirements/demo-package-rules.txt",
     "mep_federated_scope_path": "samples/mep/federated-scope-verified-fixture.json"
   },
   "runtime": {

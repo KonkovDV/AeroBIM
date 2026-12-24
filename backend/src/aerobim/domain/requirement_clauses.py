@@ -35,6 +35,7 @@ class ClauseQuantity(StrEnum):
     FIRE_RATING = "fire-rating"
     CONCRETE_CLASS = "concrete"
     THERMAL_RESISTANCE = "thermal"
+    THERMAL_TRANSMITTANCE = "transmittance"
 
 
 class Trait(StrEnum):
@@ -69,6 +70,8 @@ class RequirementClause:
     """The value as it is written: «200 мм», «REI 60»."""
     plain: bool = False
     """The sentence gives a bare value: neither «не менее» nor «не более»."""
+    clear: bool = False
+    """The size is asked for «в свету», and a model holds the size of the frame."""
     number: float | None = None
     """Metres, square metres, m²·K/W or the class of concrete."""
     rating: FireRating | None = None
@@ -87,6 +90,7 @@ _UNIT_OF = {
     ClauseQuantity.HEIGHT: "length",
     ClauseQuantity.WIDTH: "length",
     ClauseQuantity.THERMAL_RESISTANCE: "resistance",
+    ClauseQuantity.THERMAL_TRANSMITTANCE: "transmittance",
 }
 _BUILT = frozenset({ElementKind.WALL, ElementKind.SLAB, ElementKind.COLUMN, ElementKind.BEAM})
 _OPENINGS = frozenset({ElementKind.DOOR, ElementKind.WINDOW})
@@ -98,6 +102,7 @@ ALLOWED_KINDS: dict[ClauseQuantity, frozenset[ElementKind]] = {
     ClauseQuantity.FIRE_RATING: _BUILT | _OPENINGS,
     ClauseQuantity.CONCRETE_CLASS: _BUILT,
     ClauseQuantity.THERMAL_RESISTANCE: frozenset({ElementKind.WALL, ElementKind.WINDOW}),
+    ClauseQuantity.THERMAL_TRANSMITTANCE: frozenset({ElementKind.WALL, ElementKind.WINDOW}),
 }
 GRADES = frozenset({ClauseQuantity.FIRE_RATING, ClauseQuantity.CONCRETE_CLASS})
 _TRAIT_KINDS = {
@@ -112,6 +117,7 @@ _TRAIT_KINDS = {
 _NUMBER = r"\d+(?:[  ]\d{3})*(?:[.,]\d+)?"
 _UNITS = (
     ("resistance", r"\(?\s*(?:м|m)2\s*[·•*∙⋅.xх×]?\s*(?:°\s*)?[скkc]\s*\)?\s*/\s*(?:вт|w)"),
+    ("transmittance", r"(?:вт|w)\s*/\s*\(?\s*(?:м|m)2\s*[·•*∙⋅.xх×]?\s*(?:°\s*)?[скkc]\s*\)?"),
     ("area", r"кв\.?\s?м(?:етр\w*)?|м2|m2|sqm"),
     ("mm", r"мм|mm|миллиметр\w*"),
     ("cm", r"см|cm|сантиметр\w*"),
@@ -131,8 +137,13 @@ _LEXICON: tuple[tuple[str, str], ...] = (
     ("fire", r"(?:r[eе]iw?s?|[eе]iw?s?|r[eе]|[eе]|r)\s?-?\s?\d{2,3}(?![\d.,]*\d)"),
     ("concrete", r"[bв]\s?\d{1,3}(?:[.,]\d)?|l?[cс]\d{1,2}/\d{1,3}"),
     ("number", rf"(?P<n>{_NUMBER})\s*(?:{_VALUE})(?!\w)"),
-    ("q_thermal", r"(?:приведенн\w+\s+)?сопротивлени\w+\s+теплопередач\w+|r\s*(?==)"),
-    ("q_fire", r"(?:предел\w*\s+)?огнестойкост\w+|fire\s+(?:rating|resistance)"),
+    (
+        "q_thermal",
+        r"(?:приведенн\w+\s+)?сопротивлени\w+\s+теплопередач\w+"
+        r"|r[0oо](?:\s*(?:пр|тр|норм|усл))?|r(?=\s*(?:=|≥|>=|не\s+(?:менее|ниже)))",
+    ),
+    ("q_transmittance", r"коэффициент\w*\s+теплопередач\w+|u(?=\s*(?:=|≤|<=|не\s+(?:более|выше)))"),
+    ("q_fire", r"(?:(?:предел|степен)\w*\s+)?огнестойкост\w+|fire\s+(?:rating|resistance)"),
     ("q_total", r"общ(?:ая|ей|ую)\s+площад\w+"),
     ("q_area", r"площад\w+|area"),
     ("q_thickness", r"толщин\w+|thickness"),
@@ -155,6 +166,10 @@ _LEXICON: tuple[tuple[str, str], ...] = (
         r"|не\s+(?:должн\w+\s+)?превыша\w+|до|(?:not|no)\s+(?:more|greater)\s+than"
         r"|at\s+most|maximum",
     ),
+    ("clear", r"в\s+свету"),
+    ("lt", r"(?:менее|меньше|ниже|тоньше|уже)(?:\s+чем)?"),
+    ("gt", r"(?:более|больше|выше|толще|шире)(?:\s+чем)?"),
+    ("ban", r"не\s+допуска\w+|недопустим\w+|запреща\w+|запрещен\w+"),
     ("ge", r"[≥]|>[=]"),
     ("le", r"[≤]|<[=]"),
     ("k_living", r"жил\w+\s+комнат\w*"),
@@ -181,8 +196,8 @@ _LEXICON: tuple[tuple[str, str], ...] = (
     ),
     ("k_partition", r"перегород\w+|partitions?"),
     ("k_wall", r"стен(?:а|ы|е|у|ой|ам|ами|ах)?|walls?|ifcwalls?"),
-    ("k_door", r"двер(?:ь|и|ей|ям|ями|ях|ью)|doors?|ifcdoors?"),
-    ("k_window", r"окн(?:о|а|у|ом|ам|ами|ах)|окон|windows?|ifcwindows?"),
+    ("k_door", r"дверн\w+\s+блок\w*|двер(?:ь|и|ей|ям|ями|ях|ью)|doors?|ifcdoors?"),
+    ("k_window", r"оконн\w+\s+блок\w*|окн(?:о|а|у|ом|ам|ами|ах)|окон|windows?|ifcwindows?"),
     ("k_column", r"колонн(?:а|ы|е|у|ой|ам|ами|ах)?|columns?|ifccolumns?"),
     ("k_beam", r"балк(?:а|и|е|у|ой|ам|ами|ах)|балок|beams?|ifcbeams?"),
     ("t_load-bearing", r"несущ(?:ая|ие|их|ей|им|ими|ую)|load-?bearing"),
@@ -195,6 +210,8 @@ _LEXICON: tuple[tuple[str, str], ...] = (
         "skip",
         r"должн[аоы]|должен|быть|имеют|имеет|иметь|составля\w+|принят\w+|принима\w+|следует"
         r"|необходимо|предусм\w+|предусматрив\w+|обеспеч\w+|выполн\w+|назнач\w+|требу\w+"
+        r"|примен\w+|марк(?:а|и|е|у|ой)|типа?|соответств\w+|фактическ\w+"
+        r"|ограждающ\w+\s+конструкц\w+"
         r"|равн(?:а|о|ы|ой|ым|ую)|величин\w+|значени\w+|класс\w*|кажд\w+|все|всех|любо\w+"
         r"|с|со|из|в|во|на|для|у|при\s+этом|чем|а"
         r"|must|shall|should|have|has|be|is|are|of|the|an?|in|for|with|all|each|every|than",
@@ -211,7 +228,7 @@ _TOKEN = re.compile(
 )
 _CLAUSE_NUMBER = re.compile(r"^\s*(?:[-•–—*]\s*)?(?:п\.\s*)?(?:\d+(?:\.\d+)+[.)]?|\d+[.)])\s+")
 _WORD_START = re.compile(r"\w")
-_SI = {"mm": 0.001, "cm": 0.01, "m": 1.0, "area": 1.0, "resistance": 1.0}
+_SI = {"mm": 0.001, "cm": 0.01, "m": 1.0}
 
 
 @dataclass(frozen=True)
@@ -264,6 +281,10 @@ class _Reader:
     waiting: bool = False
     """A quantity is named, and its value has not come yet."""
     operator: ComparisonOperator | None = None
+    clear: bool = False
+    against: bool = False
+    """«Менее 900 мм» is a demand only when the sentence forbids it."""
+    banned: bool = False
     joined: bool = False
     last: int = 0
     """How many clauses the latest value gave."""
@@ -272,12 +293,16 @@ class _Reader:
         for token in tokens:
             if token.name != "skip":
                 self._take(token)
-        if self.waiting or self.operator or self.traits or self.open_subject:
+        if self.waiting or self.operator or self.traits or self.open_subject or self.clear:
             raise _Unclear("a part of the sentence has no value")
+        if self.against is not self.banned:
+            raise _Unclear("it is not clear what is forbidden")
         return tuple(self.clauses)
 
     def _take(self, token: _Token) -> None:
         name = token.name
+        if name in {"ge", "le", "lt", "gt"}:
+            self._size_in_the_word(token.text)
         if name in {"and", "comma"}:
             self.joined = True
             return
@@ -289,6 +314,16 @@ class _Reader:
             self._quantity(name[2:])
         elif name in {"ge", "le"}:
             self._compare(name)
+        elif name in {"lt", "gt"}:
+            # «Двери уже 900 мм не допускаются» demands 900 mm and more.
+            if self.operator is not None:
+                raise _Unclear(name)
+            self._compare("ge" if name == "lt" else "le")
+            self.against = True
+        elif name == "ban":
+            self.banned = True
+        elif name == "clear":
+            self._in_the_clear()
         elif name == "more":
             self._or_more()
         elif name == "mark":
@@ -348,6 +383,17 @@ class _Reader:
         self.quantity = quantity
         self.waiting = True
 
+    def _size_in_the_word(self, text: str) -> None:
+        """«Стены не тоньше 200 мм» names the thickness without the word itself."""
+
+        quantity = next((_SIZE_WORDS[word] for word in text.split() if word in _SIZE_WORDS), None)
+        if quantity is None or self.waiting and self.quantity is quantity:
+            return
+        if self.waiting:
+            raise _Unclear(text)
+        self.quantity = quantity
+        self.waiting = True
+
     def _compare(self, name: str) -> None:
         operator = _OPERATORS[name]
         if self.operator not in (None, operator):
@@ -360,6 +406,16 @@ class _Reader:
         self.clauses[-self.last :] = [
             replace(clause, operator=ComparisonOperator.GREATER_OR_EQUAL, plain=False)
             for clause in self.clauses[-self.last :]
+        ]
+
+    def _in_the_clear(self) -> None:
+        if self.waiting:
+            self.clear = True
+            return
+        if not self.last or self.quantity not in _CLEAR_SIZES:
+            raise _Unclear("clear")
+        self.clauses[-self.last :] = [
+            replace(clause, clear=True) for clause in self.clauses[-self.last :]
         ]
 
     def _mark(self, text: str) -> None:
@@ -392,6 +448,10 @@ class _Reader:
             operator = ComparisonOperator.GREATER_OR_EQUAL
         if rating is not None and operator is not ComparisonOperator.GREATER_OR_EQUAL:
             raise _Unclear(token.text)
+        # A bare value of the heat protection is its limit: a warmer wall is no violation.
+        operator = operator or _HEAT_LIMITS.get(quantity)
+        if self.clear and quantity not in _CLEAR_SIZES:
+            raise _Unclear(token.text)
         for subject in self.subjects:
             if not self._makes_sense(subject, quantity):
                 raise _Unclear(token.text)
@@ -404,6 +464,7 @@ class _Reader:
                     operator=operator or ComparisonOperator.EQUALS,
                     written=_written(self.text, token.text),
                     plain=operator is None,
+                    clear=self.clear,
                     number=number,
                     rating=rating,
                 )
@@ -411,7 +472,7 @@ class _Reader:
         self.last = len(self.subjects)
         self.quantity = quantity
         self.operator = None
-        self.waiting = self.open_subject = False
+        self.waiting = self.open_subject = self.clear = False
 
     def _measure(self, token: _Token) -> tuple[ClauseQuantity, float | None, FireRating | None]:
         rating, number = None, token.number
@@ -426,13 +487,11 @@ class _Reader:
                 raise _Unclear(token.text)
             quantity = self.quantity
         else:
-            quantity = (
-                ClauseQuantity.AREA if token.unit == "area" else ClauseQuantity.THERMAL_RESISTANCE
-            )
+            quantity = _BY_UNIT[token.unit]
         if self.waiting and self.quantity is not quantity or (number is None and rating is None):
             raise _Unclear(token.text)
         if token.unit and number is not None:
-            number *= _SI[token.unit]
+            number *= _SI.get(token.unit, 1.0)
         return quantity, number, rating
 
     def _makes_sense(self, subject: ClauseSubject, quantity: ClauseQuantity) -> bool:
@@ -454,6 +513,23 @@ _QUANTITIES = {
     "fire": ClauseQuantity.FIRE_RATING,
     "concrete": ClauseQuantity.CONCRETE_CLASS,
     "thermal": ClauseQuantity.THERMAL_RESISTANCE,
+    "transmittance": ClauseQuantity.THERMAL_TRANSMITTANCE,
+}
+_BY_UNIT = {
+    "area": ClauseQuantity.AREA,
+    "resistance": ClauseQuantity.THERMAL_RESISTANCE,
+    "transmittance": ClauseQuantity.THERMAL_TRANSMITTANCE,
+}
+_SIZE_WORDS = {
+    "уже": ClauseQuantity.WIDTH,
+    "шире": ClauseQuantity.WIDTH,
+    "тоньше": ClauseQuantity.THICKNESS,
+    "толще": ClauseQuantity.THICKNESS,
+}
+_CLEAR_SIZES = frozenset({ClauseQuantity.WIDTH, ClauseQuantity.HEIGHT})
+_HEAT_LIMITS = {
+    ClauseQuantity.THERMAL_RESISTANCE: ComparisonOperator.GREATER_OR_EQUAL,
+    ClauseQuantity.THERMAL_TRANSMITTANCE: ComparisonOperator.LESS_OR_EQUAL,
 }
 _OPERATORS = {
     "ge": ComparisonOperator.GREATER_OR_EQUAL,
@@ -510,8 +586,10 @@ _PROPERTIES = {
     ClauseQuantity.FIRE_RATING: "FireRating",
     ClauseQuantity.CONCRETE_CLASS: "StrengthClass",
     ClauseQuantity.THERMAL_RESISTANCE: "ThermalTransmittance",
+    ClauseQuantity.THERMAL_TRANSMITTANCE: "ThermalTransmittance",
 }
-_COMMON_SET = frozenset({ClauseQuantity.FIRE_RATING, ClauseQuantity.THERMAL_RESISTANCE})
+_THERMAL = frozenset({ClauseQuantity.THERMAL_RESISTANCE, ClauseQuantity.THERMAL_TRANSMITTANCE})
+_COMMON_SET = _THERMAL | {ClauseQuantity.FIRE_RATING}
 _PLURAL = {
     ElementKind.WALL: "стены",
     ElementKind.SLAB: "плиты",
@@ -588,7 +666,7 @@ def requirement_of(
         ifc_entity=entity,
         rule_scope=(
             RuleScope.IFC_PROPERTY
-            if graded or clause.quantity is ClauseQuantity.THERMAL_RESISTANCE
+            if graded or clause.quantity in _THERMAL
             else RuleScope.IFC_QUANTITY
         ),
         target_ref=subject_words(clause.subject) or None,

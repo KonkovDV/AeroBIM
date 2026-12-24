@@ -25,8 +25,8 @@ _STEPS = """
 
 1) Scope freeze (kickoff memo): finding_class=clash, strata, dual adjudicators.
    Template: samples/benchmarks/detection-precision/labels-customer-protocol-template.json
-   Instruction: docs/pilot/EXPERT_LABELING_INSTRUCTION_2026.md
-   SSOT: docs/pilot/QUALITY_MEASUREMENT_PROTOCOL_2026_08.md
+   Instruction: docs/measurement.md
+   SSOT: docs/measurement.md
 
 2) Geometry (intersection, not MEP AABB claim):
    cd backend && pip install -e ".[clash]"

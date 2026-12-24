@@ -1,4 +1,4 @@
-"""Author the demo IFC with storey + one grid (jury spatial location).
+"""Author the demo IFC with storey + one grid (spatial location of findings).
 
 Reads ``samples/ifc/walls-multi-entity.ifc``, writes
 ``samples/ifc/walls-multi-entity-spatial.ifc`` keeping wall GUIDs and psets.

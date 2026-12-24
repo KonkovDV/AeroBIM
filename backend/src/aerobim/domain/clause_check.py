@@ -7,6 +7,7 @@ ask. Only the last one may count as passed.
 
 from __future__ import annotations
 
+import re
 from collections import defaultdict
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
@@ -43,6 +44,7 @@ from aerobim.domain.requirement_clauses import (
 RULE_CLAUSES_CHECKED = "AEROBIM-CLAUSE-CHECKED"
 RULE_CLAUSES_NOT_CHECKED = "AEROBIM-CLAUSE-NOT-CHECKED"
 
+_NUMBER = re.compile(r"\s*(?:п\.|пункт)?\s*(\d+(?:\.\d+)*)[.)]?\s+[^\W\d]")
 _MAX_GROUPS = 30
 _MAX_GUIDS = 50
 _MAX_LISTED = 6
@@ -66,6 +68,7 @@ _QUANTITIES = {
     ClauseQuantity.FIRE_RATING: ("предел огнестойкости", "не указан"),
     ClauseQuantity.CONCRETE_CLASS: ("класс бетона", "не указан"),
     ClauseQuantity.THERMAL_RESISTANCE: ("сопротивление теплопередаче", "не указано"),
+    ClauseQuantity.THERMAL_TRANSMITTANCE: ("коэффициент теплопередачи", "не указан"),
 }
 _TRAITS = {
     Trait.LOAD_BEARING: "несущие",
@@ -246,6 +249,8 @@ def _gaps(
     if without_value:
         written = [text for e in without_value if (text := _grade_text(e, clause))]
         what = f"в модели {absent} {noun}"
+        if clause.clear:
+            what = f"в модели есть только {noun} по коробке, размера в свету нет"
         if written:
             what = f"программа не разобрала {noun} в модели: {_listed(written)}"
         if len(without_value) < members or written:
@@ -272,7 +277,9 @@ def _finding(
     clause, first = item.clause, elements[0]
     shown = _shown(first, clause)
     needed = f"{'в документе ' if clause.plain else ''}{needed_text(clause)}"
-    parts = [f"{_subject(elements)}: {_QUANTITIES[clause.quantity][0]} {shown}, {needed}."]
+    frame, clear = (" по коробке", " в свету") if clause.clear else ("", "")
+    noun = _QUANTITIES[clause.quantity][0]
+    parts = [f"{_subject(elements)}: {noun}{frame} {shown}, {needed}{clear}."]
     if question:
         parts.append(_question(first, clause))
     parts.append(f"Пункт документа «{item.document}»: {quoted_clause(item)}.")
@@ -354,6 +361,8 @@ def _with_unit(value: float, clause: RequirementClause) -> str:
         return f"{_number(value)} м²"
     if clause.quantity is ClauseQuantity.THERMAL_RESISTANCE:
         return f"{_number(value)} м²·°С/Вт"
+    if clause.quantity is ClauseQuantity.THERMAL_TRANSMITTANCE:
+        return f"{_number(value, digits=3)} Вт/(м²·°С)"
     if clause.quantity is ClauseQuantity.THICKNESS or "мм" in clause.written:
         return f"{_number(value * 1000)} мм"
     return f"{_number(value, digits=3)} м"
@@ -381,6 +390,13 @@ def needed_text(clause: RequirementClause) -> str:
 def quoted_clause(item: DocumentClause) -> str:
     place = f" ({item.place})" if item.place else ""
     return f"«{item.clause.text.rstrip('.')}»{place}"
+
+
+def clause_number(item: DocumentClause) -> str:
+    """«п. 4.2» when the sentence carries its own number, otherwise its place in the file."""
+
+    number = _NUMBER.match(item.clause.text)
+    return f"п. {number[1]}" if number else item.place
 
 
 def clause_reference(item: DocumentClause) -> str:
@@ -416,8 +432,8 @@ def _issue(
         source_id=requirement.source,
         evidence_modality=requirement.evidence_modality,
         confidence=requirement.confidence,
-        norm_source=requirement.norm_source,
-        norm_clause=requirement.norm_clause,
+        norm_source=requirement.norm_source or item.document,
+        norm_clause=requirement.norm_clause or clause_number(item) or None,
         evidence_refs=(
             clause_reference(item),
             *(f"ifc:source:{source}" for source in sources),
@@ -489,6 +505,7 @@ __all__ = [
     "DocumentClause",
     "check_clauses",
     "clause_kinds",
+    "clause_number",
     "clause_reference",
     "expected_text",
     "needed_kinds",

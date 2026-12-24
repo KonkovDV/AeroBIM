@@ -8,8 +8,8 @@ Claim boundary: injected defects are a mutation test, not appointing-party accur
 not product accuracy >90%, not RT-001 closed. Checkpoint GO (regulatory_measurement_mvp; customer_go false).
 
 Recall CLI: ``python -m aerobim.tools.evaluate_injection_recall``.
-Spec: ``docs/evidence/DEFECT_INJECTION_RECALL_PLAN_2026_09.md``.
-Run record: ``docs/evidence/DEFECT_INJECTION_RECALL_RUN_2026_09.md``.
+Spec: ``docs/quality.md``.
+Run record: ``docs/quality.md``.
 
 Example::
 

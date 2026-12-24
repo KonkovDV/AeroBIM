@@ -764,15 +764,10 @@ export async function cancelAnalyzeJob(jobId: string): Promise<AnalyzeJobSnapsho
 
 export type DemoSeedFixtureResponse = {
   fixture: boolean;
-  checkpoint: string;
-  closes_rt001: boolean;
-  closes_rt002?: boolean;
-  closes_rt003?: boolean;
   note: string;
   report_id: string;
   issue_count: number;
   drawing_asset_id?: string | null;
-  finding_id?: string | null;
 };
 
 export type SystemCapabilitiesPayload = {

@@ -1,12 +1,6 @@
 /**
- * Call-path rehearsal: the 15.09 agenda button «Загрузить демонстрационный
- * комплект» runs POST /v1/demo/seed-fixture (git vertical-slice pack:
- * IFC + IDS + ТЗ + чертёж A-101 via AnalyzeProjectPackage). That report is
- * not the overlay fixture from seed_smoke_report. Overlay absence is
- * recorded, not treated as a defect of this track.
- *
- * Vite-dev only: the button is gated on import.meta.env.DEV. Production
- * builds 404 the route. Not a customer pack. Not product accuracy.
+ * Открывает страницу в браузере, нажимает «Загрузить учебный комплект» и снимает экран.
+ * Проверяет, что отчёт построен заново, а страница не ходит никуда, кроме этого компьютера.
  */
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -109,7 +103,7 @@ async function main() {
       consoleErrors,
       failedResponses,
       externalOrigins: network.externalOrigins,
-      note: "Git walls+IDS via POST /v1/demo/seed-fixture. Not the overlay fixture. Not a customer pack.",
+      note: "Учебный дом samples/packages/house-with-errors, не комплект заказчика.",
     };
     await writeFile(
       path.join(options.outputDir, "demo-seed-summary.json"),

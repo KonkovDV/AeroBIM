@@ -1,6 +1,6 @@
 """AGR exchange-shape checks (class 1). No new port.
 
-Moscow CIM AGR wording (TechLab brief 0.5, 14.08.2026): IFC4 ReferenceView,
+Moscow CIM AGR wording (public AGR requirements, 14.08.2026): IFC4 ReferenceView,
 IFC SPF, no IfcBuildingElementProxy, five-field filename, file ≤500 MB.
 
 This is NOT the moscow_agr profile: no УКЭП, no CRS, no MSSK.

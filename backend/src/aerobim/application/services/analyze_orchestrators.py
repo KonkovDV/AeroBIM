@@ -44,7 +44,7 @@ from aerobim.domain.advisory_remark_compose import finding_payload_from_issue
 from aerobim.domain.annotation_ifc_matching import AnnotationIfcLink, match_annotations_to_regions
 from aerobim.domain.clause_check import needed_kinds
 from aerobim.domain.detail_callout import missing_detail_callouts
-from aerobim.domain.document_intake import documents_block_outcome
+from aerobim.domain.document_intake import DocumentRole, documents_block_outcome
 from aerobim.domain.drawing_measure_disagree import disagreeing_drawing_measures
 from aerobim.domain.drawing_region_hitl import (
     issues_for_hitl_regions,
@@ -254,7 +254,12 @@ class IngestionOrchestrator:
         drawing_ingest = self._host._ingestion_service().ingest_drawing_sources(request)
         annotation_list = drawing_ingest.annotations
         region_list = drawing_ingest.regions
-        raster_annotation_count = drawing_ingest.raster_yield
+        # Marks read from the text of a sheet are a yield of the sheet too.
+        raster_annotation_count = drawing_ingest.raster_yield + sum(
+            len(document.facts) + len(document.callouts)
+            for document in extracted.documents
+            if document.role is DocumentRole.DRAWING
+        )
         cad_annotations, cad_capability, cad_issues = (
             self._host._ingestion_service().run_cad_ingest(request)
         )

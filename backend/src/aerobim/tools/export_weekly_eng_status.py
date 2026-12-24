@@ -1,11 +1,9 @@
-"""Export a weekly engineering status JSON (Task 7).
+"""Collect a weekly status of the program as JSON.
 
-Commercial funnel numbers are **never invented** here — they stay owner-only
-under ``.local/commercial-ops/``. This tool only aggregates public eng evidence:
-runtime baseline, architecture inventory, Exp B KR share, adjudication plan
-preview, and claim boundary.
-
-Claim boundary: engineering readiness only. Checkpoint GO (regulatory_measurement_mvp; customer_go false). Not customer SLA.
+It repeats what other files already prove: the test baseline, the size of the
+code base, how many findings an expert would have to label, and the memory limit
+for models. Numbers about customers are not public, so the tool only says whether
+the owner keeps such a log.
 """
 
 from __future__ import annotations
@@ -76,27 +74,19 @@ def _commercial_block(root: Path) -> dict[str, Any]:
 def _ifc_cache_ram_ceiling() -> dict[str, Any]:
     from aerobim.infrastructure.adapters.ifc_file_open import ifc_cache_ram_ceiling_payload
 
-    payload = ifc_cache_ram_ceiling_payload()
-    payload["cli"] = "python -m aerobim.tools.export_ifc_cache_ram_ceiling"
-    payload["evidence"] = "docs/evidence/ifc-cache-ram-ceiling-latest.json"
-    return payload
+    return ifc_cache_ram_ceiling_payload()
 
 
 def build_weekly_status(*, repo: Path | None = None) -> dict[str, Any]:
     root = repo or _repo_root()
     baseline = _load_json(root / "docs" / "evidence" / "runtime-baseline-latest.json") or {}
-    pnst_inv = _load_json(
-        root / "docs" / "evidence" / "pnst909-22-scenario-ids-inventory-latest.json"
-    )
-    pnst_rt = _load_json(root / "docs" / "evidence" / "pnst909-22-scenario-runtime-latest.json")
     return {
-        "schema_version": "1.3.0",
+        "schema_version": "2.0.0",
         "artifact_type": "aerobim_weekly_eng_status",
         "generated_at": datetime.now(tz=UTC).isoformat(),
         "claim_boundary": (
-            "Engineering weekly status only. No invented commercial funnel. "
-            "Checkpoint GO (regulatory_measurement_mvp; customer_go false) until RF PD+expertise corpus, the appointing party acceptance "
-            "profile, and measured federated MEP. Fixture != customer accuracy."
+            "Status of the program only. No invented commercial funnel. "
+            "Results on synthetic packages are not accuracy on customer projects."
         ),
         "checkpoint": CHECKPOINT,
         "rt_open": ["RT-001", "RT-002", "RT-003"],
@@ -108,43 +98,8 @@ def build_weekly_status(*, repo: Path | None = None) -> dict[str, Any]:
             "architecture_inventory": baseline.get("architecture_inventory"),
             "quality_gates": baseline.get("quality_gates"),
         },
-        "coverage_map": {
-            "source": "docs/evidence/EXPERIMENT_B_TYPICAL_REMARKS_KR_COVERAGE_2026_08.md",
-            "kr_detectable_share_approx": 0.167,
-            "kr_detectable_rows": ["#2", "#3", "#4", "#24"],
-            "kr_missing_attribute_rows": ["#9", "#10"],
-            "ar_recount": "docs/evidence/EXPERIMENT_B_AR_SPB_AMUR_RECOUNT_2026_08.md",
-            "claim_level": "AUTHOR_CLAIM_coverage_map_not_precision",
-        },
-        "pnst909_22_scenario_axis": {
-            "inventory": "docs/evidence/pnst909-22-scenario-ids-inventory-latest.json",
-            "runtime": "docs/evidence/pnst909-22-scenario-runtime-latest.json",
-            "pairing": "docs/evidence/pnst909-22-scenario-pairing.json",
-            "cli": "python -m aerobim.tools.run_pnst909_22_scenario_runtime",
-            "tos_cite": "GO",
-            "summary": (pnst_rt or pnst_inv or {}).get("summary"),
-            "runtime_generated_at": (pnst_rt or {}).get("generated_at"),
-            "runtime_status": "PARTIAL_18_OF_22_CLEAN",
-            "ishigaki_cli": "python -m aerobim.tools.run_ishigaki_ids_bench_smoke",
-            "ishigaki_evidence": "docs/evidence/ishigaki-ids-bench-smoke-latest.json",
-        },
         "adjudication_corpus_plan": _adjudication_preview(),
-        "interpretation_use": {
-            "ledger": "docs/quality/INTERPRETATION_USE_LEDGER_2026_08.md",
-            "cli": "python -m aerobim.tools.export_interpretation_use_ledger",
-            "checkpoint": CHECKPOINT,
-        },
         "ifc_cache_ram_ceiling": _ifc_cache_ram_ceiling(),
-        "next_levers": [
-            "Exp A: 18/22 IDS runtime_clean published (ToS GO) — do not sell as precision",
-            "PNST scenarios 3/18/21/22 still out_of_pack (no IDS in download)",
-            "AR recount: SPb n=4 / Amur n=5 — do not merge organs into one %",
-            "Norm-pack: edition field via samples/config/documentation-standard-edition.json",
-            "MISSING_ATTRIBUTE #9/#10 drawing_purpose roles (or stay conditional)",
-            "Owner DWG decision A/B/C: docs/tz/DWG_DECISION_OPTIONS_ABC_2026_08.md",
-            "RT-002 appointing-party-signed acceptance profile (public MOEXP IDS ≠ that profile)",
-            "RT-003 measure public federated IFC (west_riverside / sixty5); not MEP delivered",
-        ],
     }
 
 

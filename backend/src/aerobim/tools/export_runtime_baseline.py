@@ -28,7 +28,7 @@ _ALLOWED_GATE_VALUES = frozenset({"PASS", "FAIL", "SKIPPED", "UNKNOWN", "NOT_RUN
 _COMPLETE_GATE_VALUE = "PASS"
 # Jobs whose *artifacts* mint the runtime baseline (JUnit from ``test``,
 # vitest from ``frontend``, plus the other listed gates).
-# ``pytest-readme-extras`` is a *need* of baseline-integrity (jury-clone
+# ``pytest-readme-extras`` is a *need* of baseline-integrity (first-clone
 # install path) but is not attested here — it produces no JUnit/vitest pin.
 # HD20-CI-01: keep this set and ci.yml AEROBIM_GATES_ATTESTED in lockstep.
 _REQUIRED_GATES_ATTESTED = frozenset(
@@ -58,11 +58,9 @@ _ENV_PREFER_CALL_RE = re.compile(
 _QUOTED_AEROBIM_RE = re.compile(r"[\"'](AEROBIM_[A-Z][A-Z0-9_]*)[\"']")
 _EXTRA_ENV_SCAN_RELPATHS = ("backend/src/aerobim/tools/export_runtime_baseline.py",)
 _BASELINE_MARKER_BEGIN = "<!-- AEROBIM_RUNTIME_BASELINE:BEGIN -->"
-_ENV_DOC_MARKER_BEGIN = "<!-- AEROBIM_DOCUMENTED_ENV:BEGIN -->"
-_ENV_DOC_MARKER_END = "<!-- AEROBIM_DOCUMENTED_ENV:END -->"
-_ENV_DOC_LINE_RE = re.compile(r"^AEROBIM_[A-Z][A-Z0-9_]*$")
+_CONFIGURATION_DOC = "docs/configuration.md"
+_ARCHITECTURE_DOC = "docs/architecture/README.md"
 _ENV_TABLE_CELL_RE = re.compile(r"`(AEROBIM_[A-Z][A-Z0-9_]*)`")
-_ENV_MARKER_NOISE = frozenset({"AEROBIM_DOCUMENTED_ENV", "AEROBIM_RUNTIME_BASELINE"})
 _DRIFT_KEYS = ("backend_src_loc", "backend_test_loc", "backend_test_functions")
 _DRIFT_TOLERANCE = 50
 _COMMITTED_BASELINE = "docs/evidence/runtime-baseline-latest.json"
@@ -542,7 +540,7 @@ def _env_names_from_settings_source(text: str) -> set[str]:
     names.update(_IN_ENVIRON_RE.findall(text))
     for match in _ENV_PREFER_CALL_RE.finditer(text):
         names.update(_QUOTED_AEROBIM_RE.findall(match.group(1)))
-    return names - _ENV_MARKER_NOISE
+    return names
 
 
 def _code_env_names(repo: Path) -> list[str]:
@@ -561,7 +559,7 @@ def _code_env_names(repo: Path) -> list[str]:
             name = match.group(1) or match.group(2)
             if name:
                 names.add(name)
-    return sorted(names - _ENV_MARKER_NOISE)
+    return sorted(names)
 
 
 def _git(repo: Path, *args: str) -> str:
@@ -1236,7 +1234,7 @@ def export_runtime_baseline(
             f"src ~{src_loc} LOC; tests ~{test_loc} LOC; "
             f"extraction macro_f1={f1_display} (fixture corpus; not product accuracy)"
         ),
-        "documented_env_vars": _configuration_env_names(repo / "README.md"),
+        "documented_env_vars": _configuration_env_names(repo / _CONFIGURATION_DOC),
         "code_env_vars": _code_env_names(repo),
         "architecture_inventory": _live_architecture_inventory(repo),
         "attestation": attestation_block,
@@ -1282,12 +1280,6 @@ def _live_architecture_inventory(repo: Path) -> dict[str, int]:
     }
 
 
-def _all_aerobim_names_in_file(path: Path) -> list[str]:
-    if not path.exists():
-        return []
-    return sorted(set(re.findall(r"\bAEROBIM_[A-Z][A-Z0-9_]*\b", path.read_text(encoding="utf-8"))))
-
-
 def _symdiff_message(left_label: str, right_label: str, left: set[str], right: set[str]) -> str:
     only_left = sorted(left - right)
     only_right = sorted(right - left)
@@ -1298,118 +1290,41 @@ def _symdiff_message(left_label: str, right_label: str, left: set[str], right: s
     )
 
 
-def _configuration_env_names(readme_path: Path) -> list[str]:
-    """Env names listed in README.md ``## Configuration`` table (SSOT for documented knobs)."""
-    if not readme_path.exists():
+def _configuration_env_names(doc_path: Path) -> list[str]:
+    """Names of the settings described in ``docs/configuration.md``."""
+    if not doc_path.exists():
         return []
-    text = readme_path.read_text(encoding="utf-8")
-    start = text.find("## Configuration")
-    if start < 0:
-        return []
-    end = text.find("\n## ", start + 3)
-    block = text[start:] if end < 0 else text[start:end]
-    names = set(_ENV_TABLE_CELL_RE.findall(block))
-    # Deprecated alias mentioned in prose inside the Configuration section.
-    if "AEROBIM_LLM_LOCAL_ENABLED" in block:
-        names.add("AEROBIM_LLM_LOCAL_ENABLED")
-    names -= _ENV_MARKER_NOISE
-    return sorted(names)
-
-
-def _documented_env_marker_names(text: str) -> list[str] | None:
-    begin = text.find(_ENV_DOC_MARKER_BEGIN)
-    if begin < 0:
-        return None
-    end = text.find(_ENV_DOC_MARKER_END, begin)
-    if end < 0:
-        return None
-    block = text[begin + len(_ENV_DOC_MARKER_BEGIN) : end]
-    names: set[str] = set()
-    for line in block.splitlines():
-        token = line.strip()
-        if _ENV_DOC_LINE_RE.match(token):
-            names.add(token)
-    names -= _ENV_MARKER_NOISE
-    return sorted(names)
+    return sorted(set(_ENV_TABLE_CELL_RE.findall(doc_path.read_text(encoding="utf-8"))))
 
 
 def _check_documented_env_sets(repo: Path, *, compare_artifact: bool = True) -> list[str]:
-    """Fail on set inequality (symmetric difference), never on count equality alone."""
-    errors: list[str] = []
-    expected = _configuration_env_names(repo / "README.md")
+    """Compare the described settings with the stored baseline as sets, not as counts."""
+    expected = set(_configuration_env_names(repo / _CONFIGURATION_DOC))
     if not expected:
-        return ["README.md ## Configuration has no AEROBIM_* names"]
-
-    artifact = repo / "docs" / "evidence" / "runtime-baseline-latest.json"
-    if compare_artifact and artifact.exists():
-        try:
-            stored = json.loads(artifact.read_text(encoding="utf-8"))
-        except json.JSONDecodeError:
-            errors.append("Invalid runtime-baseline-latest.json while checking documented_env_vars")
-            stored = None
-        if isinstance(stored, dict) and "documented_env_vars" in stored:
-            artifact_names = stored.get("documented_env_vars")
-            if not isinstance(artifact_names, list):
-                errors.append("runtime-baseline-latest.json documented_env_vars must be a list")
-            else:
-                artifact_set = {str(x) for x in artifact_names}
-                if artifact_set != set(expected):
-                    errors.append(
-                        _symdiff_message(
-                            "config",
-                            "artifact",
-                            set(expected),
-                            artifact_set,
-                        )
-                    )
-
-    marker_sets: dict[str, set[str]] = {}
-    for name in ("README.md", "README.ru.md"):
-        path = repo / name
-        if not path.exists():
-            errors.append(f"Missing {name}")
-            continue
-        text = path.read_text(encoding="utf-8")
-        names = _documented_env_marker_names(text)
-        if names is None:
-            errors.append(
-                f"{name} missing {_ENV_DOC_MARKER_BEGIN}…{_ENV_DOC_MARKER_END} "
-                "(must list the same AEROBIM_* set as README.md Configuration)"
-            )
-            continue
-        marker_sets[name] = set(names)
-        missing_in_marker = set(expected) - set(names)
-        if missing_in_marker:
-            errors.append(
-                f"{name} documented-env marker missing Configuration table names: "
-                f"{sorted(missing_in_marker)}"
-            )
-
-    if "README.md" in marker_sets and "README.ru.md" in marker_sets:
-        if marker_sets["README.md"] != marker_sets["README.ru.md"]:
-            errors.append(
-                _symdiff_message(
-                    "README.md_marker",
-                    "README.ru.md_marker",
-                    marker_sets["README.md"],
-                    marker_sets["README.ru.md"],
-                )
-            )
-
-    # Full-file unique names must also match (catches prose drift beyond the marker block).
-    landing_all = set(_all_aerobim_names_in_file(repo / "README.md")) - _ENV_MARKER_NOISE
-    en_all = set(_all_aerobim_names_in_file(repo / "README.ru.md")) - _ENV_MARKER_NOISE
-    if landing_all and en_all and landing_all != en_all:
-        errors.append(_symdiff_message("README.md_all", "README.ru.md_all", landing_all, en_all))
-
-    return errors
+        return [f"{_CONFIGURATION_DOC} describes no AEROBIM_* settings"]
+    artifact = repo / _COMMITTED_BASELINE
+    if not compare_artifact or not artifact.exists():
+        return []
+    try:
+        stored = json.loads(artifact.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return ["Invalid runtime-baseline-latest.json while checking documented_env_vars"]
+    if not isinstance(stored, dict) or "documented_env_vars" not in stored:
+        return []
+    names = stored.get("documented_env_vars")
+    if not isinstance(names, list):
+        return ["runtime-baseline-latest.json documented_env_vars must be a list"]
+    artifact_set = {str(name) for name in names}
+    if artifact_set != expected:
+        return [_symdiff_message("config", "artifact", expected, artifact_set)]
+    return []
 
 
 _INTERNAL_ENV_REGISTRY = "audit/internal_env_vars.json"
 
 
 def _internal_env_names(repo: Path) -> set[str]:
-    """Load explicit allowlist of Settings knobs intentionally outside Configuration table."""
+    """Settings that are service-only and therefore listed in a file, not in the document."""
     path = repo / _INTERNAL_ENV_REGISTRY
     if not path.is_file():
         return set()
@@ -1426,46 +1341,31 @@ def _internal_env_names(repo: Path) -> set[str]:
 
 
 def _check_code_env_documented(repo: Path, *, compare_artifact: bool = True) -> list[str]:
-    """Fail when Settings reads AEROBIM_* knobs absent from README Configuration + registry.
+    """Every setting the code reads is described, and every described one is read.
 
-    N-20: marker-only parity can hide holes published as documented_env_vars vs code_env_vars.
-    Require code ⊆ (Configuration table ∪ audit/internal_env_vars.json).
-    Require documented ⊆ code (docs→code). The 2026-08 pin compared only getenv
-    literals, so ~29 documented names were missing from code_env_vars; that was a
-    scanner defect. After expanding the scanner, live code_env_vars may be a
-    **superset** of the pinned artifact until CI regenerates the pin.
+    A setting may be left out of ``docs/configuration.md`` only when it is listed in
+    ``audit/internal_env_vars.json``. The live list may be longer than the stored
+    baseline until CI issues a new one, but it must not lose names.
     """
     errors: list[str] = []
-    readme = repo / "README.md"
-    if not readme.exists():
-        return ["Missing README.md"]
-    marker = _documented_env_marker_names(readme.read_text(encoding="utf-8"))
-    if marker is None:
-        return [
-            f"README.md missing {_ENV_DOC_MARKER_BEGIN}…{_ENV_DOC_MARKER_END} "
-            "for code/settings env parity"
-        ]
+    doc = repo / _CONFIGURATION_DOC
+    if not doc.exists():
+        return [f"Missing {_CONFIGURATION_DOC}"]
     code_names = set(_code_env_names(repo))
-    config_names = set(_configuration_env_names(readme))
+    documented = set(_configuration_env_names(doc))
     internal = _internal_env_names(repo)
-    missing_readme = sorted(code_names - set(marker) - internal)
-    if missing_readme:
+    undocumented = sorted(code_names - documented - internal)
+    if undocumented:
         errors.append(
-            f"settings.py reads undocumented AEROBIM_* vars (not in README marker "
-            f"and not in {_INTERNAL_ENV_REGISTRY}): {missing_readme}"
-        )
-    missing_config = sorted(code_names - config_names - internal)
-    if missing_config:
-        errors.append(
-            "settings.py AEROBIM_* vars missing from README ## Configuration table "
-            f"(and not listed in {_INTERNAL_ENV_REGISTRY}): {missing_config}"
+            f"settings.py reads AEROBIM_* vars that are neither in {_CONFIGURATION_DOC} "
+            f"nor in {_INTERNAL_ENV_REGISTRY}: {undocumented}"
         )
     unexplained_internal = sorted(internal - code_names)
     if unexplained_internal:
         errors.append(
             f"{_INTERNAL_ENV_REGISTRY} lists vars not read by settings.py: {unexplained_internal}"
         )
-    missing_from_code = sorted((set(marker) | config_names) - code_names)
+    missing_from_code = sorted(documented - code_names)
     if missing_from_code:
         errors.append(
             "documented AEROBIM_* vars not read by settings.py/tools "
@@ -1503,7 +1403,7 @@ def _check_readme_numeric_claims(repo: Path, live: dict[str, object]) -> list[st
         (r"12\s+infrastructure\s+adapters", "stale 12 adapters claim"),
         (r"13\s+DI\s+tokens", "stale 13 DI tokens claim"),
     )
-    for readme_name in ("README.md", "README.ru.md"):
+    for readme_name in ("README.md", "README.en.md"):
         path = repo / readme_name
         if not path.exists():
             continue
@@ -1514,19 +1414,15 @@ def _check_readme_numeric_claims(repo: Path, live: dict[str, object]) -> list[st
     return errors
 
 
-_JURY_PIN_SURFACES = (
-    "audit/reports/CRITICAL_BLOCKERS.md",
-    "docs/TIER0_INDEX.md",
-    "docs/pilot-claim-boundary-2026.md",
-    "docs/quality/KT3_FIXTURE_VALIDATION_COVER_2026_08.md",
-    "docs/capability-claim-matrix-2026.md",
-    "submission/README.md",
-    "submission/01-repository/README.md",
+_PIN_ECHO_SURFACES = (
+    "docs/README.md",
+    "LIMITS.md",
+    "CLAIMS_REGISTRY.md",
 )
 
 
-def _check_jury_surfaces_pin_echo(repo: Path) -> list[str]:
-    """Jury markdown must point at the JSON pin, not duplicate its integers."""
+def _check_pin_echo_surfaces(repo: Path) -> list[str]:
+    """Public markdown must point at the JSON pin, not duplicate its integers."""
 
     artifact = repo / "docs" / "evidence" / "runtime-baseline-latest.json"
     if not artifact.is_file():
@@ -1553,10 +1449,10 @@ def _check_jury_surfaces_pin_echo(repo: Path) -> list[str]:
     if isinstance(collected, int):
         needles.extend((f"**{collected}**", f"{collected} collected"))
     errors: list[str] = []
-    for rel in _JURY_PIN_SURFACES:
+    for rel in _PIN_ECHO_SURFACES:
         path = repo / rel
         if not path.is_file():
-            errors.append(f"missing jury surface {rel}")
+            errors.append(f"missing pin surface {rel}")
             continue
         text = path.read_text(encoding="utf-8")
         if "runtime-baseline-latest.json" not in text:
@@ -1568,7 +1464,7 @@ def _check_jury_surfaces_pin_echo(repo: Path) -> list[str]:
 
 
 def _check_architecture_inventory(repo: Path, *, compare_artifact: bool = True) -> list[str]:
-    """README must publish the live protocol/adapter/token counts from source."""
+    """The architecture page states how many ports, adapters and container keys the code has."""
     live = _live_architecture_inventory(repo)
     errors: list[str] = []
     artifact = repo / "docs" / "evidence" / "runtime-baseline-latest.json"
@@ -1596,31 +1492,19 @@ def _check_architecture_inventory(repo: Path, *, compare_artifact: bool = True) 
                         )
 
     needles = {
-        "public_domain_protocols": (
-            f"{live['public_domain_protocols']} domain Protocol",
-            f"{live['public_domain_protocols']} Protocol ports",
-        ),
-        "adapter_modules": (
-            f"{live['adapter_modules']} infrastructure adapter",
-            f"{live['adapter_modules']} adapter modules",
-        ),
-        "di_tokens": (
-            f"{live['di_tokens']} DI token",
-            f"{live['di_tokens']} DI tokens",
-        ),
+        "public_domain_protocols": rf"\b{live['public_domain_protocols']} порт(?:а|ов)?\b",
+        "adapter_modules": rf"\b{live['adapter_modules']} адаптер(?:а|ов)?\b",
+        "di_tokens": rf"\b{live['di_tokens']} ключ(?:а|ей)?\b",
     }
-    for readme_name in ("README.md", "README.ru.md"):
-        path = repo / readme_name
-        if not path.exists():
-            errors.append(f"Missing {readme_name}")
-            continue
-        text = path.read_text(encoding="utf-8")
-        for key, variants in needles.items():
-            if not any(v in text for v in variants):
-                errors.append(
-                    f"{readme_name} missing live architecture_inventory.{key}="
-                    f"{live[key]} (expected one of {list(variants)})"
-                )
+    doc = repo / _ARCHITECTURE_DOC
+    if not doc.exists():
+        return [*errors, f"Missing {_ARCHITECTURE_DOC}"]
+    text = doc.read_text(encoding="utf-8")
+    for key, pattern in needles.items():
+        if not re.search(pattern, text):
+            errors.append(
+                f"{_ARCHITECTURE_DOC} does not state architecture_inventory.{key}={live[key]}"
+            )
     return errors
 
 
@@ -1635,7 +1519,7 @@ def _check_readme_markers(repo: Path, *, compare_artifact: bool = True) -> list[
                 expected_snippet = stored["readme_snippet"].strip()
         except json.JSONDecodeError:
             errors.append("Invalid runtime-baseline-latest.json while checking README snippets")
-    for name in ("README.md", "README.ru.md"):
+    for name in ("README.md", "README.en.md"):
         path = repo / name
         if not path.exists():
             errors.append(f"Missing {name}")
@@ -1665,7 +1549,7 @@ def _check_readme_markers(repo: Path, *, compare_artifact: bool = True) -> list[
     errors.extend(_check_architecture_inventory(repo, compare_artifact=compare_artifact))
     live = export_runtime_baseline(backend_root=repo / "backend")
     errors.extend(_check_readme_numeric_claims(repo, live))
-    errors.extend(_check_jury_surfaces_pin_echo(repo))
+    errors.extend(_check_pin_echo_surfaces(repo))
     return errors
 
 
@@ -1767,10 +1651,10 @@ def main(argv: list[str] | None = None) -> int:
         "--check-readme",
         action="store_true",
         help=(
-            "Fail if README.md / README.ru.md lack AEROBIM_RUNTIME_BASELINE markers, "
+            "Fail if README.md / README.en.md lack AEROBIM_RUNTIME_BASELINE markers, "
             "documented-env name *sets* disagree (symmetric difference, not counts), "
             "live architecture_inventory (ports/adapters/tokens) missing from README/artifact, "
-            "jury markdown embeds the JSON pin integers, "
+            "public markdown embeds the JSON pin integers, "
             "or committed artifact drifts beyond ±50 on loc/test_functions"
         ),
     )

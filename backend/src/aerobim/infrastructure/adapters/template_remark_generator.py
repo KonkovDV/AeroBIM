@@ -43,7 +43,7 @@ class TemplateRemarkGenerator:
         detail = self._detail_ru(issue)
         body = (
             f"Суть: {essence}. "
-            f"Норма/СТО: {clause_cite}. "
+            f"Основание: {clause_cite}. "
             f"Локация: {location_line}. "
             f"Развёрнуто: {detail}"
         )
@@ -70,10 +70,7 @@ class TemplateRemarkGenerator:
         location_line = self._location_line(issue)
         detail = self._detail_en(issue)
         body = (
-            f"Essence: {essence}. "
-            f"Norm/STO: {clause_cite}. "
-            f"Location: {location_line}. "
-            f"Detail: {detail}"
+            f"Essence: {essence}. Basis: {clause_cite}. Location: {location_line}. Detail: {detail}"
         )
         zone = issue.problem_zone
         return GeneratedRemark(
@@ -285,7 +282,7 @@ class TemplateRemarkGenerator:
         clause_cite, _bound = self._norm_line(issue)
         return (
             f"Суть: {essence}. "
-            f"Норма/СТО: {clause_cite}. "
+            f"Основание: {clause_cite}. "
             f"Локация: {self._location_line(issue)}. "
             f"Развёрнуто: {self._detail_ru(issue)}"
         )
@@ -294,7 +291,7 @@ class TemplateRemarkGenerator:
         clause_cite, _bound = self._norm_line(issue)
         return (
             f"Essence: {essence}. "
-            f"Norm/STO: {clause_cite}. "
+            f"Basis: {clause_cite}. "
             f"Location: {self._location_line(issue)}. "
             f"Detail: {self._detail_en(issue)}"
         )

@@ -24,9 +24,9 @@ _DEFAULT_KEY = _REPO / ".local" / "kitchen-hmac.key"
 ENV_LIST_PATH = "AEROBIM_KITCHEN_DENYLIST_PATH"
 ENV_HMAC_KEY = "AEROBIM_KITCHEN_HMAC_KEY"
 ENV_HMAC_KEY_FILE = "AEROBIM_KITCHEN_HMAC_KEY_FILE"
-# Owner-named binary uploads (for example the demo-day form deck in
-# submission/03-presentation) are reviewed locally and bypass only the
-# token scan. Path quarantine and pack suffixes still apply.
+# Owner-named binary uploads (for example a presentation deck) are
+# reviewed locally and bypass only the token scan. Path quarantine and
+# pack suffixes still apply.
 ENV_ALLOW_UPLOADS = "AEROBIM_KITCHEN_ALLOW_UPLOADS"
 
 SKIP_DIR_NAMES = frozenset(
@@ -128,7 +128,7 @@ def _hmac_key() -> str:
 def denylist_materialized() -> bool:
     """True when the out-of-git list and HMAC key pin-verify.
 
-    Jury clones following README do not have GitHub secrets or ``.local``.
+    Fresh clones following README do not have GitHub secrets or ``.local``.
     Production and CI stay fail-closed via ``load_tokens`` / lint hits.
     """
 

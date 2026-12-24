@@ -98,7 +98,6 @@ def _default_norm_corpus_roots(settings: Settings) -> list[Path]:
     repo_root = Path(__file__).resolve().parents[5]
     roots = [
         settings.storage_dir / "norm-corpus",
-        repo_root / "samples" / "tz-appendix" / "03-standards",
         repo_root / "samples" / "specifications",
         repo_root / "samples" / "requirements",
     ]

@@ -17,8 +17,7 @@ by the analyze use case:
 
 Everything here is a *scaffold* vocabulary seeded for the synthetic residential
 demo. It is not a claim of full SP/GOST canonical-key coverage — a customer
-canonical-key freeze remains a pilot blocker (see
-``docs/section-pairing/README.md``). Unknown disciplines and keys are handled
+canonical-key freeze remains a pilot blocker. Unknown disciplines and keys are handled
 honestly: they are still compared, but reported as ``recognized=False`` so the
 capability status cannot silently look complete.
 """

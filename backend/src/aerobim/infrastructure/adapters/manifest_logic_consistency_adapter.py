@@ -88,10 +88,14 @@ class ManifestLogicConsistencyAdapter:
             issues.append(
                 ValidationIssue(
                     rule_id="AEROBIM-LOGIC-SPARSE-PACKAGE",
-                    severity=Severity.WARNING,
+                    # Sheets are still compared with the model, so this is a remark, not a doubt.
+                    severity=Severity.INFO if manifest.drawing_count else Severity.WARNING,
                     message=(
-                        "Package has neither structured requirements, IDS, "
-                        "nor technical specification"
+                        "В комплекте нет ни задания, ни таблицы требований, ни файла IDS: "
+                        "сверяются только модель и листы."
+                        if manifest.drawing_count
+                        else "В комплекте нет ни задания, ни таблицы требований, ни файла IDS: "
+                        "сверять модель не с чем."
                     ),
                     category=FindingCategory.CROSS_DOCUMENT,
                     source_id="logic-consistency",

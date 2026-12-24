@@ -63,7 +63,9 @@ def first_sentence(text: str) -> str:
             continue
         word = _LAST_WORD.search(head)
         if word is not None and word[1].casefold() in _ABBREVIATIONS:
-            continue
+            # «3 шт. Место в документе»: a piece count may close the sentence after all.
+            if word[1] != "шт" or not stripped[end.end() :][:1].isupper():
+                continue
         if head.isdigit():
             continue
         return head.rstrip(".")
@@ -363,10 +365,10 @@ _SENTENCES: Final[tuple[tuple[re.Pattern[str], _Say], ...]] = tuple(
         (r"^Stamps on (?P<n>\d+) sheets have neither", _say(
             "Штампов без шифра и номера изменения: {n}, ревизии комплекта не различить"
         )),
-        (r"^Drawing region on (?P<sheet>.*?) requires expert review", _say(
+        (r"^Drawing region on (?:[Лл][Ии][Сс][Тт]\s+)?(?P<sheet>.*?) requires expert review", _say(
             "Лист {sheet}: графику чертежа программа не проверяет, её должен посмотреть эксперт"
         )),
-        (r"^Layout priors on (?P<sheet>.*?): ", _say(
+        (r"^Layout priors on (?:[Лл][Ии][Сс][Тт]\s+)?(?P<sheet>.*?): ", _say(
             "Лист {sheet}: разметка на зоны предварительная, это не измерения"
         )),
         (r"^Drawing source (?P<label>.+?) lacks sheet_id", _say(

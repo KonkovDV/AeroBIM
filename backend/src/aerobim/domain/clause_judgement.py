@@ -27,6 +27,7 @@ from aerobim.domain.requirement_clauses import (
 _TOLERANCE = {
     ClauseQuantity.AREA: 0.005,
     ClauseQuantity.THERMAL_RESISTANCE: 0.005,
+    ClauseQuantity.THERMAL_TRANSMITTANCE: 0.0005,
     ClauseQuantity.CONCRETE_CLASS: 0.0,
 }
 _LENGTH_TOLERANCE = 0.0005
@@ -149,7 +150,17 @@ def verdict_of(element: ModelElement, clause: RequirementClause) -> Verdict:
         whole = number_verdict(value + element.traits.open_air_area_m2, clause)
         heated = number_verdict(value, clause)
         return heated if heated is whole else Verdict.QUESTION
-    return number_verdict(value, clause)
+    verdict = number_verdict(value, clause)
+    return _clear_verdict(verdict, clause) if clause.clear else verdict
+
+
+def _clear_verdict(verdict: Verdict, clause: RequirementClause) -> Verdict:
+    """The clear size is smaller than the frame, so the frame proves one side only."""
+
+    proven = (
+        Verdict.MEETS if clause.operator is ComparisonOperator.LESS_OR_EQUAL else Verdict.BREAKS
+    )
+    return verdict if verdict is proven else Verdict.NO_VALUE
 
 
 def number_verdict(value: float, clause: RequirementClause) -> Verdict:
@@ -212,6 +223,8 @@ def value_of(element: ModelElement, quantity: ClauseQuantity) -> float | None:
         return traits.width.value if traits.width else None
     if quantity is ClauseQuantity.CONCRETE_CLASS:
         return parse_concrete_class(traits.concrete)
+    if quantity is ClauseQuantity.THERMAL_TRANSMITTANCE:
+        return traits.transmittance or None
     return 1.0 / traits.transmittance if traits.transmittance else None
 
 

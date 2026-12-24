@@ -9,13 +9,13 @@
   "corpus_kind": "fixture",
   "request": {
     "ifc_path": "samples/ifc/walls-multi-entity-spatial.ifc",
-    "requirement_path": "samples/requirements/techlab-demo-rules.txt",
+    "requirement_path": "samples/requirements/demo-package-rules.txt",
     "ids_path": "samples/ids/walls-multi-entity.ids",
-    "technical_spec_path": "samples/specifications/techlab-tz.txt",
-    "calculation_path": "samples/calculations/techlab-area-calc.txt",
+    "technical_spec_path": "samples/specifications/demo-tz.txt",
+    "calculation_path": "samples/calculations/demo-area-calc.txt",
     "drawings": [
       {
-        "path": "samples/demo/vertical-slice-2026-08-11/techlab-a101-wall-thickness.pdf",
+        "path": "samples/demo/vertical-slice-2026-08-11/a101-wall-thickness.pdf",
         "sheet_id": "A-101",
         "format": "pdf"
       }

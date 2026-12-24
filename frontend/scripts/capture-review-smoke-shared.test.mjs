@@ -122,7 +122,7 @@ describe("OA-21 export inspectors", () => {
 
 describe("demo-seed smoke helpers", () => {
   it("keeps the seeded-status needle on the current honesty line", () => {
-    expect(COPY.demoSeededNeedle).toBe("Учебный комплект, не комплект заказчика");
+    expect(COPY.demoSeededNeedle).toBe("Это учебный комплект, не комплект заказчика");
   });
 
   it("parses base url and output dir", () => {
@@ -136,22 +136,16 @@ describe("demo-seed smoke helpers", () => {
     expect(options.outputDir.replace(/\\/g, "/")).toContain("artifacts/demo-seed");
   });
 
-  it("rejects the overlay fixture id and closed RT flags", () => {
+  it("rejects the overlay fixture id", () => {
     expect(() =>
       assertDemoSeedPayload({
         fixture: true,
-        closes_rt001: false,
-        closes_rt002: false,
-        closes_rt003: false,
         report_id: SMOKE_REPORT_ID,
         issue_count: 2,
       }),
     ).toThrow(/overlay fixture/);
     const body = assertDemoSeedPayload({
       fixture: true,
-      closes_rt001: false,
-      closes_rt002: false,
-      closes_rt003: false,
       report_id: "ab".repeat(16),
       issue_count: 2,
     });

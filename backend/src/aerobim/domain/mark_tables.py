@@ -125,8 +125,10 @@ class _Line(NamedTuple):
 _DASHES = re.compile(r"\s*[‐-―−-]\s*")
 _MARK_SEPARATOR = re.compile(r"(?<=[^\W\d_])[-_. ]+(?=\d)")
 _ROOM_WORDS = re.compile(r"^(?:no\.?|номер|пом\.?|помещение|комната)\s*(?=\S*\d)", re.IGNORECASE)
+# «Стена СТ-1» and «Стена СТ 1» are the mark with the name of the element before it.
 _ELEMENT_WORDS = re.compile(
-    r"^(?:тип|марка|стена|перегородка|плита|дверь|окно|type|wall|slab|door|window)[\s-]+(?=\S*\d)",
+    r"^(?:тип|марка|стена|перегородка|плита|дверь|окно|type|wall|slab|door|window)[\s-]+"
+    r"(?=\S*\d|[^\W\d_]{1,5} \d)",
     re.IGNORECASE,
 )
 _LONG_WORD = re.compile(r"[a-zа-яё]{3,}")
@@ -142,21 +144,22 @@ _MARK_HEADERS = tuple(
     for pattern in (
         r"^марк|^(?:no|номер)\.?\s*(?:пом|комн|по план|на план|по экспл)|^помещени[ея],?\s*no",
         r"^поз|^тип\b(?!.*(?:отделк|пола|покрыт))|^наименование или номер пом",
-        r"^код\b|^обозначение$",
+        r"^код\b|^обозначение(?:$|\s+(?:стен|перегород|помещ|двер|ок[оно]|элемент))|^конструкци[яи]$",
         r"^(?:no|номер)\.?$",
+        r"^помещени[ея]$",
     )
 )
 _VALUE_HEADERS = {
-    TableQuantity.THICKNESS: re.compile(r"^(?:общая )?толщ|^[tδ]\s*[,(=]"),
+    TableQuantity.THICKNESS: re.compile(r"^(?:общая )?толщ|^[tδb]\s*[,(=]"),
     TableQuantity.AREA: re.compile(r"^(?:общая |приведенная )?площадь|^s\s*(?:[,(=]|$)"),
-    TableQuantity.COUNT: re.compile(r"^кол(?:$|[-.,\s]|ич)|^всего\b"),
+    TableQuantity.COUNT: re.compile(r"^кол(?:$|[-.,\s]|ич)|^(?:всего|итого)\b|^число(?:$|,? шт)"),
 }
 _TOTAL = re.compile(r"^(?:итог|всего|общ)|\b(?:итого|всего)\b")
 
 _KIND_WORDS = (
     (ElementKind.WALL, re.compile(r"\bстен|перегород|\bwalls?\b")),
     (ElementKind.SLAB, re.compile(r"перекрыти|\bплит|\bslabs?\b")),
-    (ElementKind.ROOM, re.compile(r"помещени|\bпом\b|\bкомнат|\brooms?\b")),
+    (ElementKind.ROOM, re.compile(r"помещени|\bпом\b|\bкомнат|\bпо плану\b|\brooms?\b")),
     (ElementKind.DOOR, re.compile(r"\bдвер|\bdoors?\b")),
     (ElementKind.WINDOW, re.compile(r"\bок(?:он|на|но)|\bwindows?\b")),
 )

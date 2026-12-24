@@ -24,15 +24,13 @@ describe("DemoFixturePanel", () => {
     seedDemoFixtureMock.mockReset();
     seedDemoFixtureMock.mockResolvedValue({
       fixture: true,
-      checkpoint: "GO",
-      closes_rt001: false,
       report_id: "c".repeat(32),
       issue_count: 3,
-      note: "Git fixture",
+      note: "Учебный дом",
     });
   });
 
-  it("seeds the git fixture and returns the server report id", async () => {
+  it("seeds the teaching house and returns the server report id", async () => {
     const onSeeded = vi.fn();
     render(<DemoFixturePanel onSeeded={onSeeded} />);
     fireEvent.click(screen.getByRole("button", { name: UI_COPY.demoSeed }));
@@ -40,7 +38,7 @@ describe("DemoFixturePanel", () => {
       expect(seedDemoFixtureMock).toHaveBeenCalledTimes(1);
       expect(onSeeded).toHaveBeenCalledWith("c".repeat(32));
     });
-    expect(screen.getByText(UI_COPY.demoSeeded(3, "GO"))).toBeTruthy();
+    expect(screen.getByText(UI_COPY.demoSeeded(3))).toBeTruthy();
     expect(screen.getByTestId("demo-fixture-panel").getAttribute("data-compact")).toBe("true");
   });
 
@@ -49,8 +47,6 @@ describe("DemoFixturePanel", () => {
     const onSeedStarted = vi.fn();
     let release: (value: {
       fixture: boolean;
-      checkpoint: string;
-      closes_rt001: boolean;
       report_id: string;
       issue_count: number;
       note: string;
@@ -67,11 +63,9 @@ describe("DemoFixturePanel", () => {
     expect(onSeeded).not.toHaveBeenCalled();
     release({
       fixture: true,
-      checkpoint: "GO",
-      closes_rt001: false,
       report_id: "c".repeat(32),
       issue_count: 3,
-      note: "Git fixture",
+      note: "Учебный дом",
     });
     await waitFor(() => {
       expect(onSeeded).toHaveBeenCalledWith("c".repeat(32));

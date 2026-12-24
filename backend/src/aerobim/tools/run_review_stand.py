@@ -1,8 +1,7 @@
-"""Review shell: dedicated storage + Vite-dev UI.
+"""Страница в браузере на этом компьютере: сервер программы и сама страница одной командой.
 
-Sitting-member track remains ``python -m aerobim.tools.run_kt3_jury``.
-Does not seed the overlay fixture. Click «Загрузить демонстрационный комплект».
-Not a customer pack. Checkpoint GO; customer_go false.
+Отчёты копятся в папке ``.local/review-stand`` и переживают перезапуск. Доступ только с этого
+компьютера, учётные записи не нужны. Для работы нескольких человек есть Docker: docs/install.md.
 """
 
 from __future__ import annotations
@@ -14,7 +13,7 @@ import sys
 import time
 from pathlib import Path
 
-from aerobim.domain.checkpoint import CHECKPOINT, CUSTOMER_GO
+from aerobim.tools.check_local_launch import emit_preflight
 from aerobim.tools.run_live_review_smoke import (
     FIXED_BACKEND_PORT,
     FIXED_FRONTEND_PORT,
@@ -32,13 +31,6 @@ from aerobim.tools.run_live_review_smoke import (
 )
 from aerobim.tools.seed_smoke_report import repo_root
 
-CLAIM_BOUNDARY = (
-    "Review-shell Vite-dev stand. Dedicated .local storage (reused, not wiped), "
-    "then POST /v1/demo/seed-fixture. "
-    "Not jury CLI. Not a customer pack. Not product accuracy. "
-    "Checkpoint GO; customer_go false."
-)
-
 DEFAULT_HOST = "127.0.0.1"
 
 
@@ -50,14 +42,11 @@ def print_stand_card(*, frontend_url: str, backend_url: str, storage: Path) -> N
     sys.stdout.write(
         "\n".join(
             [
-                f"checkpoint={CHECKPOINT} customer_go={CUSTOMER_GO}",
-                CLAIM_BOUNDARY,
-                f"frontend {frontend_url}",
-                f"backend  {backend_url}",
-                f"storage  {storage}",
-                "Click: Загрузить демонстрационный комплект",
-                "Do not say: пакет заказчика обработан, SLA, CDE-ready, native RVT.",
-                "Ctrl+C stops both processes.",
+                "",
+                f"Страница открыта: {frontend_url}",
+                "Нажмите «Загрузить учебный комплект» или добавьте свои файлы.",
+                f"Отчёты лежат в папке {storage}. Сервер программы: {backend_url}",
+                "Страница видна только на этом компьютере. Остановить: Ctrl+C.",
                 "",
             ]
         )
@@ -76,8 +65,8 @@ def run_review_stand(
     selected_backend = backend_port if backend_port is not None else FIXED_BACKEND_PORT
     selected_frontend = frontend_port if frontend_port is not None else FIXED_FRONTEND_PORT
     reject_nextjs_frontend_port(selected_frontend)
-    ensure_port_free(host, selected_backend, role="backend API")
-    ensure_port_free(host, selected_frontend, role="Vite review shell")
+    ensure_port_free(host, selected_backend, role="Серверу")
+    ensure_port_free(host, selected_frontend, role="Странице")
     backend_url = f"http://{host}:{selected_backend}"
     frontend_url = f"http://{host}:{selected_frontend}"
 
@@ -121,37 +110,39 @@ def run_review_stand(
         )
         while True:
             if backend_process.poll() is not None:
-                raise RuntimeError("backend process exited")
+                raise RuntimeError("Сервер программы остановился. Причина выше.")
             if frontend_process.poll() is not None:
-                raise RuntimeError("frontend process exited")
+                raise RuntimeError("Страница остановилась. Причина выше.")
             time.sleep(0.5)
     except KeyboardInterrupt:
-        sys.stdout.write("stopping review stand\n")
+        sys.stdout.write("Останавливаю.\n")
         sys.stdout.flush()
     finally:
         terminate_process(frontend_process)
         terminate_process(backend_process)
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(
-        description=(
-            "One-command review shell: API + Vite. "
-            "Dedicated .local storage, no overlay seed. Not the jury CLI."
-        )
-    )
-    parser.add_argument("--storage-dir", type=Path, default=None)
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Открыть страницу AeroBIM на этом компьютере.")
+    parser.add_argument("--storage-dir", type=Path, default=None, help="где хранить отчёты")
     parser.add_argument("--host", default=DEFAULT_HOST)
     parser.add_argument("--backend-port", type=int, default=None)
     parser.add_argument("--frontend-port", type=int, default=None)
     args = parser.parse_args()
-    run_review_stand(
-        storage_dir=args.storage_dir,
-        host=args.host,
-        backend_port=args.backend_port,
-        frontend_port=args.frontend_port,
-    )
+    if emit_preflight(stream=sys.stderr, page=True) == 2:
+        return 2
+    try:
+        run_review_stand(
+            storage_dir=args.storage_dir,
+            host=args.host,
+            backend_port=args.backend_port,
+            frontend_port=args.frontend_port,
+        )
+    except (RuntimeError, TimeoutError) as problem:
+        sys.stderr.write(f"{problem}\n")
+        return 1
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

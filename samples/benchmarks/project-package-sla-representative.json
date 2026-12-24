@@ -9,7 +9,7 @@
   "request": {
     "ifc_path": "samples/ifc/wall-fire-rating-rei60.ifc",
     "ids_path": "samples/ids/wall-fire-rating.ids",
-    "requirement_path": "samples/requirements/techlab-demo-rules.txt",
+    "requirement_path": "samples/requirements/demo-package-rules.txt",
     "assets": [
       "samples/xsd/minstroy/explanatorynote-01-05.xsd",
       "samples/xsd/minstroy/explanatorynote-01-06.xsd",

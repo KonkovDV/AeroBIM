@@ -592,7 +592,7 @@ def cmd_closed_contour(*, run_smoke: bool = False, write_docs_evidence: bool = F
     else:
         print("closed-contour: run with --smoke to prove docker load + --network none")
     print(f"bundle dir: {_BUNDLE_DIR}")
-    print("operator docs: docs/offline-deployment-2026.md")
+    print("operator docs: docs/offline.md")
     if write_docs_evidence:
         write_trial_fact()
     return 0

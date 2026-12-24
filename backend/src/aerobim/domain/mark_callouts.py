@@ -10,15 +10,17 @@ from aerobim.domain.document_cells import TextCell
 from aerobim.domain.mark_tables import TableFact, TableQuantity
 
 _CALLOUT = re.compile(
-    r"^(?:(?:стена|перегородка|wall)[ -]+)?"
+    r"^(?:(?:тип|стена|перегородка|type|wall)[ -]+)?"
     r"(?P<mark>[^\W\d_]{1,5}[-–. ]?\d{1,3}[^\W\d_]?(?:[./]\d{1,2})?)"
-    r"(?:\s*[,;:(–—-]\s*|\s+)"
+    r"(?:\s*[,;:(–—-]\s*|\s+/\s+|\s+)"
     r"(?P<name>толщ(?:ина|иной|\.)?|[tδb](?=\s*=))?\s*[=:–—-]?\s*"
     r"(?P<value>\d{2,3})\s*(?:мм|mm)?\s*\)?\.?$",
     re.IGNORECASE,
 )
-# Outside this range the number is a dimension, not a thickness of a wall.
-_RANGE_MM = (50, 600)
+# A bare number above the limit is a dimension. A number called a thickness is one: brick
+# walls of 640 and 770 mm are ordinary, and a sheet must not lose them without a word.
+_LEAST_MM = 50
+_BARE_LIMIT_MM = 800
 
 
 def scan_callouts(cells: Sequence[TextCell], *, document: str) -> tuple[TableFact, ...]:
@@ -27,7 +29,9 @@ def scan_callouts(cells: Sequence[TextCell], *, document: str) -> tuple[TableFac
     facts: list[TableFact] = []
     for cell in cells:
         match = _CALLOUT.match(" ".join(unicodedata.normalize("NFKC", cell.text).split()))
-        if match is None or not _RANGE_MM[0] <= int(match["value"]) <= _RANGE_MM[1]:
+        if match is None or int(match["value"]) < _LEAST_MM:
+            continue
+        if match["name"] is None and int(match["value"]) > _BARE_LIMIT_MM:
             continue
         facts.append(
             TableFact(

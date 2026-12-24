@@ -1,7 +1,8 @@
-"""HTML rendering for report export (extracted from api.py).
+"""The report as one HTML file that opens without the program.
 
-Pure string rendering: takes the already-serialized public report payload and
-returns a standalone HTML document. No FastAPI / auth concerns here.
+The first page is written for a person (``report_front``). Under it, folded, goes the
+technical record: every issue with its rule, ids and states of checks. The input is the
+serialized public report, so nothing here depends on the web framework.
 """
 
 from __future__ import annotations
@@ -23,6 +24,7 @@ from aerobim.domain.finding_layer import (
 )
 from aerobim.domain.remark_completeness import completeness_table, incomplete_marker
 from aerobim.domain.review_projection import review_partition_of
+from aerobim.presentation.http.report_front import FrontPage, FrontRow, checked_at, front_page
 from aerobim.presentation.http.verdict_headline import summary_headline
 
 
@@ -436,7 +438,7 @@ def _text_evidence_section(annotations: object) -> str:
     if not rows:
         return ""
     return (
-        "<section class='cat' id='kt2-text-evidence'><h2>Text evidence</h2>"
+        "<section class='cat' id='slice-text-evidence'><h2>Text evidence</h2>"
         "<p class='overlay-note'>PDF text-layer extraction. Not trained CV.</p>"
         "<table><thead><tr><th>Sheet</th><th>Source</th><th>Coordinates</th>"
         "<th>Extracted</th><th>Target</th></tr></thead><tbody>"
@@ -448,7 +450,7 @@ def _claim_boundary_banner(release: object) -> str:
     if not isinstance(release, dict) or not release:
         return ""
     return (
-        '<p class="claim-boundary" id="kt2-claim-boundary">'
+        '<p class="claim-boundary" id="slice-claim-boundary">'
         "Fixture demo. Not customer accuracy. Checkpoint GO "
         "(regulatory_measurement_mvp; customer_go false). Not CV. "
         "Not a CDE import (structural ZIP / file ingest only). "
@@ -533,7 +535,7 @@ def _executive_brief_section(data: dict[str, Any], *, locale: str) -> str:
     )
 
 
-def _kt2_release_section(release: object) -> str:
+def _run_release_section(release: object) -> str:
     if not isinstance(release, dict) or not release:
         return ""
     rows = ""
@@ -559,7 +561,7 @@ def _kt2_release_section(release: object) -> str:
     if not rows:
         return ""
     return (
-        "<section class='cat' id='kt2-release'><h2>Run identity</h2>"
+        "<section class='cat' id='slice-release'><h2>Run identity</h2>"
         f"<table><tbody>{rows}</tbody></table></section>\n"
     )
 
@@ -584,7 +586,7 @@ def _capability_rows(capabilities: object) -> str:
     if not rows:
         return ""
     return (
-        "<section class='cat' id='kt2-capabilities'><h2>Capability honesty</h2>"
+        "<section class='cat' id='slice-capabilities'><h2>Capability honesty</h2>"
         "<table><thead><tr><th>Capability</th><th>Status</th><th>Reason</th>"
         "</tr></thead><tbody>"
         f"{rows}</tbody></table></section>\n"
@@ -597,7 +599,7 @@ def _overlay_section(overlay_image_href: str | None) -> str:
         return ""
     href = _esc(overlay_image_href)
     return (
-        "<section class='overlay' id='kt2-overlay'>"
+        "<section class='overlay' id='slice-overlay'>"
         "<h2>Problem-zone overlay</h2>"
         "<p class='overlay-note'>"
         "Fixture demo. Not customer accuracy. Deterministic bbox on rasterized "
@@ -961,6 +963,61 @@ def _layer_header(issues: list[dict[str, Any]], *, locale: str) -> str:
     )
 
 
+def _front_section(page: FrontPage, about: list[tuple[str, str]]) -> str:
+    words = page.words
+    facts = " &middot; ".join(f"{_esc(name)}: {_esc(value)}" for name, value in about if value)
+    rows = "".join(_front_row(number, row) for number, row in enumerate(page.rows, start=1))
+    heads = "".join(f"<th>{_esc(column)}</th>" for column in words.columns)
+    table = (
+        f"<section id='mismatches'><h2>{_esc(words.mismatches)} ({len(page.rows)})</h2>"
+        f"<table class='front'><thead><tr>{heads}</tr></thead><tbody>{rows}</tbody></table>"
+        "</section>\n"
+        if rows
+        else ""
+    )
+    lists = "".join(
+        _front_list(name, heading, lines)
+        for name, heading, lines in (
+            ("compared", words.compared, page.compared),
+            ("for-a-person", words.for_a_person, page.for_a_person),
+            ("not-run", words.not_run, page.not_run),
+            ("beyond", words.beyond, page.beyond),
+        )
+        if lines
+    )
+    remarks = "".join(f"<p class='note'>{_esc(line)}</p>" for line in page.remarks)
+    return (
+        f"<header><h1>{_esc(words.title)}</h1><p class='note'>{facts}</p></header>\n"
+        f"<section id='verdict' class='verdict {page.css_class}'>"
+        f"<p class='result'>{_esc(page.verdict)}</p><p>{_esc(page.lead)}</p></section>\n"
+        f"<p class='note'>{_esc(words.note)}</p>\n"
+        f"{table}{lists}{remarks}"
+    )
+
+
+def _front_row(number: int, row: FrontRow) -> str:
+    state = f"<span class='state'>{_esc(row.state)}</span>" if row.state else ""
+    guid = f"<span class='guid'>{_esc(row.guid)}</span>" if row.guid else ""
+    return (
+        f"<tr><td>{number}</td><td><b>{_esc(row.essence)}</b>"
+        f"<span class='kind'>{_esc(row.severity)}</span>{state}</td>"
+        f"<td>{_esc(row.basis) or '—'}</td><td>{_esc(row.element) or '—'}{guid}</td></tr>\n"
+    )
+
+
+def _front_list(name: str, heading: str, lines: tuple[str, ...]) -> str:
+    return (
+        f"<section id='{name}'><h2>{_esc(heading)}</h2>"
+        f"<ul>{''.join(map(_front_item, lines))}</ul></section>\n"
+    )
+
+
+def _front_item(line: str) -> str:
+    head, *parts = line.split("\n")
+    inner = "".join(f"<li>{_esc(part)}</li>" for part in parts)
+    return f"<li>{_esc(head)}{f'<ul>{inner}</ul>' if inner else ''}</li>"
+
+
 def render_report_html(
     report_id: str,
     data: dict[str, Any],
@@ -1030,14 +1087,21 @@ def render_report_html(
     gates_html = _finding_gates_section(list(data.get("issues") or ()))
     text_evidence_html = _text_evidence_section(data.get("drawing_annotations"))
     capabilities_html = _capability_rows(data.get("capabilities"))
-    kt2_release = data.get("kt2_release")
-    kt2_release_html = _kt2_release_section(kt2_release)
-    claim_banner = _claim_boundary_banner(kt2_release)
+    run_release = data.get("run_release")
+    run_release_html = _run_release_section(run_release)
+    claim_banner = _claim_boundary_banner(run_release)
     issue_rows = [item for item in data.get("issues") or () if isinstance(item, dict)]
     normalized_locale = "en" if str(locale).strip().lower().startswith("en") else "ru"
     html_lang = "en" if normalized_locale == "en" else "ru"
-    page_title = "Validation Report"
-    heading = "Отчёт проверки" if normalized_locale != "en" else "Validation Report"
+    front = front_page(data, locale=normalized_locale)
+    front_html = _front_section(
+        front,
+        [
+            (front.words.package, str(data.get("project_name") or "")),
+            (front.words.checked_at, checked_at(data, locale=normalized_locale)),
+            (front.words.report, report_id),
+        ],
+    )
     appendix_title = (
         "Приложение: полный машинный лог"
         if normalized_locale != "en"
@@ -1059,12 +1123,34 @@ def render_report_html(
 
     return f"""<!DOCTYPE html>
 <html lang="{html_lang}"><head><meta charset="utf-8">
-<title>{page_title} {_esc(report_id)}</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{_esc(front.words.title)} {_esc(report_id)}</title>
 <style>
 :root{{--error:#c00;--warning:#b58900;--info:#555;--bg-pass:#d4edda;--bg-fail:#f8d7da}}
-body{{font-family:system-ui,sans-serif;margin:2em;color:#222;line-height:1.5}}
-h1{{font-size:1.5em;margin-bottom:.3em}}
-h2{{font-size:1.1em;margin:1.2em 0 .5em}}
+body{{font-family:system-ui,sans-serif;margin:2em auto;padding:0 1.5em;max-width:70em;
+color:#222;line-height:1.5}}
+h1{{font-size:1.6em;margin-bottom:.2em}}
+h2{{font-size:1.15em;margin:1.6em 0 .5em}}
+.verdict{{margin:1.2em 0 .6em;padding:1em 1.2em;border-radius:8px}}
+.verdict p{{margin:.2em 0}}
+.verdict .result{{font-size:1.5em;font-weight:700}}
+.note{{font-size:.9em;color:#555;margin:.3em 0}}
+table.front td:first-child{{width:2em;text-align:right;color:#555}}
+table.front td:nth-child(2){{width:38%}}
+table.front .kind,table.front .state,table.front .guid{{display:block;font-size:.8em;color:#555}}
+table.front .guid{{font-family:ui-monospace,monospace;overflow-wrap:anywhere}}
+table.front .state{{color:#155724;font-weight:600}}
+ul{{padding-left:1.2em}}
+li{{margin:.25em 0}}
+details{{margin-top:2.5em;border-top:1px solid #ccc;padding-top:1em}}
+details>summary{{cursor:pointer;font-weight:700}}
+details table{{display:block;overflow-x:auto}}
+@media (max-width:40em){{body{{padding:0 .8em}}
+table.front,table.front tbody,table.front tr,table.front td{{display:block;border:0;
+width:auto!important;padding:.15em 0;text-align:left!important}}
+table.front thead{{display:none}}
+table.front tr{{border-bottom:1px solid #ccc;padding:.6em 0}}}}
+@media print{{body{{margin:0;max-width:none}}tr{{break-inside:avoid}}}}
 .summary{{margin:1em 0;padding:1em;border-radius:6px;font-size:1.05em}}
 .pass{{background:var(--bg-pass);color:#155724}}
 .fail{{background:var(--bg-fail);color:#721c24}}
@@ -1108,8 +1194,9 @@ font-size:.75em;background:#e8f5e9}}
 .review-badge.edited{{background:#e3f2fd}}
 .hitl-n{{font-weight:700}}
 </style></head><body>
-<h1>{heading}</h1>
-{claim_banner}
+{front_html}{claim_banner}
+<details id="technical"><summary>{_esc(front.words.technical)}</summary>
+<p class="note">{_esc(front.words.technical_note)}</p>
 {brief_html}
 <div class="summary {status_class}">
 <strong>{status_label}</strong> &mdash;
@@ -1120,11 +1207,12 @@ summary.outcome={_esc(str(outcome_text))} &middot;
 {_esc_count(summary["requirement_count"])} requirement(s)
 </div>
 {breakdown_html}
-{overlay_html}{text_evidence_html}{coverage_html}{passport_html}{calculation_html}{revision_html}{completeness_html}{layer_html}{gates_html}{capabilities_html}{kt2_release_html}{iso_section}{appendix_html}
+{overlay_html}{text_evidence_html}{coverage_html}{passport_html}{calculation_html}{revision_html}{completeness_html}{layer_html}{gates_html}{capabilities_html}{run_release_html}{iso_section}{appendix_html}
 <p class="meta">
 Report ID: {_esc(report_id)} &middot;
 Project: {_esc(str(data.get("project_name") or "—"))} &middot;
 Discipline: {_esc(str(data.get("discipline") or "—"))} &middot;
 Created: {_esc(str(data.get("created_at") or ""))}
 </p>
+</details>
 </body></html>"""

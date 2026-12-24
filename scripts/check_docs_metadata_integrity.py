@@ -15,9 +15,9 @@ _REPO = Path(__file__).resolve().parents[1]
 _BASELINE = _REPO / "docs" / "evidence" / "runtime-baseline-latest.json"
 
 _MONITORED = (
-    _REPO / "docs" / "tz" / "TZ_COMPLIANCE_MATRIX_2026.md",
-    _REPO / "docs" / "capability-claim-matrix-2026.md",
-    _REPO / "docs" / "pilot-claim-boundary-2026.md",
+    _REPO / "docs" / "requirements.md",
+    _REPO / "CLAIMS_REGISTRY.md",
+    _REPO / "LIMITS.md",
     _REPO / "docs" / "docs.md",
     _REPO / "README.md",
     _REPO / "docs" / "TIER0_INDEX.md",
@@ -201,7 +201,7 @@ def check_docs_metadata_integrity(
         errors.extend(_check_frontmatter_version_parity(path, text, fm))
         errors.extend(_check_last_updated_freshness(path, fm))
         errors.extend(_check_engineering_status_baseline_numbers(path, text, baseline))
-        if path.name == "pilot-claim-boundary-2026.md":
+        if path.name == "LIMITS.md":
             errors.extend(
                 _check_numbered_list_continuity(path, text, "Non-claims (explicit boundaries)")
             )

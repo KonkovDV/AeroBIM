@@ -1,6 +1,6 @@
 """Register a DWG→derived conversion pair as a hash-bound provenance sidecar.
 
-DWG conversion MVP (FOUR_DIRECTION_GAP_ANALYSIS §1.3, steps 2–3): after an
+DWG conversion MVP (steps 2 and 3): after an
 **external** conversion (customer or agreed tool), the operator registers the
 ``source_dwg_sha256 ↔ derived_sha256`` pair. The sidecar is re-verified right
 after writing (in-toto/SLSA posture: declared provenance counts only when it

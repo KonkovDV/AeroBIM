@@ -1,4 +1,4 @@
-"""Export IDS fail-closed gate evidence (brief 0.4 / tracker 14.08).
+"""Export IDS fail-closed gate evidence (brief 0.4).
 
 Proves FILE_SCHEMA vs IDS ifcVersion is checked by AeroBIM, not IfcTester.
 Walks vendored buildingSMART IDS TestCases for schema mismatches (no invented

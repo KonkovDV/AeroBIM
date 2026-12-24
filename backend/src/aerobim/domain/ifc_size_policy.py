@@ -52,7 +52,7 @@ BACKEND_NONE: Final = "none"
 PUBLIC_ANALYZE_CAP_DETAIL: Final = "IFC exceeds analyze size limit"
 PUBLIC_ANALYZE_CAP_REASON_CODE: Final = "ifc_over_ingest_cap"
 PUBLIC_ANALYZE_CAP_REQUIRED_PROFILE: Final = "customer_pilot"
-PUBLIC_ANALYZE_CAP_SEE: Final = "docs/quality/IFC_ANALYZE_VS_INGEST_CAP_2026_08.md"
+PUBLIC_ANALYZE_CAP_SEE: Final = "docs/ifc.md"
 PUBLIC_IFC_DISK_BACKEND_DETAIL: Final = "IFC disk backend unavailable"
 ROCKSDB_BACKEND_STATUS: Final = "wired_over_spf_cap"
 
