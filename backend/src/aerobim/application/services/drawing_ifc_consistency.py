@@ -114,14 +114,16 @@ class DrawingIfcConsistencyService:
                     rule_id=RULE_PARSER,
                     severity=Severity.WARNING,
                     message=(
-                        "Невозможно проверить IFC для сверки с листом: "
-                        f"{type(exc).__name__}: {exc}. "
-                        "Не утверждение, что проект содержит нарушение."
+                        "Листы не сверены с моделью: программа не смогла прочитать в ней "
+                        "размеры стен."
                     ),
                     category=FindingCategory.IFC_VALIDATION,
                     source_id="pd-rd-wall-width",
                     origin="deterministic",
-                    evidence_refs=("cannot_verify:ifc_parse_error",),
+                    evidence_refs=(
+                        "cannot_verify:ifc_parse_error",
+                        f"error:{type(exc).__name__}: {exc}",
+                    ),
                 )
             ], CapabilityStatus(CapabilityState.NOT_VERIFIED, str(exc))
 

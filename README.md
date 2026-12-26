@@ -4,7 +4,7 @@
 
 # AeroBIM
 
-[Русская версия](README.ru.md) · [Live Overview (GitHub Pages)](https://konkovdv.github.io/AeroBIM/) · [Changelog](CHANGELOG.md)
+[Русская версия](README.ru.md) · [Live Overview (GitHub Pages)](https://konkovdv.github.io/AeroBIM/) · [Presentation](https://konkovdv.github.io/AeroBIM/deck/) · [Live Sample Report](https://konkovdv.github.io/AeroBIM/demo/house-with-errors.html) · [Changelog](CHANGELOG.md)
 
 [![CI](https://img.shields.io/github/actions/workflow/status/KonkovDV/AeroBIM/ci.yml?branch=main&event=push&label=CI)](https://github.com/KonkovDV/AeroBIM/actions/workflows/ci.yml?query=branch%3Amain)
 [![CodeQL](https://img.shields.io/github/actions/workflow/status/KonkovDV/AeroBIM/codeql.yml?branch=main&label=CodeQL)](https://github.com/KonkovDV/AeroBIM/actions/workflows/codeql.yml?query=branch%3Amain)
@@ -17,7 +17,7 @@
 
 **AeroBIM** checks the seams between files in a construction design package before those files reach the site. Each file can look fine on its own — the IFC opens cleanly, the PDF sheet is legible, the schedule totals match themselves — and still disagree across boundaries: a wall carries `REI30` in the model while the requirement asks for `REI60`, a room area diverges between the sheet and `IfcSpace`, or a steel grade drifts between revisions.
 
-AeroBIM runs deterministic cross-file checks, ties every finding to its source (`finding_id`, `source_id`, `evidence_refs`, GUID, storey/axis, or sheet region), and hands the result to a human reviewer. Export produces HTML, JSON, OASIS SARIF 2.1.0, a PDF coverage draft, deterministic Information Takeoff (JSON/CSV), and structural BCF 2.1 / 3.0 ZIP files with severity coloring.
+AeroBIM runs deterministic cross-file checks across IFC, IDS 1.0, PDF text layers, Word/Excel/CSV schedules, and declared calculation tables, ties every finding to its source (`finding_id`, `source_id`, `evidence_refs`, GUID, storey/axis, or sheet region), and hands a plain-language front page plus technical record to a human reviewer. Export produces HTML, JSON, OASIS SARIF 2.1.0, a PDF coverage draft, deterministic Information Takeoff (JSON/CSV), and structural BCF 2.1 / 3.0 ZIP files with severity coloring.
 
 ## Where AeroBIM fits
 
@@ -103,7 +103,9 @@ See [`frontend/README.md`](frontend/README.md) for the eight screens, smoke scri
 - **Declared calculation tables.** `calculation_table_compare.py` cites only the complete triple `element_id × section_id × parameter_id`. Missing or mismatched triples return `NOT_VERIFIED`; `MATCH` checks printed numbers only and never claims solver verification.
 - **Sequential monitoring.** `e_process_simulation.py` compares Vovk–Wang mixtures, power calibrators, and truncated aGRAPA martingales against naive `p < α` rules.
 - **Exchange contract (`1.0.0`) & attestation.** `exchange_contract.py` refuses findings without `finding_id` and `evidence_refs`. Reject / false-positive / clarify decisions require a note, and `writes_summary_passed` is always `false`. Evidence bundles emit `findings.sarif.json` and an unsigned `in-toto Statement v1` receipt (`attestation.intoto.json`).
+- **Check a folder or the 6-file training house (no Redis, no Docker):** `./run-demo.sh` (Linux/macOS), `.\run-demo.bat` (Windows), or `python -m aerobim.tools.check_folder "path/to/folder" --pdf --sarif --open`. See the generated sample reports: [`house-with-errors.html`](docs/demo/house-with-errors.html) (7 planted defects + 1 clause left for a person) and [`house-correct.html`](docs/demo/house-correct.html).
 - **CI/CD, MCP, takeoff & shift audit.** `export_sarif` integrates findings into code-scanning tools. `mcp_server` exposes eight strictly read-only JSON-RPC 2.0 tools over stdio with tenant isolation. `export_information_takeoff` builds Decimal-exact ITO matrices with property fill-rates. `conformal_abstention.py` reports empty-set shift rates and matched novelty baselines, while `release_agreement_gate.py` enforces κ/α/AC₁ thresholds before release claims. See [`docs/architecture/sota-2026-interoperability-and-assurance.md`](docs/architecture/sota-2026-interoperability-and-assurance.md).
+- **Ordinary package checking (Dec 2026).** Reads `.docx`, `.xlsx`, `.csv`, PDF, and up to 64 extra documents (`document_paths`) in one run; matches thickness, area, and counts by element mark; compares fire ratings and thermal resistance semantically (`REI 90` satisfies `REI 60`); rebuilds justified PDF paragraphs; verifies narrative spec clauses and lists unparsed clauses instead of passing silently; writes plain-Russian remarks with a designer-readable HTML front page (`report_front.py`); and runs batch UI uploads directly in the API process when Redis is unset locally.
 
 ## Honest scope and limitations
 
@@ -147,7 +149,7 @@ In development only, `POST /v1/demo/seed-fixture` loads the repository fixture p
 
 ## Architecture
 
-The backend exposes **48 Protocol ports**, **77 adapter modules**, and **63 DI tokens** in `bootstrap_container()` (verified against [`docs/evidence/runtime-baseline-latest.json`](docs/evidence/runtime-baseline-latest.json)). Dependencies point inward across five layers:
+The backend exposes **51 Protocol ports**, **83 adapter modules**, and **67 DI tokens** in `bootstrap_container()` (verified against [`docs/evidence/runtime-baseline-latest.json`](docs/evidence/runtime-baseline-latest.json)). Dependencies point inward across five layers:
 
 ```text
 core/            DI container, tokens, configuration
@@ -259,7 +261,7 @@ A local clone runs on defaults. CI checks the table against `settings.py` both w
 | `AEROBIM_OIDC_BFF_TOKEN_URL` | *(unset)* | Lab-only token endpoint; required for Phase 3; SSRF-gated at boot |
 | `AEROBIM_OIDC_BFF_CLIENT_SECRET` | *(unset)* | Confidential BFF client secret (lab); never a production SSO claim |
 | `AEROBIM_OIDC_BFF_COOKIE_SECRET` | *(unset)* | HMAC secret for the lab session cookie; unset keeps Phase 3 off |
-| `AEROBIM_REDIS_URL` | *(unset in dev)* | Required outside development/test for job records, the reliable ready/processing queue, and shared rate limits. `submit` publishes to Redis; the dedicated `aerobim.worker` executes with at-least-once delivery |
+| `AEROBIM_REDIS_URL` | *(unset in dev)* | Required outside development/test for job records, the reliable ready/processing queue, and shared rate limits. `submit` publishes to Redis; the dedicated `aerobim.worker` executes with at-least-once delivery. Unset on a local launch: packages run in the API process, one at a time, and a restart stops the active check |
 | `AEROBIM_VLM_ENABLED` | `false` | Opt-in advisory VLM drawing read; never sets `summary.passed` |
 
 </details>

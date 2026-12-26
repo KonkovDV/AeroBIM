@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from pathlib import Path
 from typing import Literal, Protocol, runtime_checkable
 
@@ -11,6 +11,7 @@ from aerobim.domain.consistency import (
     PackageManifest,
     QuantityClaim,
 )
+from aerobim.domain.document_cells import TextCell
 from aerobim.domain.extraction_integrity import ExtractionIntegritySignals
 from aerobim.domain.ifc_model_diff import (
     IfcModelDiff as IfcModelDiff,
@@ -18,7 +19,9 @@ from aerobim.domain.ifc_model_diff import (
 from aerobim.domain.ifc_model_diff import IfcModelDiffResult as IfcModelDiffResult
 
 # Re-export MEP port for contour/DI discovery (implementation stays in domain.mep).
+from aerobim.domain.mark_tables import ElementKind
 from aerobim.domain.mep import MepSystemGraphProvider as MepSystemGraphProvider
+from aerobim.domain.model_elements import ModelElement
 from aerobim.domain.models import (
     AnalyzeProjectPackageJob,
     ClashResult,
@@ -39,6 +42,7 @@ from aerobim.domain.models import (
 )
 from aerobim.domain.norm_assist import IdsCompileDraft, NormPassage
 from aerobim.domain.package_completeness import PackageCompletenessReport, PackageInventory
+from aerobim.domain.package_composition import ModelReading
 from aerobim.domain.review_event_append import ReviewEventAppendSpec
 from aerobim.domain.section_pairing import SectionPairingReport
 from aerobim.domain.signature_immutability import SignatureAuditResult
@@ -330,6 +334,28 @@ class OfficeDocumentIngestor(Protocol):
     """MS Office / rich docs → RequirementSource with extracted text."""
 
     def ingest(self, path: Path) -> RequirementSource: ...
+
+
+class PdfTextReader(Protocol):
+    """Text layer of PDF files with the place of every fragment.
+
+    One result per path, in order. A file that failed yields its exception. The
+    calling process never parses a PDF itself.
+    """
+
+    def read_many(self, paths: Sequence[Path]) -> list[tuple[TextCell, ...] | Exception]: ...
+
+
+class ModelReadingProbe(Protocol):
+    """Whether a model file opens as a whole model. Never raises for a bad file."""
+
+    def probe(self, ifc_path: Path) -> ModelReading: ...
+
+
+class MarkedElementReader(Protocol):
+    """Elements of an IFC model with their marks, thicknesses and areas."""
+
+    def read(self, ifc_path: Path, kinds: Iterable[ElementKind]) -> tuple[ModelElement, ...]: ...
 
 
 class QuantityConsistencyChecker(Protocol):

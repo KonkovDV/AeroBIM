@@ -14,5 +14,7 @@ visible via API polling / UI (`dead_letter` terminal status).
 - Delivery: **at-least-once**. Do not claim exactly-once or «доставлено в СОД».
 - `DEAD_LETTER` ≠ silent drop; operators must inspect and requeue/cancel explicitly.
 - No second broker (RabbitMQ/outbox) is required for this honesty surface.
+- A local launch without Redis checks packages in the API process, one at a time. A restart fails the
+  running job: there is no redelivery. Customer-hard profiles never use this path.
 
 Checkpoint `GO`; `customer_go` false.

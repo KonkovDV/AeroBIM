@@ -15,6 +15,8 @@ from aerobim.infrastructure.adapters.ezdxf_cad_model_ingestor import EzdxfCadMod
 from aerobim.infrastructure.adapters.heuristic_layout_region_detector import (
     HeuristicLayoutRegionDetector,
 )
+from aerobim.infrastructure.adapters.ifc_marked_elements import IfcMarkedElementReader
+from aerobim.infrastructure.adapters.ifc_model_reading import IfcModelReadingProbe
 from aerobim.infrastructure.adapters.ifc_space_inventory import (
     IfcOpenShellSpaceInventoryExtractor,
 )
@@ -23,6 +25,7 @@ from aerobim.infrastructure.adapters.ocr_fallback_multimodal_drawing_pipeline im
     OcrFallbackMultimodalDrawingPipeline,
 )
 from aerobim.infrastructure.adapters.oda_cad_model_ingestor import OdaCadModelIngestor
+from aerobim.infrastructure.adapters.pdf_text_reader import IsolatedPdfTextReader
 from aerobim.infrastructure.adapters.raster_drawing_analyzer import RasterDrawingAnalyzer
 from aerobim.infrastructure.adapters.structured_drawing_analyzer import StructuredDrawingAnalyzer
 from aerobim.infrastructure.di._di_factories import (
@@ -70,6 +73,21 @@ def register_group(
     container.register(
         Tokens.OFFICE_DOCUMENT_INGESTOR,
         lambda _container: OfficeDocumentIngestor(),
+        lifecycle=Lifecycle.SINGLETON,
+    )
+    container.register(
+        Tokens.PDF_TEXT_READER,
+        lambda _container: IsolatedPdfTextReader(),
+        lifecycle=Lifecycle.SINGLETON,
+    )
+    container.register(
+        Tokens.MARKED_ELEMENT_READER,
+        lambda _container: IfcMarkedElementReader(),
+        lifecycle=Lifecycle.SINGLETON,
+    )
+    container.register(
+        Tokens.MODEL_READING_PROBE,
+        lambda _container: IfcModelReadingProbe(),
         lifecycle=Lifecycle.SINGLETON,
     )
     container.register(

@@ -55,7 +55,9 @@ LAYER_NOTES_RU: Final[dict[FindingLayer, str]] = {
     "coverage_note": (
         "Проверка не состоялась или нет объектов проверки. Это не «нарушений не найдено»."
     ),
-    "service_record": "Очередь HITL и отказы движка. Не замечания к комплекту.",
+    "service_record": (
+        "Что прочитано и сверено, очередь эксперта и отказы движка. Не замечания к комплекту."
+    ),
     "advisory_candidate": ("Недетерминированный кандидат. Не пишет summary.passed (ADR-001)."),
 }
 
@@ -65,7 +67,9 @@ LAYER_NOTES_EN: Final[dict[FindingLayer, str]] = {
         "(clause, IDS, or requirement rule). Not product accuracy."
     ),
     "coverage_note": ("The check did not run or had no objects. Not the same as 'no defects'."),
-    "service_record": "HITL queue and engine refusals. Not pack findings.",
+    "service_record": (
+        "What was read and compared, the HITL queue and engine refusals. Not pack findings."
+    ),
     "advisory_candidate": ("Advisory candidate. Never writes summary.passed (ADR-001)."),
 }
 
@@ -109,6 +113,7 @@ _VOLUME_TO_LAYER: Final[dict[str, FindingLayer]] = {
     "advisory_unsigned": "advisory_candidate",
     "service_hitl": "service_record",
     "service_capability": "service_record",
+    "service_reading": "service_record",
     "entity_presence": "coverage_note",
     "coverage_unsigned": "coverage_note",
     "unrestricted_eq_sample": "coverage_note",

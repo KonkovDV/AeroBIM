@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Отчёт о проверке комплекта 7f68c1ddd7744dd5a18b004a813ad28a</title>
+<style>
+:root{--error:#c00;--warning:#b58900;--info:#555;--bg-pass:#d4edda;--bg-fail:#f8d7da}
+body{font-family:system-ui,sans-serif;margin:2em auto;padding:0 1.5em;max-width:70em;
+color:#222;line-height:1.5}
+h1{font-size:1.6em;margin-bottom:.2em}
+h2{font-size:1.15em;margin:1.6em 0 .5em}
+.verdict{margin:1.2em 0 .6em;padding:1em 1.2em;border-radius:8px}
+.verdict p{margin:.2em 0}
+.verdict .result{font-size:1.5em;font-weight:700}
+.note{font-size:.9em;color:#555;margin:.3em 0}
+table.front td:first-child{width:2em;text-align:right;color:#555}
+table.front td:nth-child(2){width:38%}
+table.front .kind,table.front .state,table.front .guid{display:block;font-size:.8em;color:#555}
+table.front .guid{font-family:ui-monospace,monospace;overflow-wrap:anywhere}
+table.front .state{color:#155724;font-weight:600}
+ul{padding-left:1.2em}
+li{margin:.25em 0}
+details{margin-top:2.5em;border-top:1px solid #ccc;padding-top:1em}
+details>summary{cursor:pointer;font-weight:700}
+details table{display:block;overflow-x:auto}
+@media (max-width:40em){body{padding:0 .8em}
+table.front,table.front tbody,table.front tr,table.front td{display:block;border:0;
+width:auto!important;padding:.15em 0;text-align:left!important}
+table.front thead{display:none}
+table.front tr{border-bottom:1px solid #ccc;padding:.6em 0}}
+@media print{body{margin:0;max-width:none}tr{break-inside:avoid}}
+.summary{margin:1em 0;padding:1em;border-radius:6px;font-size:1.05em}
+.pass{background:var(--bg-pass);color:#155724}
+.fail{background:var(--bg-fail);color:#721c24}
+.review-required{background:#fff3cd;color:#664d03}
+section.cat,section.layer,section.appendix{margin-top:1.5em}
+table{border-collapse:collapse;width:100%;margin-top:.5em;font-size:.95em}
+th,td{border:1px solid #ccc;padding:.4em .8em;text-align:left;vertical-align:top}
+th{background:#f5f5f5}
+td.error,td.sev.error{color:var(--error);font-weight:600}
+td.warning,td.sev.warning{color:var(--warning);font-weight:600}
+td.info{color:var(--info)}
+tr.detail td{border-top:none;padding-top:0;color:#666;font-size:.85em}
+small.pz{color:#555}
+.meta{margin-top:2em;font-size:.85em;color:#888}
+td.pri-high{color:var(--error);font-weight:700}
+td.pri-med{color:var(--warning);font-weight:600}
+td.pri-low{color:var(--info)}
+.band{display:inline-block;padding:0 .45em;border-radius:9px;font-size:.75em;
+font-weight:700;vertical-align:middle}
+.band-critical{background:#c00;color:#fff}
+.band-major{background:#b58900;color:#fff}
+.band-minor{background:#5b7fa6;color:#fff}
+.band-negligible{background:#999;color:#fff}
+.coverage{margin:1.5em 0}
+.coverage-note{font-size:.9em;color:#555;margin:.4em 0 1em}
+.coverage-tz,.coverage-src{font-size:.9em}
+.cov-no-findings{background:#e8f5e9}
+.cov-findings{background:#fff3e0}
+.cov-not-checked{background:#f5f5f5;color:#666}
+.cov-insufficient-data{background:#fff8e1}
+.cov-expert-required{background:#e3f2fd}
+.overlay img{max-width:100%;height:auto;border:1px solid #ccc}
+.overlay-note{font-size:.9em;color:#555}
+.claim-boundary{margin:1em 0;padding:.75em 1em;border:1px solid #b58900;
+background:#fff8e1;font-size:.95em}
+.exec-brief{margin:1em 0;padding:.75em 1em;border:1px solid #ccc;background:#fafafa}
+.layer-break{margin:.75em 0;font-size:.95em}
+.incomplete{display:inline-block;margin-left:.4em;color:#721c24;font-size:.8em}
+.review-badge{display:inline-block;margin-left:.4em;padding:0 .4em;border-radius:8px;
+font-size:.75em;background:#e8f5e9}
+.review-badge.edited{background:#e3f2fd}
+.hitl-n{font-weight:700}
+</style></head><body>
+<header><h1>Отчёт о проверке комплекта</h1><p class='note'>Комплект: Учебный дом без расхождений &middot; Проверен: 26.12.2026 08:33 UTC &middot; Номер отчёта: 7f68c1ddd7744dd5a18b004a813ad28a</p></header>
+<section id='verdict' class='verdict review-required'><p class='result'>Нужен взгляд эксперта</p><p>Расхождений не найдено. Осталось посмотреть то, что программа проверить не может.</p></section>
+<p class='note'>Итог ставят правила сверки. Он говорит только о выполненных проверках и не заменяет решения эксперта.</p>
+<section id='compared'><h2>Что сверено</h2><ul><li>Документ «Техническое задание.docx» сверен с моделью: требований 4, нарушено 0.<ul><li>«1. Предел огнестойкости несущих стен не менее REI 90» (абзац 3), предел огнестойкости: элементов 6, не подходят 0.</li><li>«2. Сопротивление теплопередаче наружных стен не менее 3,2 м²·°С/Вт» (абзац 4), сопротивление теплопередаче: элементов 4, не подходят 0.</li><li>«3. Ширина дверей не менее 900 мм» (абзац 5), ширина: элементов 5, не подходят 0.</li><li>«4. Площадь кабинетов не менее 16 м²» (абзац 6), площадь: элементов 2, не подходят 0.</li><li>Размеры дверей и окон взяты по коробке, а не в свету.</li></ul></li><li>Документ «Ведомость стен.xlsx» сверен с моделью: позиций 4, расходится 0.</li><li>Документ «Спецификация дверей и окон.docx» сверен с моделью: позиций 4, расходится 0.</li><li>Документ «Экспликация помещений.xlsx» сверен с моделью: позиций 5, расходится 0.</li><li>Документ «Лист АР-5.pdf» сверен с моделью: позиций 4, расходится 0.</li></ul></section>
+<section id='for-a-person'><h2>Что посмотреть человеку</h2><ul><li>Лист ЛИСТ АР-5: графику чертежа программа не проверяет, её должен посмотреть эксперт.</li></ul></section>
+<section id='not-run'><h2>Что в этой проверке не выполнялось</h2><ul><li>Соответствие файла схеме IFC: проверен заголовок файла, вся схема не проверялась</li><li>Единицы измерения модели: отдельно не проверялись</li><li>Требования из файла IDS: файл IDS не приложен</li><li>Пересечения элементов: на этом компьютере не установлен модуль IfcClash</li><li>Правила по нормам: набор правил не приложен</li><li>Сверка с расчётом: расчёт с заявленными значениями не приложен</li><li>Состав комплекта: опись комплекта не приложена</li><li>Сшивка проектной и рабочей документации: сшивку не запрашивали</li><li>Подсказки языковой модели: выключены, на итог они не влияют</li></ul></section>
+<section id='beyond'><h2>Чего программа не делает</h2><ul><li>Не проверяет графику чертежа: линии, узлы, условные обозначения</li><li>Не читает чертежи DWG</li><li>Не ищет пересечения инженерных систем</li><li>Не пересчитывает расчёты</li><li>Не проверяет, действительна ли электронная подпись</li></ul></section>
+<p class='note'>Подсказок для планировщика: 6. На итог они не влияют, список в технической части.</p>
+<details id="technical"><summary>Техническая запись проверки</summary>
+<p class="note">Все записи программы без сокращений: коды правил, номера элементов, состояния проверок. Раздел нужен, чтобы перепроверить вывод.</p>
+<section class='exec-brief' id='executive-brief'><h2>Краткая выжимка</h2><p class='overlay-note'>режим: один назначенный эксперт проверяет выданные находки (не precision/recall, не двойная разметка). hides_negative=false · is_accuracy=false · is_sla=false · review_mode=single_expert_pilot_review</p><p class='overlay-note'>Operational brief for a named-expert review of issued findings. Not precision/recall. Not TZ &gt;90%. Not customer SLA. Advisory and skipped checks stay visible. Checkpoint GO; customer_go false.</p><table><thead><tr><th>поле</th><th>значение</th></tr></thead><tbody><tr><td>замечаний к комплекту</td><td>0</td></tr>
+<tr><td>подтверждено экспертом</td><td>0</td></tr>
+<tr><td>текст эксперта</td><td>0</td></tr>
+<tr><td>отклонено</td><td>0</td></tr>
+<tr><td>ещё без решения эксперта</td><td>0</td></tr>
+<tr><td>кандидаты (не в знаменателе)</td><td>6</td></tr>
+<tr><td>проверки без объектов</td><td>0</td></tr>
+<tr><td>служебные записи</td><td>12</td></tr>
+<tr><td>всего машинных записей</td><td>18</td></tr>
+<tr><td>ячеек покрытия not_checked</td><td>0</td></tr>
+<tr><td>MEP system clash</td><td>not_verified</td></tr>
+<tr><td>native DWG</td><td>missing</td></tr>
+<tr><td>calculation correctness</td><td>not_implemented</td></tr>
+<tr><td>длительность прогона, мс (не SLA)</td><td>None</td></tr>
+</tbody></table><p class='overlay-note'>Пропуски и NOT_VERIFIED не скрыты.</p><table><thead><tr><th>capability</th><th>status</th></tr></thead><tbody><tr><td>clash</td><td>skipped</td></tr>
+<tr><td>ids</td><td>skipped</td></tr>
+<tr><td>unit_scale</td><td>not_verified</td></tr>
+<tr><td>ifc_schema</td><td>not_verified</td></tr>
+<tr><td>norm_rule_packs</td><td>skipped</td></tr>
+<tr><td>section_pairing</td><td>skipped</td></tr>
+<tr><td>dwg_dxf</td><td>missing</td></tr>
+<tr><td>cv_human_level</td><td>missing</td></tr>
+<tr><td>mep_system_clash</td><td>not_verified</td></tr>
+<tr><td>calculation_match</td><td>skipped</td></tr>
+<tr><td>calculation_correctness</td><td>not_implemented</td></tr>
+<tr><td>qualified_signature</td><td>missing</td></tr>
+<tr><td>package_completeness</td><td>skipped</td></tr>
+<tr><td>llm_advisory</td><td>skipped</td></tr>
+</tbody></table></section>
+
+<div class="summary review-required">
+<strong>REVIEW_REQUIRED</strong> &mdash;
+summary.passed=false &middot;
+summary.outcome=review_required &middot;
+18 issue(s): 0 error(s),
+1 warning(s) &middot;
+4 requirement(s)
+</div>
+<p class='layer-break' id='layer-breakdown'>замечаний к комплекту: 0 · подтверждено экспертом: 0 · отклонено: 0 · проверок без объектов: 0 · служебных записей: 12 · кандидатов: 6 · всего машинных записей: 18</p>
+
+<section class='cat' id='evidence-text'><h2>Text evidence</h2><p class='overlay-note'>PDF text-layer extraction. Not trained CV.</p><table><thead><tr><th>Sheet</th><th>Source</th><th>Coordinates</th><th>Extracted</th><th>Target</th></tr></thead><tbody><tr><td>Лист АР-5</td><td>stamp-caption-above</td><td>page=1 x=656.788 y=790.586 w=17.269 h=6.265</td><td>Пров. </td><td>STAMP-AUTHOR</td></tr>
+<tr><td>Лист АР-5</td><td>sheet-body-title</td><td>page=1 x=468.203 y=39.115 w=152.516 h=10.725</td><td>План этажа на отм. 0,000 </td><td>SHEET-TITLE</td></tr>
+</tbody></table></section>
+<section class='completeness' id='remark-completeness'><h2>Полнота замечания (формат 2.1.5)</h2><p class='overlay-note'>Доля строк слоя «замечания к комплекту» с сутью, пунктом и локацией. Не точность продукта. claim_level=coverage_map_only · is_accuracy=false</p><table><thead><tr><th>Показатель</th><th>Значение</th></tr></thead><tbody><tr><td>pack_finding</td><td>0</td></tr><tr><td>full_triad</td><td>0</td></tr><tr><td>share_full_triad</td><td>0.0</td></tr></tbody></table></section>
+<section class='layer' id='layer-pack_finding'><h2>Замечания к комплекту (0)</h2><p class='overlay-note'>Запись адресует объект комплекта и имеет основание (норма, IDS или правило). Не точность продукта.</p></section>
+<section class='layer' id='layer-coverage_note'><h2>Проверки без объектов проверки (0)</h2><p class='overlay-note'>Проверка не состоялась или нет объектов проверки. Это не «нарушений не найдено».</p><table><thead><tr><th>Серьёзность</th><th>Приоритет</th><th>Правило</th><th>Суть замечания</th><th>Пункт нормы</th><th>Локация</th><th>GUID</th></tr></thead><tbody></tbody></table></section>
+<section class='layer' id='layer-service_record'><h2>Служебные записи (12)</h2><p class='overlay-note'>Что прочитано и сверено, очередь эксперта и отказы движка. Не замечания к комплекту.</p><table><thead><tr><th>Серьёзность</th><th>Приоритет</th><th>Правило</th><th>Суть замечания</th><th>Пункт нормы</th><th>Локация</th><th>GUID</th></tr></thead><tbody><tr><td class='sev warning'>warning</td><td class='pri-high'>68</td><td>AEROBIM-CLASH-CAPABILITY</td><td class='essence'>Пересечения элементов не проверялись: на этом компьютере не установлен модуль IfcClash <span class='incomplete'>неполное замечание: нет пункта / нет локации</span></td><td class='clause'>пункт нормы не привязан</td><td>без точной привязки</td><td></td></tr>
+<tr class='detail'><td colspan='7'><small class='audit'>finding_id=5971e968b3fea57be33a07588c35feb0 · origin=deterministic · gate=regulatory</small><br><small class='machine'>machine=Clash detection capability skipped: IfcClash unavailable: No module named &#x27;ifcclash&#x27;</small></td></tr>
+<tr><td class='sev info'>info</td><td class='pri-med'>25</td><td>AEROBIM-DOC-READ</td><td class='essence'>Файл «Ведомость стен.xlsx» (документ) прочитан <span class='incomplete'>неполное замечание: нет пункта / нет локации</span></td><td class='clause'>пункт нормы не привязан</td><td>без точной привязки</td><td></td></tr>
+<tr class='detail'><td colspan='7'><small class='audit'>finding_id=5fa6c5658bb94b977cd714b3fe5a518f · origin=deterministic · gate=regulatory</small><br><small class='machine'>machine=Файл «Ведомость стен.xlsx» (документ) прочитан. Взято требований: 0, строк таблиц: 4. Остальной текст программа не сверяла.</small></td></tr>
+<tr><td class='sev info'>info</td><td class='pri-med'>25</td><td>AEROBIM-DOC-READ</td><td class='essence'>Файл «Спецификация дверей и окон.docx» (документ) прочитан <span class='incomplete'>неполное замечание: нет пункта / нет локации</span></td><td class='clause'>пункт нормы не привязан</td><td>без точной привязки</td><td></td></tr>
+<tr class='detail'><td colspan='7'><small class='audit'>finding_id=e65896770cca1648dbf4bcf170e06afd · origin=deterministic · gate=regulatory</small><br><small class='machine'>machine=Файл «Спецификация дверей и окон.docx» (документ) прочитан. Взято требований: 0, строк таблиц: 4. Остальной текст программа не сверяла.</small></td></tr>
+<tr><td class='sev info'>info</td><td class='pri-med'>25</td><td>AEROBIM-DOC-READ</td><td class='essence'>Файл «Техническое задание.docx» (документ) прочитан <span class='incomplete'>неполное замечание: нет пункта / нет локации</span></td><td class='clause'>пункт нормы не привязан</td><td>без точной привязки</td><td></td></tr>
+<tr class='detail'><td colspan='7'><small class='audit'>finding_id=372758a957ddd3525e2d2a13a9faa2ec · origin=deterministic · gate=regulatory</small><br><small class='machine'>machine=Файл «Техническое задание.docx» (документ) прочитан. Взято требований: 4, строк таблиц: 0. Остальной текст программа не сверяла.</small></td></tr>
+<tr><td class='sev info'>info</td><td class='pri-med'>25</td><td>AEROBIM-DOC-READ</td><td class='essence'>Файл «Экспликация помещений.xlsx» (документ) прочитан <span class='incomplete'>неполное замечание: нет пункта / нет локации</span></td><td class='clause'>пункт нормы не привязан</td><td>без точной привязки</td><td></td></tr>
+<tr class='detail'><td colspan='7'><small class='audit'>finding_id=7a4b10e7af4ba6beb85316877c2c5e5f · origin=deterministic · gate=regulatory</small><br><small class='machine'>machine=Файл «Экспликация помещений.xlsx» (документ) прочитан. Взято требований: 0, строк таблиц: 5. Остальной текст программа не сверяла.</small></td></tr>
+<tr><td class='sev info'>info</td><td class='pri-med'>25</td><td>AEROBIM-CLAUSE-CHECKED</td><td class='essence'>Документ «Техническое задание.docx» сверен с моделью: требований 4, нарушено 0 <span class='incomplete'>неполное замечание: нет пункта / нет локации</span></td><td class='clause'>пункт нормы не привязан</td><td>без точной привязки</td><td></td></tr>
+<tr class='detail'><td colspan='7'><small class='audit'>finding_id=43fb432bdb8d6f516bae6a02397b8cbe · origin=deterministic · gate=regulatory</small><br><small class='machine'>machine=Документ «Техническое задание.docx» сверен с моделью: требований 4, нарушено 0. «1. Предел огнестойкости несущих стен не менее REI 90» (абзац 3), предел огнестойкости: элементов 6, не подходят 0. «2. Сопротивление теплопередаче наружных стен не менее 3,2 м²·°С/Вт» (абзац 4), сопротивление теплопередаче: элементов 4, не подходят 0. «3. Ширина дверей не менее 900 мм» (абзац 5), ширина: элементов 5, не подходят 0. «4. Площадь кабинетов не менее 16 м²» (абзац 6), площадь: элементов 2, не подходят 0. Размеры дверей и окон взяты по коробке, а не в свету.</small></td></tr>
+<tr><td class='sev info'>info</td><td class='pri-med'>25</td><td>AEROBIM-MARK-CHECKED</td><td class='essence'>Документ «Ведомость стен.xlsx» сверен с моделью: позиций 4, расходится 0 <span class='incomplete'>неполное замечание: нет пункта / нет локации</span></td><td class='clause'>пункт нормы не привязан</td><td>без точной привязки</td><td></td></tr>
+<tr class='detail'><td colspan='7'><small class='audit'>finding_id=816bee7e5d162e99499f21f60979be6e · origin=deterministic · gate=regulatory</small><br><small class='machine'>machine=Документ «Ведомость стен.xlsx» сверен с моделью: позиций 4, расходится 0.</small></td></tr>
+<tr><td class='sev info'>info</td><td class='pri-med'>25</td><td>AEROBIM-MARK-CHECKED</td><td class='essence'>Документ «Спецификация дверей и окон.docx» сверен с моделью: позиций 4, расходится 0 <span class='incomplete'>неполное замечание: нет пункта / нет локации</span></td><td class='clause'>пункт нормы не привязан</td><td>без точной привязки</td><td></td></tr>
+<tr class='detail'><td colspan='7'><small class='audit'>finding_id=34bd8aa827275423f330dd0d055a92d8 · origin=deterministic · gate=regulatory</small><br><small class='machine'>machine=Документ «Спецификация дверей и окон.docx» сверен с моделью: позиций 4, расходится 0.</small></td></tr>
+<tr><td class='sev info'>info</td><td class='pri-med'>25</td><td>AEROBIM-MARK-CHECKED</td><td class='essence'>Документ «Экспликация помещений.xlsx» сверен с моделью: позиций 5, расходится 0 <span class='incomplete'>неполное замечание: нет пункта / нет локации</span></td><td class='clause'>пункт нормы не привязан</td><td>без точной привязки</td><td></td></tr>
+<tr class='detail'><td colspan='7'><small class='audit'>finding_id=3755df67e2d97418e8e3c4992d2544b9 · origin=deterministic · gate=regulatory</small><br><small class='machine'>machine=Документ «Экспликация помещений.xlsx» сверен с моделью: позиций 5, расходится 0.</small></td></tr>
+<tr><td class='sev info'>info</td><td class='pri-med'>25</td><td>AEROBIM-MARK-CHECKED</td><td class='essence'>Документ «Лист АР-5.pdf» сверен с моделью: позиций 4, расходится 0 <span class='incomplete'>неполное замечание: нет пункта / нет локации</span></td><td class='clause'>пункт нормы не привязан</td><td>без точной привязки</td><td></td></tr>
+<tr class='detail'><td colspan='7'><small class='audit'>finding_id=aa2acb73844c7fb19bdb03087a193237 · origin=deterministic · gate=regulatory</small><br><small class='machine'>machine=Документ «Лист АР-5.pdf» сверен с моделью: позиций 4, расходится 0.</small></td></tr>
+<tr><td class='sev info'>info</td><td class='pri-low'>15</td><td>AEROBIM-DRAWING-REGION-HITL</td><td class='essence'>Лист ЛИСТ АР-5: графику чертежа программа не проверяет, её должен посмотреть эксперт <span class='hitl-n'>×2</span> <span class='incomplete'>неполное замечание: нет пункта</span></td><td class='clause'>пункт нормы не привязан</td><td>лист ЛИСТ АР-5</td><td></td></tr>
+<tr class='detail'><td colspan='7'><small class='audit'>finding_id=09e7aa676083d37dbb68a072dacad0a9 · origin=advisory · gate=quality</small><br><small class='machine'>machine=Drawing region on ЛИСТ АР-5 requires expert review (unmatched_to_ocr_annotations); modality=detector</small></td></tr>
+</tbody></table></section>
+<section class='layer' id='layer-advisory_candidate'><h2>Кандидаты, требующие согласования критерия (6)</h2><p class='overlay-note'>Недетерминированный кандидат. Не пишет summary.passed (ADR-001).</p><h3>Неэффективное использование пространства (6)</h3><table><thead><tr><th>Серьёзность</th><th>Приоритет</th><th>Правило</th><th>Суть замечания</th><th>Пункт нормы</th><th>Локация</th><th>GUID</th></tr></thead><tbody><tr><td class='sev info'>info</td><td class='pri-low'>18</td><td>AEROBIM-SPACE-EFFICIENCY-CANDIDATE</td><td class='essence'>Для планировщика: помещений 5, с площадью 5, вместе 86,6 м², удачна ли планировка, программа не оценивает <span class='incomplete'>неполное замечание: нет пункта / нет локации</span></td><td class='clause'>пункт нормы не привязан</td><td>без точной привязки</td><td></td></tr>
+<tr class='detail'><td colspan='7'><small class='audit'>finding_id=AEROBIM-SPACE-EFFICIENCY-CANDIDATE:package · origin=advisory · gate=regulatory</small><br><small class='machine'>machine=[advisory-only] Candidate space-efficiency observation for expert review. Spaces with NetFloorArea: 5/5; sum≈86.60. Name-class hints (not a threshold): corridor=1, common_area=0, other=4. Advisory layout observation only; no efficiency threshold; ai_generated requires expert confirmation; never sets summary.passed. (DeterminismGate: not confirmed by deterministic engine)</small></td></tr>
+<tr><td class='sev info'>info</td><td class='pri-low'>18</td><td>AEROBIM-SPACE-EFFICIENCY-CANDIDATE</td><td class='essence'>Для планировщика: помещение Кабинет, 17,92 м² <span class='incomplete'>неполное замечание: нет пункта</span></td><td class='clause'>пункт нормы не привязан</td><td>этаж: Этаж 1; ось: не указана в модели; Кабинет; имя в модели: 101; GUID 2Of2rSdbnL19qtGF5lpf6C</td><td>2Of2rSdbnL19qtGF5lpf6C</td></tr>
+<tr class='detail'><td colspan='7'><small class='audit'>finding_id=AEROBIM-SPACE-EFFICIENCY-CANDIDATE:2Of2rSdbnL19qtGF5lpf6C · origin=advisory · gate=regulatory</small><br><small class='machine'>machine=[ungrounded] [advisory-only] Candidate observation for space &#x27;Кабинет&#x27; (untyped; NetFloorArea=17.92; layout_hint=other). No automated efficiency verdict. Advisory layout observation only; no efficiency threshold; ai_generated requires expert confirmation; never sets summary.passed. (DeterminismGate: not confirmed by deterministic engine) — references unknown to the deterministic engine: 2Of2rSdbnL19qtGF5lpf6C, Кабинет</small></td></tr>
+<tr><td class='sev info'>info</td><td class='pri-low'>18</td><td>AEROBIM-SPACE-EFFICIENCY-CANDIDATE</td><td class='essence'>Для планировщика: помещение Переговорная, 17,54 м² <span class='incomplete'>неполное замечание: нет пункта</span></td><td class='clause'>пункт нормы не привязан</td><td>этаж: Этаж 1; ось: не указана в модели; Переговорная; имя в модели: 102; GUID 2L5OoXKHfIeewqCKLzpuh9</td><td>2L5OoXKHfIeewqCKLzpuh9</td></tr>
+<tr class='detail'><td colspan='7'><small class='audit'>finding_id=AEROBIM-SPACE-EFFICIENCY-CANDIDATE:2L5OoXKHfIeewqCKLzpuh9 · origin=advisory · gate=regulatory</small><br><small class='machine'>machine=[ungrounded] [advisory-only] Candidate observation for space &#x27;Переговорная&#x27; (untyped; NetFloorArea=17.54; layout_hint=other). No automated efficiency verdict. Advisory layout observation only; no efficiency threshold; ai_generated requires expert confirmation; never sets summary.passed. (DeterminismGate: not confirmed by deterministic engine) — references unknown to the deterministic engine: 2L5OoXKHfIeewqCKLzpuh9, Переговорная</small></td></tr>
+<tr><td class='sev info'>info</td><td class='pri-low'>18</td><td>AEROBIM-SPACE-EFFICIENCY-CANDIDATE</td><td class='essence'>Для планировщика: помещение Кабинет, 17,92 м² <span class='incomplete'>неполное замечание: нет пункта</span></td><td class='clause'>пункт нормы не привязан</td><td>этаж: Этаж 1; ось: не указана в модели; Кабинет; имя в модели: 103; GUID 2bpnte42nOSxgQ_rHnKQ2g</td><td>2bpnte42nOSxgQ_rHnKQ2g</td></tr>
+<tr class='detail'><td colspan='7'><small class='audit'>finding_id=AEROBIM-SPACE-EFFICIENCY-CANDIDATE:2bpnte42nOSxgQ_rHnKQ2g · origin=advisory · gate=regulatory</small><br><small class='machine'>machine=[ungrounded] [advisory-only] Candidate observation for space &#x27;Кабинет&#x27; (untyped; NetFloorArea=17.92; layout_hint=other). No automated efficiency verdict. Advisory layout observation only; no efficiency threshold; ai_generated requires expert confirmation; never sets summary.passed. (DeterminismGate: not confirmed by deterministic engine) — references unknown to the deterministic engine: 2bpnte42nOSxgQ_rHnKQ2g, Кабинет</small></td></tr>
+<tr><td class='sev info'>info</td><td class='pri-low'>18</td><td>AEROBIM-SPACE-EFFICIENCY-CANDIDATE</td><td class='essence'>Для планировщика: помещение Архив, 17,54 м² <span class='incomplete'>неполное замечание: нет пункта</span></td><td class='clause'>пункт нормы не привязан</td><td>этаж: Этаж 1; ось: не указана в модели; Архив; имя в модели: 104; GUID 1GGeATL1jTf8nVbcIOX3iQ</td><td>1GGeATL1jTf8nVbcIOX3iQ</td></tr>
+<tr class='detail'><td colspan='7'><small class='audit'>finding_id=AEROBIM-SPACE-EFFICIENCY-CANDIDATE:1GGeATL1jTf8nVbcIOX3iQ · origin=advisory · gate=regulatory</small><br><small class='machine'>machine=[ungrounded] [advisory-only] Candidate observation for space &#x27;Архив&#x27; (untyped; NetFloorArea=17.54; layout_hint=other). No automated efficiency verdict. Advisory layout observation only; no efficiency threshold; ai_generated requires expert confirmation; never sets summary.passed. (DeterminismGate: not confirmed by deterministic engine) — references unknown to the deterministic engine: 1GGeATL1jTf8nVbcIOX3iQ, Архив</small></td></tr>
+<tr><td class='sev info'>info</td><td class='pri-low'>18</td><td>AEROBIM-SPACE-EFFICIENCY-CANDIDATE</td><td class='essence'>Для планировщика: помещение Коридор, 15,68 м² <span class='incomplete'>неполное замечание: нет пункта</span></td><td class='clause'>пункт нормы не привязан</td><td>этаж: Этаж 1; ось: не указана в модели; Коридор; имя в модели: 105; GUID 1P2ll9OuvOH9RhjeKexnjl</td><td>1P2ll9OuvOH9RhjeKexnjl</td></tr>
+<tr class='detail'><td colspan='7'><small class='audit'>finding_id=AEROBIM-SPACE-EFFICIENCY-CANDIDATE:1P2ll9OuvOH9RhjeKexnjl · origin=advisory · gate=regulatory</small><br><small class='machine'>machine=[ungrounded] [advisory-only] Candidate observation for space &#x27;Коридор&#x27; (untyped; NetFloorArea=15.68; layout_hint=corridor). No automated efficiency verdict. Advisory layout observation only; no efficiency threshold; ai_generated requires expert confirmation; never sets summary.passed. (DeterminismGate: not confirmed by deterministic engine) — references unknown to the deterministic engine: 1P2ll9OuvOH9RhjeKexnjl, Коридор</small></td></tr>
+</tbody></table></section>
+<section class='cat' id='finding-gates'><h2>Finding gates (schema / quality / regulatory)</h2><p class='overlay-note'>Report grouping analog to CORENET X Model Checker stages (schema, quality, regulatory). Not product accuracy. Not a 90% claim. Deterministic rows are engine predicates. Probabilistic rows are advisory origin and never write summary.passed (ADR-001).</p><table><thead><tr><th>Class</th><th>Count</th></tr></thead><tbody><tr><td>schema</td><td>0</td></tr>
+<tr><td>quality</td><td>2</td></tr>
+<tr><td>regulatory</td><td>16</td></tr>
+<tr><td>deterministic</td><td>10</td></tr>
+<tr><td>probabilistic</td><td>8</td></tr>
+</tbody></table></section>
+<section class='cat' id='evidence-capabilities'><h2>Capability status</h2><table><thead><tr><th>Capability</th><th>Status</th><th>Reason</th></tr></thead><tbody><tr><td>calculation_correctness</td><td>not_implemented</td><td>independent solver verification is not implemented</td></tr>
+<tr><td>calculation_match</td><td>skipped</td><td>numeric calculation match not evaluated</td></tr>
+<tr><td>clash</td><td>skipped</td><td>IfcClash unavailable: No module named &#x27;ifcclash&#x27;</td></tr>
+<tr><td>cv_human_level</td><td>missing</td><td>Human-level CV/drawing understanding not implemented</td></tr>
+<tr><td>dwg_dxf</td><td>missing</td><td>native DWG parser is not implemented</td></tr>
+<tr><td>extraction_integrity</td><td>ok</td><td>all known integrity signals consistent</td></tr>
+<tr><td>ids</td><td>skipped</td><td>IDS validation not requested</td></tr>
+<tr><td>ifc_schema</td><td>not_verified</td><td>SPF FILE_SCHEMA pre-gate only (not full EXPRESS / bSI)</td></tr>
+<tr><td>ifc_validation</td><td>ok</td><td></td></tr>
+<tr><td>llm_advisory</td><td>skipped</td><td>llm advisory not configured; Advisory remark drafts only; never sets summary.passed; ai_generated requires expert confirmation</td></tr>
+<tr><td>mep_system_clash</td><td>not_verified</td><td>MEP system graph is not configured (MEP-CLASH-001): requires federated MEP IFC with systems and a signed scope memo</td></tr>
+<tr><td>norm_rule_packs</td><td>skipped</td><td>norm rule packs not requested</td></tr>
+<tr><td>office_ingest</td><td>ok</td><td>office_ingest:xlsx via openpyxl; docx via python-docx</td></tr>
+<tr><td>package_completeness</td><td>skipped</td><td>package completeness not requested</td></tr>
+<tr><td>qualified_signature</td><td>missing</td><td>qualified signature / УКЭП not evaluated for this report; when evaluated, trust_chain_status remains not_verified (no accredited CA/TSP access) — never a legal validity claim</td></tr>
+<tr><td>quantity</td><td>ok</td><td>marks compared with the model: 17</td></tr>
+<tr><td>raster</td><td>ok</td><td></td></tr>
+<tr><td>section_pairing</td><td>skipped</td><td>PD/RD section pairing not requested</td></tr>
+<tr><td>unit_scale</td><td>not_verified</td><td>IFC unit scale not probed</td></tr>
+</tbody></table></section>
+<section class='appendix' id='machine-log'><h2>Приложение: полный машинный лог</h2><section class='cat'><h2>Cross-Document Contradictions (9)</h2><table><thead><tr><th>Severity</th><th>Priority</th><th>Confidence</th><th>Rule</th><th>ИТЗ / СТО / СП</th><th>Message</th><th>Expected</th><th>Observed</th><th>GUID</th><th>Target</th></tr></thead><tbody><tr><td class='sev info'>info</td><td class='pri-med'>25</td><td>—</td><td>AEROBIM-DOC-READ</td><td class='clause'>пункт нормы не привязан</td><td>Файл «Ведомость стен.xlsx» (документ) прочитан. Взято требований: 0, строк таблиц: 4. Остальной текст программа не сверяла.</td><td>—</td><td>—</td><td></td><td></td></tr>
+<tr class='detail'><td colspan='10'><br><small class='audit'>finding_id=5fa6c5658bb94b977cd714b3fe5a518f · source_id=Ведомость стен.xlsx · evidence_refs=document:Ведомость стен.xlsx · origin=deterministic · gate=regulatory · nature=deterministic</small></td></tr>
+<tr><td class='sev info'>info</td><td class='pri-med'>25</td><td>—</td><td>AEROBIM-DOC-READ</td><td class='clause'>пункт нормы не привязан</td><td>Файл «Спецификация дверей и окон.docx» (документ) прочитан. Взято требований: 0, строк таблиц: 4. Остальной текст программа не сверяла.</td><td>—</td><td>—</td><td></td><td></td></tr>
+<tr class='detail'><td colspan='10'><br><small class='audit'>finding_id=e65896770cca1648dbf4bcf170e06afd · source_id=Спецификация дверей и окон.docx · evidence_refs=document:Спецификация дверей и окон.docx · origin=deterministic · gate=regulatory · nature=deterministic</small></td></tr>
+<tr><td class='sev info'>info</td><td class='pri-med'>25</td><td>—</td><td>AEROBIM-DOC-READ</td><td class='clause'>пункт нормы не привязан</td><td>Файл «Техническое задание.docx» (документ) прочитан. Взято требований: 4, строк таблиц: 0. Остальной текст программа не сверяла.</td><td>—</td><td>—</td><td></td><td></td></tr>
+<tr class='detail'><td colspan='10'><br><small class='audit'>finding_id=372758a957ddd3525e2d2a13a9faa2ec · source_id=Техническое задание.docx · evidence_refs=document:Техническое задание.docx · origin=deterministic · gate=regulatory · nature=deterministic</small></td></tr>
+<tr><td class='sev info'>info</td><td class='pri-med'>25</td><td>—</td><td>AEROBIM-DOC-READ</td><td class='clause'>пункт нормы не привязан</td><td>Файл «Экспликация помещений.xlsx» (документ) прочитан. Взято требований: 0, строк таблиц: 5. Остальной текст программа не сверяла.</td><td>—</td><td>—</td><td></td><td></td></tr>
+<tr class='detail'><td colspan='10'><br><small class='audit'>finding_id=7a4b10e7af4ba6beb85316877c2c5e5f · source_id=Экспликация помещений.xlsx · evidence_refs=document:Экспликация помещений.xlsx · origin=deterministic · gate=regulatory · nature=deterministic</small></td></tr>
+<tr><td class='sev info'>info</td><td class='pri-med'>25</td><td>—</td><td>AEROBIM-CLAUSE-CHECKED</td><td class='clause'>пункт нормы не привязан</td><td>Документ «Техническое задание.docx» сверен с моделью: требований 4, нарушено 0. «1. Предел огнестойкости несущих стен не менее REI 90» (абзац 3), предел огнестойкости: элементов 6, не подходят 0. «2. Сопротивление теплопередаче наружных стен не менее 3,2 м²·°С/Вт» (абзац 4), сопротивление теплопередаче: элементов 4, не подходят 0. «3. Ширина дверей не менее 900 мм» (абзац 5), ширина: элементов 5, не подходят 0. «4. Площадь кабинетов не менее 16 м²» (абзац 6), площадь: элементов 2, не подходят 0. Размеры дверей и окон взяты по коробке, а не в свету.</td><td>—</td><td>—</td><td></td><td></td></tr>
+<tr class='detail'><td colspan='10'><br><small class='audit'>finding_id=43fb432bdb8d6f516bae6a02397b8cbe · source_id=Техническое задание.docx · evidence_refs=document:Техническое задание.docx#clauses · origin=deterministic · gate=regulatory · nature=deterministic</small></td></tr>
+<tr><td class='sev info'>info</td><td class='pri-med'>25</td><td>—</td><td>AEROBIM-MARK-CHECKED</td><td class='clause'>пункт нормы не привязан</td><td>Документ «Ведомость стен.xlsx» сверен с моделью: позиций 4, расходится 0.</td><td>—</td><td>—</td><td></td><td></td></tr>
+<tr class='detail'><td colspan='10'><br><small class='audit'>finding_id=816bee7e5d162e99499f21f60979be6e · source_id=Ведомость стен.xlsx · evidence_refs=document:Ведомость стен.xlsx#tables · origin=deterministic · gate=regulatory · nature=deterministic</small></td></tr>
+<tr><td class='sev info'>info</td><td class='pri-med'>25</td><td>—</td><td>AEROBIM-MARK-CHECKED</td><td class='clause'>пункт нормы не привязан</td><td>Документ «Спецификация дверей и окон.docx» сверен с моделью: позиций 4, расходится 0.</td><td>—</td><td>—</td><td></td><td></td></tr>
+<tr class='detail'><td colspan='10'><br><small class='audit'>finding_id=34bd8aa827275423f330dd0d055a92d8 · source_id=Спецификация дверей и окон.docx · evidence_refs=document:Спецификация дверей и окон.docx#tables · origin=deterministic · gate=regulatory · nature=deterministic</small></td></tr>
+<tr><td class='sev info'>info</td><td class='pri-med'>25</td><td>—</td><td>AEROBIM-MARK-CHECKED</td><td class='clause'>пункт нормы не привязан</td><td>Документ «Экспликация помещений.xlsx» сверен с моделью: позиций 5, расходится 0.</td><td>—</td><td>—</td><td></td><td></td></tr>
+<tr class='detail'><td colspan='10'><br><small class='audit'>finding_id=3755df67e2d97418e8e3c4992d2544b9 · source_id=Экспликация помещений.xlsx · evidence_refs=document:Экспликация помещений.xlsx#tables · origin=deterministic · gate=regulatory · nature=deterministic</small></td></tr>
+<tr><td class='sev info'>info</td><td class='pri-med'>25</td><td>—</td><td>AEROBIM-MARK-CHECKED</td><td class='clause'>пункт нормы не привязан</td><td>Документ «Лист АР-5.pdf» сверен с моделью: позиций 4, расходится 0.</td><td>—</td><td>—</td><td></td><td></td></tr>
+<tr class='detail'><td colspan='10'><br><small class='audit'>finding_id=aa2acb73844c7fb19bdb03087a193237 · source_id=Лист АР-5.pdf · evidence_refs=document:Лист АР-5.pdf#tables · origin=deterministic · gate=regulatory · nature=deterministic</small></td></tr>
+</tbody></table></section>
+<section class='cat'><h2>Drawing Annotation Validation (2)</h2><table><thead><tr><th>Severity</th><th>Priority</th><th>Confidence</th><th>Rule</th><th>ИТЗ / СТО / СП</th><th>Message</th><th>Expected</th><th>Observed</th><th>GUID</th><th>Target</th></tr></thead><tbody><tr><td class='sev info'>info</td><td class='pri-low'>15</td><td>0.40</td><td>AEROBIM-DRAWING-REGION-HITL</td><td class='clause'>пункт нормы не привязан</td><td>Drawing region on ЛИСТ АР-5 requires expert review (unmatched_to_ocr_annotations); modality=detector</td><td>—</td><td>—</td><td></td><td></td></tr>
+<tr class='detail'><td colspan='10'><br><small class='pz'>Лист: ЛИСТ АР-5</small><br><small class='audit'>finding_id=09e7aa676083d37dbb68a072dacad0a9 · source_id=ЛИСТ АР-5 · evidence_refs=region@ЛИСТ АР-5#0.550,0.820,1.000,1.000 · origin=advisory · gate=quality · nature=probabilistic</small></td></tr>
+<tr><td class='sev info'>info</td><td class='pri-low'>15</td><td>0.35</td><td>AEROBIM-DRAWING-REGION-HITL</td><td class='clause'>пункт нормы не привязан</td><td>Layout priors on ЛИСТ АР-5: 4 bands are not measurements (low_confidence&lt;0.4)</td><td>—</td><td>—</td><td></td><td></td></tr>
+<tr class='detail'><td colspan='10'><br><small class='pz'>Лист: ЛИСТ АР-5</small><br><small class='audit'>finding_id=09e7aa676083d37dbb68a072dacad0a9 · source_id=ЛИСТ АР-5 · evidence_refs=region@ЛИСТ АР-5#0.000,0.000,1.000,0.780 · origin=advisory · gate=quality · nature=probabilistic</small></td></tr>
+</tbody></table></section>
+<section class='cat'><h2>Spatial / Clash Coordination (7)</h2><table><thead><tr><th>Severity</th><th>Priority</th><th>Confidence</th><th>Rule</th><th>ИТЗ / СТО / СП</th><th>Message</th><th>Expected</th><th>Observed</th><th>GUID</th><th>Target</th></tr></thead><tbody><tr><td class='sev warning'>warning</td><td class='pri-high'>68</td><td>—</td><td>AEROBIM-CLASH-CAPABILITY</td><td class='clause'>пункт нормы не привязан</td><td>Clash detection capability skipped: IfcClash unavailable: No module named &#x27;ifcclash&#x27;</td><td>—</td><td>—</td><td></td><td></td></tr>
+<tr class='detail'><td colspan='10'><br><small class='audit'>finding_id=5971e968b3fea57be33a07588c35feb0 · source_id=clash · evidence_refs=clash · origin=deterministic · gate=regulatory · nature=deterministic</small></td></tr>
+<tr><td class='sev info'>info</td><td class='pri-low'>18</td><td>0.00</td><td>AEROBIM-SPACE-EFFICIENCY-CANDIDATE</td><td class='clause'>пункт нормы не привязан</td><td>[advisory-only] Candidate space-efficiency observation for expert review. Spaces with NetFloorArea: 5/5; sum≈86.60. Name-class hints (not a threshold): corridor=1, common_area=0, other=4. Advisory layout observation only; no efficiency threshold; ai_generated requires expert confirmation; never sets summary.passed. (DeterminismGate: not confirmed by deterministic engine)</td><td>—</td><td>—</td><td></td><td></td></tr>
+<tr class='detail'><td colspan='10'><br><small class='audit'>finding_id=AEROBIM-SPACE-EFFICIENCY-CANDIDATE:package · source_id=space-efficiency-advisory · evidence_refs=ifc:IfcSpace, advisory:space-efficiency, grounding:no_verifiable_reference · origin=advisory · gate=regulatory · nature=probabilistic</small></td></tr>
+<tr><td class='sev info'>info</td><td class='pri-low'>18</td><td>0.00</td><td>AEROBIM-SPACE-EFFICIENCY-CANDIDATE</td><td class='clause'>пункт нормы не привязан</td><td>[ungrounded] [advisory-only] Candidate observation for space &#x27;Кабинет&#x27; (untyped; NetFloorArea=17.92; layout_hint=other). No automated efficiency verdict. Advisory layout observation only; no efficiency threshold; ai_generated requires expert confirmation; never sets summary.passed. (DeterminismGate: not confirmed by deterministic engine) — references unknown to the deterministic engine: 2Of2rSdbnL19qtGF5lpf6C, Кабинет</td><td>—</td><td>—</td><td>2Of2rSdbnL19qtGF5lpf6C</td><td>Кабинет</td></tr>
+<tr class='detail'><td colspan='10'><br><small class='audit'>finding_id=AEROBIM-SPACE-EFFICIENCY-CANDIDATE:2Of2rSdbnL19qtGF5lpf6C · source_id=space-efficiency-advisory · evidence_refs=ifc:guid:2Of2rSdbnL19qtGF5lpf6C, advisory:space-efficiency, grounding:unverified_reference · origin=advisory · gate=regulatory · nature=probabilistic</small></td></tr>
+<tr><td class='sev info'>info</td><td class='pri-low'>18</td><td>0.00</td><td>AEROBIM-SPACE-EFFICIENCY-CANDIDATE</td><td class='clause'>пункт нормы не привязан</td><td>[ungrounded] [advisory-only] Candidate observation for space &#x27;Переговорная&#x27; (untyped; NetFloorArea=17.54; layout_hint=other). No automated efficiency verdict. Advisory layout observation only; no efficiency threshold; ai_generated requires expert confirmation; never sets summary.passed. (DeterminismGate: not confirmed by deterministic engine) — references unknown to the deterministic engine: 2L5OoXKHfIeewqCKLzpuh9, Переговорная</td><td>—</td><td>—</td><td>2L5OoXKHfIeewqCKLzpuh9</td><td>Переговорная</td></tr>
+<tr class='detail'><td colspan='10'><br><small class='audit'>finding_id=AEROBIM-SPACE-EFFICIENCY-CANDIDATE:2L5OoXKHfIeewqCKLzpuh9 · source_id=space-efficiency-advisory · evidence_refs=ifc:guid:2L5OoXKHfIeewqCKLzpuh9, advisory:space-efficiency, grounding:unverified_reference · origin=advisory · gate=regulatory · nature=probabilistic</small></td></tr>
+<tr><td class='sev info'>info</td><td class='pri-low'>18</td><td>0.00</td><td>AEROBIM-SPACE-EFFICIENCY-CANDIDATE</td><td class='clause'>пункт нормы не привязан</td><td>[ungrounded] [advisory-only] Candidate observation for space &#x27;Кабинет&#x27; (untyped; NetFloorArea=17.92; layout_hint=other). No automated efficiency verdict. Advisory layout observation only; no efficiency threshold; ai_generated requires expert confirmation; never sets summary.passed. (DeterminismGate: not confirmed by deterministic engine) — references unknown to the deterministic engine: 2bpnte42nOSxgQ_rHnKQ2g, Кабинет</td><td>—</td><td>—</td><td>2bpnte42nOSxgQ_rHnKQ2g</td><td>Кабинет</td></tr>
+<tr class='detail'><td colspan='10'><br><small class='audit'>finding_id=AEROBIM-SPACE-EFFICIENCY-CANDIDATE:2bpnte42nOSxgQ_rHnKQ2g · source_id=space-efficiency-advisory · evidence_refs=ifc:guid:2bpnte42nOSxgQ_rHnKQ2g, advisory:space-efficiency, grounding:unverified_reference · origin=advisory · gate=regulatory · nature=probabilistic</small></td></tr>
+<tr><td class='sev info'>info</td><td class='pri-low'>18</td><td>0.00</td><td>AEROBIM-SPACE-EFFICIENCY-CANDIDATE</td><td class='clause'>пункт нормы не привязан</td><td>[ungrounded] [advisory-only] Candidate observation for space &#x27;Архив&#x27; (untyped; NetFloorArea=17.54; layout_hint=other). No automated efficiency verdict. Advisory layout observation only; no efficiency threshold; ai_generated requires expert confirmation; never sets summary.passed. (DeterminismGate: not confirmed by deterministic engine) — references unknown to the deterministic engine: 1GGeATL1jTf8nVbcIOX3iQ, Архив</td><td>—</td><td>—</td><td>1GGeATL1jTf8nVbcIOX3iQ</td><td>Архив</td></tr>
+<tr class='detail'><td colspan='10'><br><small class='audit'>finding_id=AEROBIM-SPACE-EFFICIENCY-CANDIDATE:1GGeATL1jTf8nVbcIOX3iQ · source_id=space-efficiency-advisory · evidence_refs=ifc:guid:1GGeATL1jTf8nVbcIOX3iQ, advisory:space-efficiency, grounding:unverified_reference · origin=advisory · gate=regulatory · nature=probabilistic</small></td></tr>
+<tr><td class='sev info'>info</td><td class='pri-low'>18</td><td>0.00</td><td>AEROBIM-SPACE-EFFICIENCY-CANDIDATE</td><td class='clause'>пункт нормы не привязан</td><td>[ungrounded] [advisory-only] Candidate observation for space &#x27;Коридор&#x27; (untyped; NetFloorArea=15.68; layout_hint=corridor). No automated efficiency verdict. Advisory layout observation only; no efficiency threshold; ai_generated requires expert confirmation; never sets summary.passed. (DeterminismGate: not confirmed by deterministic engine) — references unknown to the deterministic engine: 1P2ll9OuvOH9RhjeKexnjl, Коридор</td><td>—</td><td>—</td><td>1P2ll9OuvOH9RhjeKexnjl</td><td>Коридор</td></tr>
+<tr class='detail'><td colspan='10'><br><small class='audit'>finding_id=AEROBIM-SPACE-EFFICIENCY-CANDIDATE:1P2ll9OuvOH9RhjeKexnjl · source_id=space-efficiency-advisory · evidence_refs=ifc:guid:1P2ll9OuvOH9RhjeKexnjl, advisory:space-efficiency, grounding:unverified_reference · origin=advisory · gate=regulatory · nature=probabilistic</small></td></tr>
+</tbody></table></section>
+</section>
+
+<p class="meta">
+Report ID: 7f68c1ddd7744dd5a18b004a813ad28a &middot;
+Project: Учебный дом без расхождений &middot;
+Discipline: — &middot;
+Created: 2026-12-26T08:33:08.985642+00:00
+</p>
+</details>
+</body></html>

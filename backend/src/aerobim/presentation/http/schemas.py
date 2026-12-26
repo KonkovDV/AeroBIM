@@ -29,6 +29,7 @@ BoundedStoragePath = Annotated[str, Field(max_length=2048)]
 # at 50_000. The sum stays at the old 64×50_000 budget, so a long list of
 # paths is allowed and a wall of pasted text is not.
 MAX_PACKAGE_DRAWINGS = 512
+MAX_PACKAGE_DOCUMENTS = 64
 MAX_PACKAGE_DRAWING_TEXT_CHARS = 64 * 50_000
 
 _MAX_RULE_DIFF_KEYS = 64
@@ -59,6 +60,14 @@ class AnalyzeProjectPackageRequest(BaseModel):
     technical_spec_path: str | None = Field(default=None, max_length=2048)
     calculation_text: str = Field(default="", max_length=50_000)
     calculation_path: str | None = Field(default=None, max_length=2048)
+    document_paths: list[BoundedStoragePath] = Field(
+        default_factory=list,
+        max_length=MAX_PACKAGE_DOCUMENTS,
+        description=(
+            "Further Word, Excel, PDF and text files of the package: schedules, room lists, "
+            "explanatory notes. Read in full, in addition to the three named documents."
+        ),
+    )
     drawings: list[DrawingPayload] = Field(
         default_factory=list,
         max_length=MAX_PACKAGE_DRAWINGS,

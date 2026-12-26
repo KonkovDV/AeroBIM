@@ -13,6 +13,7 @@ from aerobim.domain.calculation_table_compare import (
     TableCompareResult,
     compare_declared_tables,
 )
+from aerobim.domain.document_intake import decode_text_bytes
 from aerobim.domain.models import FindingCategory, Severity, ValidationIssue, ValidationRequest
 from aerobim.domain.quantity import parse_quantity, si_compare
 
@@ -24,6 +25,19 @@ _LOAD_ROW = re.compile(
     r"(?P<observed>-?\d+(?:[.,]\d+)?)",
     re.IGNORECASE,
 )
+
+# Formats no reader here opens. They are named, never decoded as text.
+_UNREAD_SUFFIXES = frozenset({".doc", ".xls", ".odt", ".ods", ".rtf", ".pptx"})
+
+
+def _not_read(suffix: str, *, source_id: str) -> ValidationIssue:
+    return ValidationIssue(
+        rule_id="AEROBIM-LOAD-FORMAT",
+        severity=Severity.INFO,
+        message=f"Расчёт ({suffix or 'файл'}) не прочитан: строки нагрузок не сверялись.",
+        category=FindingCategory.CROSS_DOCUMENT,
+        source_id=source_id,
+    )
 
 
 def _fail_closed_office_or_lira(
@@ -56,9 +70,17 @@ def _fail_closed_office_or_lira(
                 source_id=source_id,
             )
         ]
+    if suffix in _UNREAD_SUFFIXES:
+        return [_not_read(suffix, source_id=source_id)]
     if suffix not in {".xlsx", ".xlsm", ".docx"}:
         return None
-    extracted = extract_declared_rows(path)
+    try:
+        extracted = extract_declared_rows(path)
+    except FileNotFoundError:
+        raise
+    except Exception:
+        # A damaged file is missing evidence, not an error found in the project.
+        return [_not_read(suffix, source_id=source_id)]
     if extracted.status != "ok":
         return [
             ValidationIssue(
@@ -126,7 +148,10 @@ class SpreadsheetLoadEvidenceAdapter:
         else:
             text = source.text.strip()
             if not text and source.path is not None:
-                text = self._load_path(source.path)
+                try:
+                    text = self._load_path(source.path)
+                except ValueError:
+                    return [_not_read(source.path.suffix.lower(), source_id=source_id)]
 
         if not text.strip():
             return [
@@ -152,7 +177,7 @@ class SpreadsheetLoadEvidenceAdapter:
     def _load_path(self, path: Path) -> str:
         if not path.exists():
             raise FileNotFoundError(path)
-        return path.read_text(encoding="utf-8")
+        return decode_text_bytes(path.read_bytes())
 
     def _verify_json(self, text: str, *, source_id: str) -> list[ValidationIssue]:
         try:

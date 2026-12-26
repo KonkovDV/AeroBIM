@@ -1,0 +1,1035 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "AeroBIM",
+          "version": "0.1.0",
+          "informationUri": "https://github.com/KonkovDV/AeroBIM",
+          "rules": [
+            {
+              "id": "AEROBIM-CLASH-CAPABILITY",
+              "shortDescription": {
+                "text": "Clash detection capability skipped: IfcClash unavailable: No module named 'ifcclash'"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "category": "spatial",
+                "norm_source": null,
+                "norm_edition": null,
+                "norm_clause": null,
+                "approval_status": null
+              }
+            },
+            {
+              "id": "AEROBIM-CLAUSE-CHECKED",
+              "shortDescription": {
+                "text": "Документ «Техническое задание.docx» сверен с моделью: требований 4, нарушено 0. «1. Предел огнестойкости несущих стен не менее REI 90» (абзац 3), предел огнестойкости: элементов 6, не подходят 0. «2. Сопротивление теплопередаче наружных сте"
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "category": "cross-document",
+                "norm_source": null,
+                "norm_edition": null,
+                "norm_clause": null,
+                "approval_status": null
+              }
+            },
+            {
+              "id": "AEROBIM-DOC-READ",
+              "shortDescription": {
+                "text": "Файл «Техническое задание.docx» (документ) прочитан. Взято требований: 4, строк таблиц: 0. Остальной текст программа не сверяла."
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "category": "cross-document",
+                "norm_source": null,
+                "norm_edition": null,
+                "norm_clause": null,
+                "approval_status": null
+              }
+            },
+            {
+              "id": "AEROBIM-DRAWING-REGION-HITL",
+              "shortDescription": {
+                "text": "Drawing region on ЛИСТ АР-5 requires expert review (unmatched_to_ocr_annotations); modality=detector"
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "category": "drawing-validation",
+                "norm_source": null,
+                "norm_edition": null,
+                "norm_clause": null,
+                "approval_status": null
+              }
+            },
+            {
+              "id": "AEROBIM-MARK-CHECKED",
+              "shortDescription": {
+                "text": "Документ «Спецификация дверей и окон.docx» сверен с моделью: позиций 4, расходится 0."
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "category": "cross-document",
+                "norm_source": null,
+                "norm_edition": null,
+                "norm_clause": null,
+                "approval_status": null
+              }
+            },
+            {
+              "id": "AEROBIM-SPACE-EFFICIENCY-CANDIDATE",
+              "shortDescription": {
+                "text": "[ungrounded] [advisory-only] Candidate observation for space 'Архив' (untyped; NetFloorArea=17.54; layout_hint=other). No automated efficiency verdict. Advisory layout observation only; no efficiency threshold; ai_generated requires expert "
+              },
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "properties": {
+                "category": "spatial",
+                "norm_source": null,
+                "norm_edition": null,
+                "norm_clause": null,
+                "approval_status": null
+              }
+            }
+          ]
+        }
+      },
+      "invocations": [
+        {
+          "executionSuccessful": true,
+          "endTimeUtc": "2026-12-26T08:33:08.985642+00:00",
+          "properties": {
+            "report_id": "7f68c1ddd7744dd5a18b004a813ad28a",
+            "revision": null,
+            "summary_passed": false,
+            "summary_outcome": "review_required",
+            "reproducibility_hash": "00dfb64c26f93a1d72ad91a7b4141a1d4a3d8321ad0382eabaa81ddce5122d73",
+            "export_locale": "ru",
+            "include_advisory": true,
+            "writes_summary_passed": false,
+            "claim_boundary": "SARIF 2.1.0 export reflects deterministic findings and advisory notes separately (ADR-001); it never writes summary.passed and does not assert customer accuracy"
+          }
+        }
+      ],
+      "results": [
+        {
+          "ruleId": "AEROBIM-CLASH-CAPABILITY",
+          "kind": "fail",
+          "level": "warning",
+          "message": {
+            "text": "Суть: Пересечения элементов не проверялись: на этом компьютере не установлен модуль IfcClash. Норма/СТО: пункт нормы не привязан. Локация: без точной привязки. Развёрнуто: Запись программы: Clash detection capability skipped: IfcClash unavailable: No module named 'ifcclash'"
+          },
+          "partialFingerprints": {
+            "aerobimFindingId/v1": "5971e968b3fea57be33a07588c35feb0",
+            "primaryLocationLineHash": "3462cc2f403f50ce2e9dd3d694a22dde3413dfd3a790001b7eb4c86da773e9df"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "Модель дома.ifc"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "AEROBIM-CLASH-CAPABILITY",
+                  "kind": "package"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "origin": "deterministic",
+            "category": "spatial",
+            "finding_id": "5971e968b3fea57be33a07588c35feb0",
+            "evidence_refs": [
+              "clash"
+            ],
+            "expected_value": null,
+            "observed_value": null,
+            "unit": null,
+            "property_set": null,
+            "property_name": null,
+            "norm_source": null,
+            "norm_edition": null,
+            "norm_clause": null,
+            "problem_zone": null,
+            "writes_summary_passed": false
+          }
+        },
+        {
+          "ruleId": "AEROBIM-CLAUSE-CHECKED",
+          "kind": "informational",
+          "level": "note",
+          "message": {
+            "text": "Суть: Документ «Техническое задание.docx» сверен с моделью: требований 4, нарушено 0. Норма/СТО: пункт нормы не привязан. Локация: без точной привязки. Развёрнуто: Документ «Техническое задание.docx» сверен с моделью: требований 4, нарушено 0. «1. Предел огнестойкости несущих стен не менее REI 90» (абзац 3), предел огнестойкости: элементов 6, не подходят 0. «2. Сопротивление теплопередаче наружных стен не менее 3,2 м²·°С/Вт» (абзац 4), сопротивление теплопередаче: элементов 4, не подходят 0. «3. Ширина дверей не менее 900 мм» (абзац 5), ширина: элементов 5, не подходят 0. «4. Площадь кабинетов не менее 16 м²» (абзац 6), площадь: элементов 2, не подходят 0. Размеры дверей и окон взяты по коробке, а не в свету."
+          },
+          "partialFingerprints": {
+            "aerobimFindingId/v1": "43fb432bdb8d6f516bae6a02397b8cbe",
+            "primaryLocationLineHash": "b3ab7bfa97d414ddafab68d4349cd9855d568941cdf2a3328c1ff35f81ae774e"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "Модель дома.ifc"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "AEROBIM-CLAUSE-CHECKED",
+                  "kind": "package"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "origin": "deterministic",
+            "category": "cross-document",
+            "finding_id": "43fb432bdb8d6f516bae6a02397b8cbe",
+            "evidence_refs": [
+              "document:Техническое задание.docx#clauses"
+            ],
+            "expected_value": null,
+            "observed_value": null,
+            "unit": null,
+            "property_set": null,
+            "property_name": null,
+            "norm_source": null,
+            "norm_edition": null,
+            "norm_clause": null,
+            "problem_zone": null,
+            "writes_summary_passed": false
+          }
+        },
+        {
+          "ruleId": "AEROBIM-DOC-READ",
+          "kind": "informational",
+          "level": "note",
+          "message": {
+            "text": "Суть: Файл «Техническое задание.docx» (документ) прочитан. Норма/СТО: пункт нормы не привязан. Локация: без точной привязки. Развёрнуто: Файл «Техническое задание.docx» (документ) прочитан. Взято требований: 4, строк таблиц: 0. Остальной текст программа не сверяла."
+          },
+          "partialFingerprints": {
+            "aerobimFindingId/v1": "372758a957ddd3525e2d2a13a9faa2ec",
+            "primaryLocationLineHash": "b6cbd8b039d9515c158726d87961b0f196498587c18fc74c1ff8e79f09fb53eb"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "Модель дома.ifc"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "AEROBIM-DOC-READ",
+                  "kind": "package"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "origin": "deterministic",
+            "category": "cross-document",
+            "finding_id": "372758a957ddd3525e2d2a13a9faa2ec",
+            "evidence_refs": [
+              "document:Техническое задание.docx"
+            ],
+            "expected_value": null,
+            "observed_value": null,
+            "unit": null,
+            "property_set": null,
+            "property_name": null,
+            "norm_source": null,
+            "norm_edition": null,
+            "norm_clause": null,
+            "problem_zone": null,
+            "writes_summary_passed": false
+          }
+        },
+        {
+          "ruleId": "AEROBIM-DOC-READ",
+          "kind": "informational",
+          "level": "note",
+          "message": {
+            "text": "Суть: Файл «Ведомость стен.xlsx» (документ) прочитан. Норма/СТО: пункт нормы не привязан. Локация: без точной привязки. Развёрнуто: Файл «Ведомость стен.xlsx» (документ) прочитан. Взято требований: 0, строк таблиц: 4. Остальной текст программа не сверяла."
+          },
+          "partialFingerprints": {
+            "aerobimFindingId/v1": "5fa6c5658bb94b977cd714b3fe5a518f",
+            "primaryLocationLineHash": "b6cbd8b039d9515c158726d87961b0f196498587c18fc74c1ff8e79f09fb53eb"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "Модель дома.ifc"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "AEROBIM-DOC-READ",
+                  "kind": "package"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "origin": "deterministic",
+            "category": "cross-document",
+            "finding_id": "5fa6c5658bb94b977cd714b3fe5a518f",
+            "evidence_refs": [
+              "document:Ведомость стен.xlsx"
+            ],
+            "expected_value": null,
+            "observed_value": null,
+            "unit": null,
+            "property_set": null,
+            "property_name": null,
+            "norm_source": null,
+            "norm_edition": null,
+            "norm_clause": null,
+            "problem_zone": null,
+            "writes_summary_passed": false
+          }
+        },
+        {
+          "ruleId": "AEROBIM-DOC-READ",
+          "kind": "informational",
+          "level": "note",
+          "message": {
+            "text": "Суть: Файл «Экспликация помещений.xlsx» (документ) прочитан. Норма/СТО: пункт нормы не привязан. Локация: без точной привязки. Развёрнуто: Файл «Экспликация помещений.xlsx» (документ) прочитан. Взято требований: 0, строк таблиц: 5. Остальной текст программа не сверяла."
+          },
+          "partialFingerprints": {
+            "aerobimFindingId/v1": "7a4b10e7af4ba6beb85316877c2c5e5f",
+            "primaryLocationLineHash": "b6cbd8b039d9515c158726d87961b0f196498587c18fc74c1ff8e79f09fb53eb"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "Модель дома.ifc"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "AEROBIM-DOC-READ",
+                  "kind": "package"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "origin": "deterministic",
+            "category": "cross-document",
+            "finding_id": "7a4b10e7af4ba6beb85316877c2c5e5f",
+            "evidence_refs": [
+              "document:Экспликация помещений.xlsx"
+            ],
+            "expected_value": null,
+            "observed_value": null,
+            "unit": null,
+            "property_set": null,
+            "property_name": null,
+            "norm_source": null,
+            "norm_edition": null,
+            "norm_clause": null,
+            "problem_zone": null,
+            "writes_summary_passed": false
+          }
+        },
+        {
+          "ruleId": "AEROBIM-DOC-READ",
+          "kind": "informational",
+          "level": "note",
+          "message": {
+            "text": "Суть: Файл «Спецификация дверей и окон.docx» (документ) прочитан. Норма/СТО: пункт нормы не привязан. Локация: без точной привязки. Развёрнуто: Файл «Спецификация дверей и окон.docx» (документ) прочитан. Взято требований: 0, строк таблиц: 4. Остальной текст программа не сверяла."
+          },
+          "partialFingerprints": {
+            "aerobimFindingId/v1": "e65896770cca1648dbf4bcf170e06afd",
+            "primaryLocationLineHash": "b6cbd8b039d9515c158726d87961b0f196498587c18fc74c1ff8e79f09fb53eb"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "Модель дома.ifc"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "AEROBIM-DOC-READ",
+                  "kind": "package"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "origin": "deterministic",
+            "category": "cross-document",
+            "finding_id": "e65896770cca1648dbf4bcf170e06afd",
+            "evidence_refs": [
+              "document:Спецификация дверей и окон.docx"
+            ],
+            "expected_value": null,
+            "observed_value": null,
+            "unit": null,
+            "property_set": null,
+            "property_name": null,
+            "norm_source": null,
+            "norm_edition": null,
+            "norm_clause": null,
+            "problem_zone": null,
+            "writes_summary_passed": false
+          }
+        },
+        {
+          "ruleId": "AEROBIM-DRAWING-REGION-HITL",
+          "kind": "informational",
+          "level": "note",
+          "message": {
+            "text": "Суть: Лист ЛИСТ АР-5: графику чертежа программа не проверяет, её должен посмотреть эксперт. Норма/СТО: пункт нормы не привязан. Локация: лист ЛИСТ АР-5. Развёрнуто: Запись программы: Drawing region on ЛИСТ АР-5 requires expert review (unmatched_to_ocr_annotations); modality=detector"
+          },
+          "partialFingerprints": {
+            "aerobimFindingId/v1": "09e7aa676083d37dbb68a072dacad0a9",
+            "primaryLocationLineHash": "e1bf6d1e95f91f8e635438e4b0e6abda820e05d6077c773970b02ebf6aae9d87"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "ЛИСТ АР-5"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "AEROBIM-DRAWING-REGION-HITL",
+                  "kind": "package"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "origin": "advisory",
+            "category": "drawing-validation",
+            "finding_id": "09e7aa676083d37dbb68a072dacad0a9",
+            "evidence_refs": [
+              "region@ЛИСТ АР-5#0.550,0.820,1.000,1.000"
+            ],
+            "expected_value": null,
+            "observed_value": null,
+            "unit": null,
+            "property_set": null,
+            "property_name": null,
+            "norm_source": null,
+            "norm_edition": null,
+            "norm_clause": null,
+            "problem_zone": {
+              "sheet_id": "ЛИСТ АР-5",
+              "page_number": null,
+              "x": null,
+              "y": null,
+              "width": null,
+              "height": null,
+              "element_guid": null
+            },
+            "writes_summary_passed": false
+          }
+        },
+        {
+          "ruleId": "AEROBIM-DRAWING-REGION-HITL",
+          "kind": "informational",
+          "level": "note",
+          "message": {
+            "text": "Суть: Лист ЛИСТ АР-5: разметка на зоны предварительная, это не измерения. Норма/СТО: пункт нормы не привязан. Локация: лист ЛИСТ АР-5. Развёрнуто: Запись программы: Layout priors on ЛИСТ АР-5: 4 bands are not measurements (low_confidence<0.4)"
+          },
+          "partialFingerprints": {
+            "aerobimFindingId/v1": "09e7aa676083d37dbb68a072dacad0a9",
+            "primaryLocationLineHash": "e1bf6d1e95f91f8e635438e4b0e6abda820e05d6077c773970b02ebf6aae9d87"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "ЛИСТ АР-5"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "AEROBIM-DRAWING-REGION-HITL",
+                  "kind": "package"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "origin": "advisory",
+            "category": "drawing-validation",
+            "finding_id": "09e7aa676083d37dbb68a072dacad0a9",
+            "evidence_refs": [
+              "region@ЛИСТ АР-5#0.000,0.000,1.000,0.780"
+            ],
+            "expected_value": null,
+            "observed_value": null,
+            "unit": null,
+            "property_set": null,
+            "property_name": null,
+            "norm_source": null,
+            "norm_edition": null,
+            "norm_clause": null,
+            "problem_zone": {
+              "sheet_id": "ЛИСТ АР-5",
+              "page_number": null,
+              "x": null,
+              "y": null,
+              "width": null,
+              "height": null,
+              "element_guid": null
+            },
+            "writes_summary_passed": false
+          }
+        },
+        {
+          "ruleId": "AEROBIM-MARK-CHECKED",
+          "kind": "informational",
+          "level": "note",
+          "message": {
+            "text": "Суть: Документ «Спецификация дверей и окон.docx» сверен с моделью: позиций 4, расходится 0. Норма/СТО: пункт нормы не привязан. Локация: без точной привязки. Развёрнуто: Документ «Спецификация дверей и окон.docx» сверен с моделью: позиций 4, расходится 0."
+          },
+          "partialFingerprints": {
+            "aerobimFindingId/v1": "34bd8aa827275423f330dd0d055a92d8",
+            "primaryLocationLineHash": "247f254eb3c00ecfafdbae051edf06050d1e5cd04bfc575e70408e123e9f13a5"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "Модель дома.ifc"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "AEROBIM-MARK-CHECKED",
+                  "kind": "package"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "origin": "deterministic",
+            "category": "cross-document",
+            "finding_id": "34bd8aa827275423f330dd0d055a92d8",
+            "evidence_refs": [
+              "document:Спецификация дверей и окон.docx#tables"
+            ],
+            "expected_value": null,
+            "observed_value": null,
+            "unit": null,
+            "property_set": null,
+            "property_name": null,
+            "norm_source": null,
+            "norm_edition": null,
+            "norm_clause": null,
+            "problem_zone": null,
+            "writes_summary_passed": false
+          }
+        },
+        {
+          "ruleId": "AEROBIM-MARK-CHECKED",
+          "kind": "informational",
+          "level": "note",
+          "message": {
+            "text": "Суть: Документ «Экспликация помещений.xlsx» сверен с моделью: позиций 5, расходится 0. Норма/СТО: пункт нормы не привязан. Локация: без точной привязки. Развёрнуто: Документ «Экспликация помещений.xlsx» сверен с моделью: позиций 5, расходится 0."
+          },
+          "partialFingerprints": {
+            "aerobimFindingId/v1": "3755df67e2d97418e8e3c4992d2544b9",
+            "primaryLocationLineHash": "247f254eb3c00ecfafdbae051edf06050d1e5cd04bfc575e70408e123e9f13a5"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "Модель дома.ifc"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "AEROBIM-MARK-CHECKED",
+                  "kind": "package"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "origin": "deterministic",
+            "category": "cross-document",
+            "finding_id": "3755df67e2d97418e8e3c4992d2544b9",
+            "evidence_refs": [
+              "document:Экспликация помещений.xlsx#tables"
+            ],
+            "expected_value": null,
+            "observed_value": null,
+            "unit": null,
+            "property_set": null,
+            "property_name": null,
+            "norm_source": null,
+            "norm_edition": null,
+            "norm_clause": null,
+            "problem_zone": null,
+            "writes_summary_passed": false
+          }
+        },
+        {
+          "ruleId": "AEROBIM-MARK-CHECKED",
+          "kind": "informational",
+          "level": "note",
+          "message": {
+            "text": "Суть: Документ «Ведомость стен.xlsx» сверен с моделью: позиций 4, расходится 0. Норма/СТО: пункт нормы не привязан. Локация: без точной привязки. Развёрнуто: Документ «Ведомость стен.xlsx» сверен с моделью: позиций 4, расходится 0."
+          },
+          "partialFingerprints": {
+            "aerobimFindingId/v1": "816bee7e5d162e99499f21f60979be6e",
+            "primaryLocationLineHash": "247f254eb3c00ecfafdbae051edf06050d1e5cd04bfc575e70408e123e9f13a5"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "Модель дома.ifc"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "AEROBIM-MARK-CHECKED",
+                  "kind": "package"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "origin": "deterministic",
+            "category": "cross-document",
+            "finding_id": "816bee7e5d162e99499f21f60979be6e",
+            "evidence_refs": [
+              "document:Ведомость стен.xlsx#tables"
+            ],
+            "expected_value": null,
+            "observed_value": null,
+            "unit": null,
+            "property_set": null,
+            "property_name": null,
+            "norm_source": null,
+            "norm_edition": null,
+            "norm_clause": null,
+            "problem_zone": null,
+            "writes_summary_passed": false
+          }
+        },
+        {
+          "ruleId": "AEROBIM-MARK-CHECKED",
+          "kind": "informational",
+          "level": "note",
+          "message": {
+            "text": "Суть: Документ «Лист АР-5.pdf» сверен с моделью: позиций 4, расходится 0. Норма/СТО: пункт нормы не привязан. Локация: без точной привязки. Развёрнуто: Документ «Лист АР-5.pdf» сверен с моделью: позиций 4, расходится 0."
+          },
+          "partialFingerprints": {
+            "aerobimFindingId/v1": "aa2acb73844c7fb19bdb03087a193237",
+            "primaryLocationLineHash": "247f254eb3c00ecfafdbae051edf06050d1e5cd04bfc575e70408e123e9f13a5"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "Модель дома.ifc"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "AEROBIM-MARK-CHECKED",
+                  "kind": "package"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "origin": "deterministic",
+            "category": "cross-document",
+            "finding_id": "aa2acb73844c7fb19bdb03087a193237",
+            "evidence_refs": [
+              "document:Лист АР-5.pdf#tables"
+            ],
+            "expected_value": null,
+            "observed_value": null,
+            "unit": null,
+            "property_set": null,
+            "property_name": null,
+            "norm_source": null,
+            "norm_edition": null,
+            "norm_clause": null,
+            "problem_zone": null,
+            "writes_summary_passed": false
+          }
+        },
+        {
+          "ruleId": "AEROBIM-SPACE-EFFICIENCY-CANDIDATE",
+          "kind": "informational",
+          "level": "note",
+          "message": {
+            "text": "Суть: Для планировщика: помещение Архив, 17,54 м². Норма/СТО: пункт нормы не привязан. Локация: этаж: Этаж 1; ось: не указана в модели; Архив; имя в модели: 104; GUID 1GGeATL1jTf8nVbcIOX3iQ. Развёрнуто: Запись программы: [ungrounded] [advisory-only] Candidate observation for space 'Архив' (untyped; NetFloorArea=17.54; layout_hint=other). No automated efficiency verdict. Advisory layout observation only; no efficiency threshold; ai_generated requires expert confirmation; never sets summary.passed. (DeterminismGate: not confirmed by deterministic engine) — references unknown to the deterministic engine: 1GGeATL1jTf8nVbcIOX3iQ, Архив"
+          },
+          "partialFingerprints": {
+            "aerobimFindingId/v1": "AEROBIM-SPACE-EFFICIENCY-CANDIDATE:1GGeATL1jTf8nVbcIOX3iQ",
+            "primaryLocationLineHash": "fcf818f1a2339f513a3ae7c0d5238c69372305c688e92cd26be9004eb4eb4bb1"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "Модель дома.ifc"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "1GGeATL1jTf8nVbcIOX3iQ",
+                  "fullyQualifiedName": "IfcSpace:1GGeATL1jTf8nVbcIOX3iQ",
+                  "kind": "ifcElement"
+                },
+                {
+                  "name": "IfcSpace",
+                  "kind": "ifcClass"
+                },
+                {
+                  "name": "Этаж 1",
+                  "kind": "ifcBuildingStorey"
+                },
+                {
+                  "name": "Архив",
+                  "kind": "targetRef"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "origin": "advisory",
+            "category": "spatial",
+            "finding_id": "AEROBIM-SPACE-EFFICIENCY-CANDIDATE:1GGeATL1jTf8nVbcIOX3iQ",
+            "evidence_refs": [
+              "ifc:guid:1GGeATL1jTf8nVbcIOX3iQ",
+              "advisory:space-efficiency",
+              "grounding:unverified_reference"
+            ],
+            "expected_value": null,
+            "observed_value": null,
+            "unit": null,
+            "property_set": null,
+            "property_name": null,
+            "norm_source": null,
+            "norm_edition": null,
+            "norm_clause": null,
+            "problem_zone": null,
+            "writes_summary_passed": false
+          }
+        },
+        {
+          "ruleId": "AEROBIM-SPACE-EFFICIENCY-CANDIDATE",
+          "kind": "informational",
+          "level": "note",
+          "message": {
+            "text": "Суть: Для планировщика: помещение Коридор, 15,68 м². Норма/СТО: пункт нормы не привязан. Локация: этаж: Этаж 1; ось: не указана в модели; Коридор; имя в модели: 105; GUID 1P2ll9OuvOH9RhjeKexnjl. Развёрнуто: Запись программы: [ungrounded] [advisory-only] Candidate observation for space 'Коридор' (untyped; NetFloorArea=15.68; layout_hint=corridor). No automated efficiency verdict. Advisory layout observation only; no efficiency threshold; ai_generated requires expert confirmation; never sets summary.passed. (DeterminismGate: not confirmed by deterministic engine) — references unknown to the deterministic engine: 1P2ll9OuvOH9RhjeKexnjl, Коридор"
+          },
+          "partialFingerprints": {
+            "aerobimFindingId/v1": "AEROBIM-SPACE-EFFICIENCY-CANDIDATE:1P2ll9OuvOH9RhjeKexnjl",
+            "primaryLocationLineHash": "8f783e8aed44e7c613695a48f9bc9b43d3179af101367c2d38aa0087c17709b1"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "Модель дома.ifc"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "1P2ll9OuvOH9RhjeKexnjl",
+                  "fullyQualifiedName": "IfcSpace:1P2ll9OuvOH9RhjeKexnjl",
+                  "kind": "ifcElement"
+                },
+                {
+                  "name": "IfcSpace",
+                  "kind": "ifcClass"
+                },
+                {
+                  "name": "Этаж 1",
+                  "kind": "ifcBuildingStorey"
+                },
+                {
+                  "name": "Коридор",
+                  "kind": "targetRef"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "origin": "advisory",
+            "category": "spatial",
+            "finding_id": "AEROBIM-SPACE-EFFICIENCY-CANDIDATE:1P2ll9OuvOH9RhjeKexnjl",
+            "evidence_refs": [
+              "ifc:guid:1P2ll9OuvOH9RhjeKexnjl",
+              "advisory:space-efficiency",
+              "grounding:unverified_reference"
+            ],
+            "expected_value": null,
+            "observed_value": null,
+            "unit": null,
+            "property_set": null,
+            "property_name": null,
+            "norm_source": null,
+            "norm_edition": null,
+            "norm_clause": null,
+            "problem_zone": null,
+            "writes_summary_passed": false
+          }
+        },
+        {
+          "ruleId": "AEROBIM-SPACE-EFFICIENCY-CANDIDATE",
+          "kind": "informational",
+          "level": "note",
+          "message": {
+            "text": "Суть: Для планировщика: помещение Переговорная, 17,54 м². Норма/СТО: пункт нормы не привязан. Локация: этаж: Этаж 1; ось: не указана в модели; Переговорная; имя в модели: 102; GUID 2L5OoXKHfIeewqCKLzpuh9. Развёрнуто: Запись программы: [ungrounded] [advisory-only] Candidate observation for space 'Переговорная' (untyped; NetFloorArea=17.54; layout_hint=other). No automated efficiency verdict. Advisory layout observation only; no efficiency threshold; ai_generated requires expert confirmation; never sets summary.passed. (DeterminismGate: not confirmed by deterministic engine) — references unknown to the deterministic engine: 2L5OoXKHfIeewqCKLzpuh9, Переговорная"
+          },
+          "partialFingerprints": {
+            "aerobimFindingId/v1": "AEROBIM-SPACE-EFFICIENCY-CANDIDATE:2L5OoXKHfIeewqCKLzpuh9",
+            "primaryLocationLineHash": "1b226c87c019acdf31a542608ae480c43eebae9db407ac360c39a870db7f832d"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "Модель дома.ifc"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "2L5OoXKHfIeewqCKLzpuh9",
+                  "fullyQualifiedName": "IfcSpace:2L5OoXKHfIeewqCKLzpuh9",
+                  "kind": "ifcElement"
+                },
+                {
+                  "name": "IfcSpace",
+                  "kind": "ifcClass"
+                },
+                {
+                  "name": "Этаж 1",
+                  "kind": "ifcBuildingStorey"
+                },
+                {
+                  "name": "Переговорная",
+                  "kind": "targetRef"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "origin": "advisory",
+            "category": "spatial",
+            "finding_id": "AEROBIM-SPACE-EFFICIENCY-CANDIDATE:2L5OoXKHfIeewqCKLzpuh9",
+            "evidence_refs": [
+              "ifc:guid:2L5OoXKHfIeewqCKLzpuh9",
+              "advisory:space-efficiency",
+              "grounding:unverified_reference"
+            ],
+            "expected_value": null,
+            "observed_value": null,
+            "unit": null,
+            "property_set": null,
+            "property_name": null,
+            "norm_source": null,
+            "norm_edition": null,
+            "norm_clause": null,
+            "problem_zone": null,
+            "writes_summary_passed": false
+          }
+        },
+        {
+          "ruleId": "AEROBIM-SPACE-EFFICIENCY-CANDIDATE",
+          "kind": "informational",
+          "level": "note",
+          "message": {
+            "text": "Суть: Для планировщика: помещение Кабинет, 17,92 м². Норма/СТО: пункт нормы не привязан. Локация: этаж: Этаж 1; ось: не указана в модели; Кабинет; имя в модели: 101; GUID 2Of2rSdbnL19qtGF5lpf6C. Развёрнуто: Запись программы: [ungrounded] [advisory-only] Candidate observation for space 'Кабинет' (untyped; NetFloorArea=17.92; layout_hint=other). No automated efficiency verdict. Advisory layout observation only; no efficiency threshold; ai_generated requires expert confirmation; never sets summary.passed. (DeterminismGate: not confirmed by deterministic engine) — references unknown to the deterministic engine: 2Of2rSdbnL19qtGF5lpf6C, Кабинет"
+          },
+          "partialFingerprints": {
+            "aerobimFindingId/v1": "AEROBIM-SPACE-EFFICIENCY-CANDIDATE:2Of2rSdbnL19qtGF5lpf6C",
+            "primaryLocationLineHash": "acee929f49edd4017b58bce13e13b644d16db5a4a5c1a2b8ea6678d82f744398"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "Модель дома.ifc"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "2Of2rSdbnL19qtGF5lpf6C",
+                  "fullyQualifiedName": "IfcSpace:2Of2rSdbnL19qtGF5lpf6C",
+                  "kind": "ifcElement"
+                },
+                {
+                  "name": "IfcSpace",
+                  "kind": "ifcClass"
+                },
+                {
+                  "name": "Этаж 1",
+                  "kind": "ifcBuildingStorey"
+                },
+                {
+                  "name": "Кабинет",
+                  "kind": "targetRef"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "origin": "advisory",
+            "category": "spatial",
+            "finding_id": "AEROBIM-SPACE-EFFICIENCY-CANDIDATE:2Of2rSdbnL19qtGF5lpf6C",
+            "evidence_refs": [
+              "ifc:guid:2Of2rSdbnL19qtGF5lpf6C",
+              "advisory:space-efficiency",
+              "grounding:unverified_reference"
+            ],
+            "expected_value": null,
+            "observed_value": null,
+            "unit": null,
+            "property_set": null,
+            "property_name": null,
+            "norm_source": null,
+            "norm_edition": null,
+            "norm_clause": null,
+            "problem_zone": null,
+            "writes_summary_passed": false
+          }
+        },
+        {
+          "ruleId": "AEROBIM-SPACE-EFFICIENCY-CANDIDATE",
+          "kind": "informational",
+          "level": "note",
+          "message": {
+            "text": "Суть: Для планировщика: помещение Кабинет, 17,92 м². Норма/СТО: пункт нормы не привязан. Локация: этаж: Этаж 1; ось: не указана в модели; Кабинет; имя в модели: 103; GUID 2bpnte42nOSxgQ_rHnKQ2g. Развёрнуто: Запись программы: [ungrounded] [advisory-only] Candidate observation for space 'Кабинет' (untyped; NetFloorArea=17.92; layout_hint=other). No automated efficiency verdict. Advisory layout observation only; no efficiency threshold; ai_generated requires expert confirmation; never sets summary.passed. (DeterminismGate: not confirmed by deterministic engine) — references unknown to the deterministic engine: 2bpnte42nOSxgQ_rHnKQ2g, Кабинет"
+          },
+          "partialFingerprints": {
+            "aerobimFindingId/v1": "AEROBIM-SPACE-EFFICIENCY-CANDIDATE:2bpnte42nOSxgQ_rHnKQ2g",
+            "primaryLocationLineHash": "9688d37cb878aed75c73bdb52338a28569ff6b4b04598496f42832b91fcac3aa"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "Модель дома.ifc"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "2bpnte42nOSxgQ_rHnKQ2g",
+                  "fullyQualifiedName": "IfcSpace:2bpnte42nOSxgQ_rHnKQ2g",
+                  "kind": "ifcElement"
+                },
+                {
+                  "name": "IfcSpace",
+                  "kind": "ifcClass"
+                },
+                {
+                  "name": "Этаж 1",
+                  "kind": "ifcBuildingStorey"
+                },
+                {
+                  "name": "Кабинет",
+                  "kind": "targetRef"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "origin": "advisory",
+            "category": "spatial",
+            "finding_id": "AEROBIM-SPACE-EFFICIENCY-CANDIDATE:2bpnte42nOSxgQ_rHnKQ2g",
+            "evidence_refs": [
+              "ifc:guid:2bpnte42nOSxgQ_rHnKQ2g",
+              "advisory:space-efficiency",
+              "grounding:unverified_reference"
+            ],
+            "expected_value": null,
+            "observed_value": null,
+            "unit": null,
+            "property_set": null,
+            "property_name": null,
+            "norm_source": null,
+            "norm_edition": null,
+            "norm_clause": null,
+            "problem_zone": null,
+            "writes_summary_passed": false
+          }
+        },
+        {
+          "ruleId": "AEROBIM-SPACE-EFFICIENCY-CANDIDATE",
+          "kind": "informational",
+          "level": "note",
+          "message": {
+            "text": "Суть: Для планировщика: помещений 5, с площадью 5, вместе 86,6 м², удачна ли планировка, программа не оценивает. Норма/СТО: пункт нормы не привязан. Локация: без точной привязки. Развёрнуто: Запись программы: [advisory-only] Candidate space-efficiency observation for expert review. Spaces with NetFloorArea: 5/5; sum≈86.60. Name-class hints (not a threshold): corridor=1, common_area=0, other=4. Advisory layout observation only; no efficiency threshold; ai_generated requires expert confirmation; never sets summary.passed. (DeterminismGate: not confirmed by deterministic engine)"
+          },
+          "partialFingerprints": {
+            "aerobimFindingId/v1": "AEROBIM-SPACE-EFFICIENCY-CANDIDATE:package",
+            "primaryLocationLineHash": "058672e8f26e64e545ac46d2d9cc8af70bf889b6a1e0201a25fe15e948d2b462"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "Модель дома.ifc"
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "IfcSpace",
+                  "kind": "ifcClass"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "origin": "advisory",
+            "category": "spatial",
+            "finding_id": "AEROBIM-SPACE-EFFICIENCY-CANDIDATE:package",
+            "evidence_refs": [
+              "ifc:IfcSpace",
+              "advisory:space-efficiency",
+              "grounding:no_verifiable_reference"
+            ],
+            "expected_value": null,
+            "observed_value": null,
+            "unit": null,
+            "property_set": null,
+            "property_name": null,
+            "norm_source": null,
+            "norm_edition": null,
+            "norm_clause": null,
+            "problem_zone": null,
+            "writes_summary_passed": false
+          }
+        }
+      ]
+    }
+  ]
+}

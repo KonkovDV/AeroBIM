@@ -217,7 +217,11 @@ class AllTargetRefValidatorTests(unittest.TestCase):
             property_name="FireRating",
             expected_value="REI60",
         )
-        with tempfile.NamedTemporaryFile(suffix=".ifc") as tmp_file, modules_patch:
+        with (
+            tempfile.NamedTemporaryFile(suffix=".ifc", delete_on_close=False) as tmp_file,
+            modules_patch,
+        ):
+            tmp_file.close()
             issues = IfcOpenShellValidator().validate(Path(tmp_file.name), [requirement])
         self.assertEqual(issues, [])
         self.assertFalse(
@@ -236,7 +240,11 @@ class AllTargetRefValidatorTests(unittest.TestCase):
             property_name="FireRating",
             expected_value="REI60",
         )
-        with tempfile.NamedTemporaryFile(suffix=".ifc") as tmp_file, modules_patch:
+        with (
+            tempfile.NamedTemporaryFile(suffix=".ifc", delete_on_close=False) as tmp_file,
+            modules_patch,
+        ):
+            tmp_file.close()
             issues = IfcOpenShellValidator().validate(Path(tmp_file.name), [requirement])
         self.assertEqual(len(issues), 1)
         self.assertIn("was not found on any", issues[0].message)
@@ -261,7 +269,11 @@ class AllTargetRefValidatorTests(unittest.TestCase):
             property_name="FireRating",
             expected_value="REI60",
         )
-        with tempfile.NamedTemporaryFile(suffix=".ifc") as tmp_file, modules_patch:
+        with (
+            tempfile.NamedTemporaryFile(suffix=".ifc", delete_on_close=False) as tmp_file,
+            modules_patch,
+        ):
+            tmp_file.close()
             issues = IfcOpenShellValidator().validate(Path(tmp_file.name), [requirement])
         self.assertEqual(issues, [])
 
@@ -284,7 +296,11 @@ class AllTargetRefValidatorTests(unittest.TestCase):
             property_name="FireRating",
             expected_value="REI60",
         )
-        with tempfile.NamedTemporaryFile(suffix=".ifc") as tmp_file, modules_patch:
+        with (
+            tempfile.NamedTemporaryFile(suffix=".ifc", delete_on_close=False) as tmp_file,
+            modules_patch,
+        ):
+            tmp_file.close()
             issues = IfcOpenShellValidator().validate(Path(tmp_file.name), [requirement])
         self.assertEqual(issues, [])
 
@@ -323,7 +339,11 @@ class AllTargetRefValidatorTests(unittest.TestCase):
             property_name="FireRating",
             expected_value="REI60",
         )
-        with tempfile.NamedTemporaryFile(suffix=".ifc") as tmp_file, modules_patch:
+        with (
+            tempfile.NamedTemporaryFile(suffix=".ifc", delete_on_close=False) as tmp_file,
+            modules_patch,
+        ):
+            tmp_file.close()
             issues = IfcOpenShellValidator().validate(
                 Path(tmp_file.name),
                 [req_mixed, req_flipped, req_folded],
@@ -352,7 +372,11 @@ class AllTargetRefValidatorTests(unittest.TestCase):
             property_name="FireRating",
             expected_value="REI60",
         )
-        with tempfile.NamedTemporaryFile(suffix=".ifc") as tmp_file, modules_patch:
+        with (
+            tempfile.NamedTemporaryFile(suffix=".ifc", delete_on_close=False) as tmp_file,
+            modules_patch,
+        ):
+            tmp_file.close()
             issues = IfcOpenShellValidator().validate(Path(tmp_file.name), [requirement])
         self.assertEqual(len(issues), 1)
         self.assertIn("No elements found for entity", issues[0].message)
@@ -374,7 +398,11 @@ class AllTargetRefValidatorTests(unittest.TestCase):
             property_name="FireRating",
             operator=ComparisonOperator.EXISTS,
         )
-        with tempfile.NamedTemporaryFile(suffix=".ifc") as tmp_file, modules_patch:
+        with (
+            tempfile.NamedTemporaryFile(suffix=".ifc", delete_on_close=False) as tmp_file,
+            modules_patch,
+        ):
+            tmp_file.close()
             issues = IfcOpenShellValidator().validate(Path(tmp_file.name), [requirement])
         self.assertEqual(len(issues), 1)
         self.assertIn("is missing on 1 of 2", issues[0].message)
@@ -397,10 +425,11 @@ class AllTargetRefValidatorTests(unittest.TestCase):
         from aerobim.infrastructure.adapters import ifc_open_shell_validator as validator_mod
 
         with (
-            tempfile.NamedTemporaryFile(suffix=".ifc") as tmp_file,
+            tempfile.NamedTemporaryFile(suffix=".ifc", delete_on_close=False) as tmp_file,
             modules_patch,
             patch.object(validator_mod, "UNRESTRICTED_ELEMENT_MISMATCH_CAP", 2),
         ):
+            tmp_file.close()
             issues = IfcOpenShellValidator().validate(Path(tmp_file.name), [requirement])
         mismatch = [i for i in issues if "does not match" in i.message]
         suppressed = [i for i in issues if "suppressed" in i.message]
@@ -806,13 +835,14 @@ class QuantityAllTargetRefTests(unittest.TestCase):
             declared=parse_quantity(100.0, "m2"),
         )
         with (
-            tempfile.NamedTemporaryFile(suffix=".ifc") as tmp_file,
+            tempfile.NamedTemporaryFile(suffix=".ifc", delete_on_close=False) as tmp_file,
             patch("ifcopenshell.util.element.get_psets", get_psets),
             patch(
                 "aerobim.infrastructure.adapters.ifc_file_open.open_ifc_session",
                 return_value=types.SimpleNamespace(model=model),
             ),
         ):
+            tmp_file.close()
             issues = IfcQuantityConsistencyAdapter().check(Path(tmp_file.name), [claim])
         self.assertEqual(len(issues), 1)
         self.assertEqual(issues[0].rule_id, "AEROBIM-QTY-MISMATCH")
@@ -833,13 +863,14 @@ class QuantityAllTargetRefTests(unittest.TestCase):
             declared=parse_quantity(12.5, "m2"),
         )
         with (
-            tempfile.NamedTemporaryFile(suffix=".ifc") as tmp_file,
+            tempfile.NamedTemporaryFile(suffix=".ifc", delete_on_close=False) as tmp_file,
             patch("ifcopenshell.util.element.get_psets", get_psets),
             patch(
                 "aerobim.infrastructure.adapters.ifc_file_open.open_ifc_session",
                 return_value=types.SimpleNamespace(model=model),
             ),
         ):
+            tmp_file.close()
             issues = IfcQuantityConsistencyAdapter().check(Path(tmp_file.name), [claim])
         self.assertEqual(issues, [])
 

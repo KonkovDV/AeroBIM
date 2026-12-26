@@ -207,7 +207,7 @@ powershell -ExecutionPolicy Bypass -File bundle\install_offline.ps1
 - `install_offline.sh` / `install_offline.ps1` ставят закрытый контур образа. Профиль `customer_pilot_demo` они не включают. Честный SKIPPED коллизий и MEP относится к режимам A–C.
 - Без Docker air-gap не работает (bare-metal wheelhouse OUT_OF_SCOPE)
 - LLM/VLM оффлайн — недоступны (запрещено по умолчанию)
-- Redis недоступен в single-container air-gap (опциональная очередь не включается)
+- Redis в single-container air-gap не нужен: комплект со страницы проверяется в процессе API, по одному. Перезапуск контейнера останавливает текущую проверку, её запускают заново
 
 ---
 

@@ -22,7 +22,7 @@
 |---|---|
 | Text-layer hidden / off-page / zero-size | VERIFIED on the synthetic fixtures (PDFium font size, pdfminer fallback) |
 | Optional OCR char-count vs extracted ratio | ENG_PARTIAL — WARNING when RapidOCR present |
-| **Text-layer vs OCR digit-run collision** (≥3 digits) | **ENG_PARTIAL wired** — same-length spoof (visual «3000» / text «3300») → `FAILED` (pass-blocking); requires `raster`/OCR; not full literature coverage (arXiv:2606.15020) |
+| **Text-layer vs OCR digit-run collision** (≥3 digits) | **ENG_PARTIAL wired** — a number the page shows and the text layer does not hold (visual «3000» / text «3300») → `FAILED` (pass-blocking); a number OCR did not read → `WARNING` (not verified); requires `raster`/OCR; not full literature coverage (arXiv:2606.15020) |
 | Full visual render-vs-extract product | **NOT VERIFIED** — forbidden claim |
 
 ## Forbidden claims
@@ -51,7 +51,7 @@ Otherwise the line closes. A newline closes it immediately. The stored zone uses
 
 A hidden character is a non-empty, non-whitespace character whose font size $s \le 0.05$ pt. The size is `FPDFText_GetFontSize`. Tight glyph-box height is not a font size: a period in a normal font is short and is not hidden text. Off-page text is a tight box that lies entirely outside the page rectangle $[0, W] \times [0, H]$. Whitespace is not counted as hidden.
 
-A digit run is a unique match of `\d{3,}`, sorted. Uniqueness stops a false `FAILED` when the same number is emitted twice. Equality with a pdfminer walk is not claimed. A collision with OCR is a disagreement between two channels, not an accuracy figure.
+A digit run is a unique match of `\d{3,}`, sorted. Uniqueness stops a false `FAILED` when the same number is emitted twice. Equality with a pdfminer walk is not claimed. A collision with OCR is a disagreement between two channels, not an accuracy figure. Let $T$ be the runs of the text layer and $O$ the runs OCR read. $O \setminus T \ne \varnothing$ fails the page: it shows a number the layer does not hold. $\varnothing \ne O \subsetneq T$ is a warning: OCR missed a number, and a missed number is not a different one.
 
 Let $n_C$ and $n_L$ be the Cyrillic and Latin letter counts. The layer is Cyrillic when $n_C \ge 40$ and $n_C > 2 n_L$, and Latin in the symmetric case. Otherwise the script is not measured. A Cyrillic layer is not sent to the bundled OCR model: that model does not read Cyrillic, so its digits are not a measurement. Skipping it does not assert that the text layer is correct.
 

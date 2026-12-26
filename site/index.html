@@ -40,11 +40,12 @@
         </a>
         <nav class="nav-links" aria-label="Разделы">
           <a href="#architecture" data-i18n="navArch">Архитектура</a>
+          <a href="#house" data-i18n="navHouse">Кейс</a>
           <a href="#simulator" data-i18n="navSim">Симулятор</a>
           <a href="#kernel" data-i18n="navKernel">Ядро</a>
           <a href="#quickstart" data-i18n="navStart">Запуск</a>
+          <a href="deck/" data-i18n="navDeck">Презентация</a>
           <a href="#scope" data-i18n="navScope">Границы</a>
-          <a href="#licenses" data-i18n="navLic">Лицензии</a>
         </nav>
         <div class="header-controls">
           <button type="button" class="ctrl-btn" id="lang-toggle" aria-label="Switch language">
@@ -76,6 +77,8 @@
               >
                 Репозиторий на GitHub
               </a>
+              <a class="btn" href="deck/" data-i18n="ctaDeck">Презентация</a>
+              <a class="btn" href="demo/house-with-errors.html" data-i18n="ctaDemo">Живой отчёт</a>
               <a class="btn" href="#quickstart" data-i18n="ctaStart">Быстрый старт</a>
               <a class="btn" href="#architecture" data-i18n="ctaArch">Архитектура</a>
               <a
@@ -90,9 +93,9 @@
           <div class="hero-visual">
             <img src="assets/AeroBIM.png" alt="AeroBIM logo" width="320" height="180" />
             <div class="meta-strip">
-              <span class="meta-pill">48 Protocol ports</span>
-              <span class="meta-pill">77 adapter modules</span>
-              <span class="meta-pill">63 DI tokens</span>
+              <span class="meta-pill">51 Protocol ports</span>
+              <span class="meta-pill">83 adapter modules</span>
+              <span class="meta-pill">67 DI tokens</span>
               <span class="meta-pill">SARIF 2.1.0 · MCP · in-toto</span>
               <span class="meta-pill">OFF == ON</span>
             </div>
@@ -176,6 +179,42 @@
               <line class="arch-arrow-muted" x1="336" y1="156" x2="336" y2="138" />
               <text class="arch-sub" x="346" y="150" data-i18n="dBlocked">нет записи</text>
             </svg>
+          </div>
+        </div>
+      </section>
+
+      <section class="block" id="house">
+        <div class="container">
+          <div class="section-head">
+            <h2 data-i18n="houseTitle">Учебный дом из 6 файлов: как выглядит реальная проверка</h2>
+            <p data-i18n="houseLead">
+              Один прогон check_folder по Word, Excel, PDF и IFC находит 7 расхождений на стыках
+              и честно выносит 1 неразобранный пункт на решение эксперта.
+            </p>
+          </div>
+          <div class="card table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="thHouseFile">Файл</th>
+                  <th data-i18n="thHouseCheck">Результат сверки</th>
+                  <th data-i18n="thHouseStatus">Статус</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Ведомость стен.xlsx</td><td data-i18n="hc1">СТ-1: толщина 250 мм в ведомости против 200 мм в модели</td><td><span class="status-chip chip-out" data-i18n="stErr">ошибка</span></td></tr>
+                <tr><td>Лист АР-5.pdf</td><td data-i18n="hc2">СТ-1: толщина 250 мм на листе против 200 мм в модели</td><td><span class="status-chip chip-out" data-i18n="stErr">ошибка</span></td></tr>
+                <tr><td>Экспликация помещений.xlsx</td><td data-i18n="hc3">Помещение 102: 19,54 м² против 17,54 м² в модели</td><td><span class="status-chip chip-out" data-i18n="stErr">ошибка</span></td></tr>
+                <tr><td>Спецификация дверей и окон.docx</td><td data-i18n="hc4">ДГ-1: 4 шт. против 3 шт. (табл. 1, стр. 2, ст. 3)</td><td><span class="status-chip chip-hold" data-i18n="stCheck">проверить</span></td></tr>
+                <tr><td>Техническое задание.docx</td><td data-i18n="hc5">СТ-2: REI 60 &lt; REI 90 · НС-1: 2,5 &lt; 3,2 · ДГ-2: 800 &lt; 900 мм</td><td><span class="status-chip chip-out" data-i18n="stErr3">3 ошибки</span></td></tr>
+                <tr><td>Техническое задание.docx</td><td data-i18n="hc6">«Ширина дверей на путях эвакуации в свету не менее 1,2 м»</td><td><span class="status-chip chip-hold" data-i18n="stMan">человеку</span></td></tr>
+              </tbody>
+            </table>
+            <div class="cta-row" style="margin-top: 1rem;">
+              <a class="btn btn-primary" href="demo/house-with-errors.html" data-i18n="btnErrRep">Открыть отчёт с ошибками</a>
+              <a class="btn" href="demo/house-correct.html" data-i18n="btnOkRep">Открыть исправленный дом</a>
+              <a class="btn" href="deck/" data-i18n="btnOpenDeck">Смотреть презентацию (10 слайдов)</a>
+            </div>
           </div>
         </div>
       </section>
@@ -384,6 +423,16 @@
                 data-tab="api"
               >
                 REST API
+              </button>
+              <button
+                type="button"
+                class="tab-btn"
+                role="tab"
+                aria-selected="false"
+                data-tab="folder"
+                data-i18n="tabFolder"
+              >
+                Своя папка
               </button>
               <button
                 type="button"

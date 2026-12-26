@@ -159,6 +159,7 @@ def build_project_package_request(
             or payload.technical_spec_path
             or payload.calculation_text
             or payload.calculation_path
+            or payload.document_paths
             or payload.drawings
             or payload.pd_section_path
             or payload.rd_section_path
@@ -169,7 +170,7 @@ def build_project_package_request(
         if not has_docs:
             raise ValueError(
                 "ifc_path omitted: provide at least one document input "
-                "(requirement, technical_spec, calculation, drawings, sections, ids, "
+                "(requirement, technical_spec, calculation, documents, drawings, sections, ids, "
                 "or norm packs) for partial/document-only analyze"
             )
     return ValidationRequest(
@@ -212,6 +213,20 @@ def build_project_package_request(
         )
         if payload.calculation_text or payload.calculation_path
         else None,
+        other_documents=tuple(
+            build_requirement_source(
+                "",
+                path,
+                SourceKind.TECHNICAL_SPECIFICATION,
+                resolve_path=resolve_path,
+                revision=payload.revision,
+                stage=payload.stage,
+                doc_status=payload.doc_status,
+                source_id=f"document-{number}",
+                principal=principal,
+            )
+            for number, path in enumerate(payload.document_paths, start=1)
+        ),
         drawing_sources=tuple(
             DrawingSource(
                 text=drawing.text,

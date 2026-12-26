@@ -70,6 +70,7 @@ def register_all(container: Container, runtime_settings: Settings) -> None:
             ),
             cad_model_ingestor=current.resolve(Tokens.CAD_MODEL_INGESTOR),
             office_document_ingestor=current.resolve(Tokens.OFFICE_DOCUMENT_INGESTOR),
+            pdf_text_reader=current.resolve(Tokens.PDF_TEXT_READER),
             mep_system_graph_provider=current.resolve(Tokens.MEP_SYSTEM_GRAPH_PROVIDER),
             determinism_gate=current.resolve(Tokens.DETERMINISM_GATE),
             quantity_consistency_checker=current.resolve(Tokens.QUANTITY_CONSISTENCY_CHECKER),
@@ -94,6 +95,8 @@ def register_all(container: Container, runtime_settings: Settings) -> None:
             space_efficiency_advisory_enabled=True,
             space_inventory_extractor=current.resolve(Tokens.IFC_SPACE_INVENTORY),
             wall_width_extractor=IfcWallWidthExtractor(),
+            marked_element_reader=current.resolve(Tokens.MARKED_ELEMENT_READER),
+            model_reading_probe=current.resolve(Tokens.MODEL_READING_PROBE),
         ),
         lifecycle=Lifecycle.SINGLETON,
     )

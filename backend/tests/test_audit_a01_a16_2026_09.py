@@ -577,7 +577,7 @@ class A13PassportSourcesTests(unittest.TestCase):
             calculation_source=RequirementSource(text="calc", source_kind=SourceKind.CALCULATION),
             drawing_sources=(DrawingSource(text="wall 200 mm", format="txt"),),
         )
-        ingested = SimpleNamespace(raster_issues=())
+        ingested = SimpleNamespace(raster_issues=(), documents=())
         rows = use_case._passport_sources(request, ingested)
         names = {row["name"] for row in rows}
         self.assertIn("requirement.inline.txt", names)

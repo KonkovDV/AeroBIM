@@ -3,19 +3,27 @@
 from __future__ import annotations
 
 import re
+import zipfile
 from pathlib import Path
+from typing import TYPE_CHECKING
 
+from aerobim.domain.document_intake import GAP_PREFIX, decode_text_bytes
 from aerobim.domain.models import RequirementSource, SourceKind
+
+if TYPE_CHECKING:
+    from docx.table import Table
 
 _TEXT_SUFFIXES = {".txt", ".md", ".csv"}
 _NATIVE_DOCX = {".docx"}
-_NATIVE_XLSX = {".xlsx"}
+_NATIVE_XLSX = {".xlsx", ".xlsm"}
 _LEGACY_BINARY = {".doc", ".xls"}
 _DOCLING_SUFFIXES = {".pptx", ".ppt", ".odt", ".ods"}
 _OFFICE_SUFFIXES = _NATIVE_DOCX | _NATIVE_XLSX | _LEGACY_BINARY | _DOCLING_SUFFIXES
 
 _MAX_OFFICE_BYTES = 25 * 1024 * 1024
 _MAX_ZIP_MEMBERS = 512
+_MAX_CELLS = 200_000
+_FORMULA_WITHOUT_VALUE = re.compile(rb"<f\b[^>]*(?:/>|>[^<]*</f>)\s*(?:<v\s*/>|<v></v>|</c>)")
 _LEGACY_FAIL_MESSAGE = (
     "Legacy binary Office format not supported; convert to OOXML (.docx/.xlsx/.pptx). "
     "available_as_derived_input"
@@ -51,7 +59,7 @@ class OfficeDocumentIngestor:
 
     def _load_text(self, path: Path, suffix: str) -> str:
         if suffix in _TEXT_SUFFIXES:
-            return path.read_text(encoding="utf-8")
+            return decode_text_bytes(path.read_bytes())
         if suffix in _NATIVE_DOCX:
             return self._ingest_docx(path)
         if suffix in _NATIVE_XLSX:
@@ -61,7 +69,7 @@ class OfficeDocumentIngestor:
         return self._ingest_via_docling(path, suffix)
 
     def _guard_zip_bomb(self, path: Path) -> None:
-        if path.suffix.lower() not in {".docx", ".xlsx", ".pptx"}:
+        if path.suffix.lower() not in {".docx", ".xlsx", ".xlsm", ".pptx"}:
             return
         from aerobim.core.security.zip_limits import (
             ZipBombError,
@@ -79,26 +87,37 @@ class OfficeDocumentIngestor:
         self._guard_zip_bomb(path)
         try:
             from docx import Document
+            from docx.table import Table
         except ModuleNotFoundError as exc:
             raise RuntimeError(
                 "python-docx is required for .docx ingest (core dependency)"
             ) from exc
-        document = Document(str(path))
         lines: list[str] = []
-        for para_idx, paragraph in enumerate(document.paragraphs, start=1):
-            text = paragraph.text.strip()
-            if text:
-                lines.append(f"# provenance: paragraph:{para_idx}")
-                lines.append(text)
-        for table_idx, table in enumerate(document.tables, start=1):
-            for row_idx, row in enumerate(table.rows, start=1):
-                for col_idx, cell in enumerate(row.cells, start=1):
-                    cell_text = cell.text.strip()
-                    if cell_text:
-                        prov = f"table:{table_idx}!R{row_idx}C{col_idx}"
-                        lines.append(f"# provenance: {prov}")
-                        lines.append(cell_text)
+        paragraphs = tables = 0
+        # The order of the document keeps the title of a table right above it.
+        for item in Document(str(path)).iter_inner_content():
+            if isinstance(item, Table):
+                tables += 1
+                lines.extend(self._docx_table(item, tables))
+                continue
+            paragraphs += 1
+            if text := item.text.strip():
+                lines.extend((f"# provenance: paragraph:{paragraphs}", text))
         return "\n".join(lines).strip()
+
+    @staticmethod
+    def _docx_table(table: Table, number: int) -> list[str]:
+        lines: list[str] = []
+        seen: set[object] = set()
+        for row_idx, row in enumerate(table.rows, start=1):
+            for col_idx, cell in enumerate(row.cells, start=1):
+                # A merged cell is listed once per grid position it covers.
+                if cell._tc in seen:
+                    continue
+                seen.add(cell._tc)
+                if text := cell.text.strip():
+                    lines.extend((f"# provenance: table:{number}!R{row_idx}C{col_idx}", text))
+        return lines
 
     def _ingest_xlsx(self, path: Path) -> str:
         self._guard_zip_bomb(path)
@@ -108,6 +127,7 @@ class OfficeDocumentIngestor:
             raise RuntimeError("openpyxl is required for .xlsx ingest (core dependency)") from exc
         workbook = load_workbook(path, read_only=True, data_only=True)
         lines: list[str] = []
+        cells = 0
         try:
             for sheet_name in workbook.sheetnames:
                 sheet = workbook[sheet_name]
@@ -115,13 +135,38 @@ class OfficeDocumentIngestor:
                     for col_idx, value in enumerate(row, start=1):
                         if value is None or str(value).strip() == "":
                             continue
+                        cells += 1
+                        if cells > _MAX_CELLS:
+                            raise ValueError(f"Workbook exceeds {_MAX_CELLS} filled cells")
                         prov = f"sheet!{sheet_name}!R{row_idx}C{col_idx}"
-                        cell_text = str(value).strip()
                         lines.append(f"# provenance: {prov}")
-                        lines.append(cell_text)
+                        lines.append(self._cell_text(value))
         finally:
             workbook.close()
+        missing = self._formulas_without_value(path)
+        if missing:
+            lines.insert(
+                0,
+                f"{GAP_PREFIX} Формул без сохранённого значения: {missing}. Эти ячейки не "
+                "прочитаны: откройте файл в Excel и сохраните его.",
+            )
         return "\n".join(lines).strip()
+
+    @staticmethod
+    def _cell_text(value: object) -> str:
+        # A computed 25.4 is stored as 25.400000000000002.
+        return format(value, ".12g") if isinstance(value, float) else str(value).strip()
+
+    @staticmethod
+    def _formulas_without_value(path: Path) -> int:
+        """Exporters write formulas and leave the value for Excel to compute."""
+
+        with zipfile.ZipFile(path) as archive:
+            return sum(
+                len(_FORMULA_WITHOUT_VALUE.findall(archive.read(name)))
+                for name in archive.namelist()
+                if name.startswith("xl/worksheets/") and name.endswith(".xml")
+            )
 
     def _ingest_via_docling(self, path: Path, suffix: str) -> str:
         try:

@@ -38,9 +38,10 @@ claim_boundary: >
 | `advisory_unsigned` | `AEROBIM-SPACE-EFFICIENCY-CANDIDATE` | Совет, пороги не подписаны |
 | `service_hitl` | `AEROBIM-DRAWING-REGION-HITL` | Очередь эксперта, не находка |
 | `service_capability` | `AEROBIM-CLASH-CAPABILITY` / IDS capability | Флаг возможности, не находка |
+| `service_reading` | `AEROBIM-DOC-READ` / `AEROBIM-MARK-CHECKED` / `AEROBIM-CLAUSE-CHECKED` | Что прочитано и сверено, не находка |
 | `engine_record` | Прочее | Не классифицировать как дефект заказчика |
 
-`service_record_count` = HITL + capability. `capped_eq_sample_count` = `unrestricted_eq_sample`. `publishable_finding_count` = 0, пока нет dual-rater. `suppressed_remainder_sum` — сумма «N further … suppressed», **не** число находок.
+`service_record_count` = HITL + capability + reading. `capped_eq_sample_count` = `unrestricted_eq_sample`. `publishable_finding_count` = 0, пока нет dual-rater. `suppressed_remainder_sum` — сумма «N further … suppressed», **не** число находок.
 
 Учебные наборы (`samples/requirements/residential-*.txt`, `samples/rule-packs/residential-ar-reference-template.json`) — **synthetic / unsigned**. `TYP-AR-020` (перила ≥ 1,2 м) на ALL — `unrestricted_eq_sample`, демо-порог, не СП.
 

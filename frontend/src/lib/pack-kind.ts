@@ -5,6 +5,9 @@ export type PackKind =
   | "ids"
   | "pdf"
   | "office"
+  | "office_old"
+  | "text"
+  | "image"
   | "dxf"
   | "dwg"
   | "rvt"
@@ -15,7 +18,20 @@ export type PackKind =
 
 export type PackKindVerdict = "upload_ok" | "fail_closed";
 
-const FAIL_CLOSED: ReadonlySet<PackKind> = new Set(["dwg", "rvt", "nwd", "lir"]);
+/** Kinds the check cannot use. Sending them would only look like a success. */
+const FAIL_CLOSED: ReadonlySet<PackKind> = new Set([
+  "dwg",
+  "rvt",
+  "nwd",
+  "lir",
+  "office_old",
+  "zip",
+  "other",
+]);
+const OFFICE_EXTENSIONS: ReadonlySet<string> = new Set([".xlsx", ".xlsm", ".docx", ".pptx"]);
+const OLD_OFFICE_EXTENSIONS: ReadonlySet<string> = new Set([".doc", ".xls", ".odt", ".ods", ".rtf"]);
+const TEXT_EXTENSIONS: ReadonlySet<string> = new Set([".txt", ".md", ".csv"]);
+const IMAGE_EXTENSIONS: ReadonlySet<string> = new Set([".png", ".jpg", ".jpeg"]);
 
 export function detectPackKind(filename: string): PackKind {
   const lower = filename.trim().toLowerCase();
@@ -24,7 +40,10 @@ export function detectPackKind(filename: string): PackKind {
   if (ext === ".ifc" || ext === ".ifczip") return "ifc";
   if (ext === ".ids") return "ids";
   if (ext === ".pdf") return "pdf";
-  if (ext === ".xlsx" || ext === ".xlsm" || ext === ".docx" || ext === ".doc") return "office";
+  if (OFFICE_EXTENSIONS.has(ext)) return "office";
+  if (OLD_OFFICE_EXTENSIONS.has(ext)) return "office_old";
+  if (TEXT_EXTENSIONS.has(ext)) return "text";
+  if (IMAGE_EXTENSIONS.has(ext)) return "image";
   if (ext === ".dxf") return "dxf";
   if (ext === ".dwg") return "dwg";
   if (ext === ".rvt" || ext === ".rte") return "rvt";
@@ -41,26 +60,32 @@ export function packKindVerdict(kind: PackKind): PackKindVerdict {
 export function packKindHonesty(kind: PackKind): string {
   switch (kind) {
     case "dwg":
-      return "Закрытый .dwg на MVP — жёсткий отказ. Та же отметка, что у векторного PDF/DXF. Не тихий пропуск.";
+      return "Файл DWG программа не открывает. Это жёсткий отказ, не тихий пропуск. Сохраните чертёж как PDF.";
     case "rvt":
-      return "Нативный RVT не продукт приёма. Выгрузите IFC из САПР. Жёсткий отказ.";
+      return "Файл Revit программа не открывает. Это жёсткий отказ. Выгрузите из Revit модель IFC.";
     case "nwd":
-      return "Нативный NWD не продукт приёма. Федерация — IFC. Штатный Navisworks не пишет IFC.";
+      return "Файл Navisworks программа не открывает. Сам Navisworks не пишет IFC: выгрузите IFC из программы, где сделана модель.";
     case "lir":
-      return "Нативный .lir не разбираем. Загрузите читаемую записку (PDF/Excel).";
+      return "Файл ЛИРА программа не открывает. Сохраните расчётную записку как PDF или Excel.";
     case "zip":
-      return "ZIP смотрит сервер. Нативные Autodesk-файлы внутри остаются жёстким отказом.";
+      return "Архив программа не распаковывает. Распакуйте его и добавьте файлы.";
     case "ids":
-      return "Набор правил IDS 1.0. Запрошенный набор, который не грузится, — жёсткий отказ.";
+      return "Набор правил IDS 1.0. Если он не читается, это жёсткий отказ.";
     case "ifc":
-      return "IFC — формат модели на общем шлюзе. Вьюер и SPF: 256 МиБ. Крупнее — диск на сервере, не разбор в браузере.";
+      return "Модель IFC. Просмотр в браузере и обычный разбор: до 256 МиБ.";
     case "pdf":
-      return "PDF/A и векторный PDF — обмен чертежами и записками.";
+      return "Лист или документ PDF. Нужен текст, который можно выделить мышью.";
     case "office":
-      return "Office сравнивает заявленные поля; MATCH не есть верность расчёта.";
+      return "Word и Excel читаются целиком. Что программа поняла и чего не поняла, будет в отчёте.";
+    case "office_old":
+      return "Старый формат не читается. Откройте файл и сохраните его как .docx или .xlsx.";
+    case "text":
+      return "Текст читается по предложениям. Что программа поняла и чего не поняла, будет в отчёте.";
+    case "image":
+      return "Снимок листа. Русский текст на снимке программа не читает: сверить его должен человек.";
     case "dxf":
-      return "DXF — опциональный приём, не чтение закрытого .dwg.";
+      return "Чертёж DXF читается, если на сервере подключено чтение DXF. Иначе сохраните чертёж как PDF.";
     default:
-      return "Неизвестный тип. Сервер проверяет сигнатуру байтов. 200 на другом файле не значит успех.";
+      return "Такой файл программа не читает. Подойдут IFC, IDS, PDF, DOCX, XLSX, CSV, TXT, PNG и JPG.";
   }
 }

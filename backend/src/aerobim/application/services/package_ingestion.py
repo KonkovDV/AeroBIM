@@ -1,7 +1,7 @@
 """Package ingestion contour services (extracted from AnalyzeProjectPackageUseCase).
 
-Owns document hydration, drawing/CAD/raster annotation collection, narrative
-rule synthesis and norm-pack loading. Honesty semantics preserved: unsupported
+Owns drawing/CAD/raster annotation collection and norm-pack loading. Text
+documents are read by ``PackageDocumentReader``. Honesty semantics preserved: unsupported
 DWG and native RVT/NWD never masked by DXF success; missing packs fail closed.
 """
 
@@ -17,6 +17,7 @@ from aerobim.application.services.capability_matrix import (
     RASTER_DRAWING_FORMATS,
     RASTER_DRAWING_SUFFIXES,
 )
+from aerobim.application.services.document_reading import OFFICE_SUFFIXES
 from aerobim.domain.cad_ingest import (
     AUTODESK_NATIVE_FORMATS,
     AUTODESK_NATIVE_SUFFIXES,
@@ -53,15 +54,12 @@ from aerobim.domain.ports import (
     CadModelIngestor,
     DrawingAnalyzer,
     MultimodalDrawingPipeline,
-    NarrativeRuleSynthesizer,
     NormRulePackLoader,
-    OfficeDocumentIngestor,
     RasterDrawingAnalyzer,
 )
 
 CAD_DRAWING_SUFFIXES = {".dxf", ".dwg"} | set(AUTODESK_NATIVE_SUFFIXES)
 DRAWING_ASSET_SUFFIXES = {".pdf", ".png", ".jpg", ".jpeg", ".webp"}
-OFFICE_SUFFIXES = {".docx", ".xlsx", ".pptx", ".doc", ".xls", ".odt", ".ods"}
 _TEXT_DRAWING_SUFFIXES = {".txt", ".json", ".md"}
 _SUPPORTED_DRAWING_SUFFIXES = (
     RASTER_DRAWING_SUFFIXES | CAD_DRAWING_SUFFIXES | OFFICE_SUFFIXES | _TEXT_DRAWING_SUFFIXES
@@ -101,64 +99,18 @@ class PackageIngestionService:
         self,
         *,
         drawing_analyzer: DrawingAnalyzer,
-        narrative_rule_synthesizer: NarrativeRuleSynthesizer,
         raster_drawing_analyzer: RasterDrawingAnalyzer | None = None,
         multimodal_drawing_pipeline: MultimodalDrawingPipeline | None = None,
         cad_model_ingestor: CadModelIngestor | None = None,
-        office_document_ingestor: OfficeDocumentIngestor | None = None,
         norm_rule_pack_loader: NormRulePackLoader | None = None,
         default_norm_rule_pack_path: Path | None = None,
     ) -> None:
         self._drawing_analyzer = drawing_analyzer
-        self._narrative_rule_synthesizer = narrative_rule_synthesizer
         self._raster_drawing_analyzer = raster_drawing_analyzer
         self._multimodal_drawing_pipeline = multimodal_drawing_pipeline
         self._cad_model_ingestor = cad_model_ingestor
-        self._office_document_ingestor = office_document_ingestor
         self._norm_rule_pack_loader = norm_rule_pack_loader
         self._default_norm_rule_pack_path = default_norm_rule_pack_path
-
-    def maybe_hydrate_office_requirement_source(
-        self, request: ValidationRequest
-    ) -> tuple[ValidationRequest, CapabilityStatus | None]:
-        source = request.requirement_source
-        if source.text.strip() or source.path is None or self._office_document_ingestor is None:
-            return request, None
-        suffix = source.path.suffix.lower()
-        if suffix not in OFFICE_SUFFIXES:
-            return request, None
-        try:
-            hydrated = self._office_document_ingestor.ingest(source.path)
-        except RuntimeError as exc:
-            reason = str(exc)
-            state = (
-                CapabilityState.NOT_VERIFIED
-                if "Docling optional" in reason or "available_as_derived_input" in reason
-                else CapabilityState.FAILED
-            )
-            return request, CapabilityStatus(state, reason)
-        except ValueError as exc:
-            return request, CapabilityStatus(CapabilityState.FAILED, str(exc))
-        subtype = suffix.lstrip(".")
-        engine = (
-            "python-docx" if suffix == ".docx" else "openpyxl" if suffix == ".xlsx" else "docling"
-        )
-        capability = CapabilityStatus(
-            CapabilityState.OK,
-            f"office_ingest:{subtype} via {engine}",
-        )
-        return (
-            replace(
-                request,
-                requirement_source=replace(
-                    source,
-                    text=hydrated.text,
-                    source_kind=hydrated.source_kind,
-                    doc_type=hydrated.doc_type or source.doc_type,
-                ),
-            ),
-            capability,
-        )
 
     def run_cad_ingest(
         self, request: ValidationRequest
@@ -483,18 +435,6 @@ class PackageIngestionService:
             )
         return requirements, CapabilityStatus(CapabilityState.OK, reason)
 
-    def collect_synthesized_requirements(
-        self, request: ValidationRequest
-    ) -> list[ParsedRequirement]:
-        synthesized: list[ParsedRequirement] = []
-        for source in (request.technical_spec_source, request.calculation_source):
-            if source is None:
-                continue
-            if not source.text.strip() and source.path is None:
-                continue
-            synthesized.extend(self._narrative_rule_synthesizer.synthesize(source))
-        return synthesized
-
     def ingest_drawing_sources(self, request: ValidationRequest) -> DrawingIngestResult:
         from aerobim.domain.drawing_ifc_consistency import (
             RULE_UNSUPPORTED,
@@ -654,6 +594,9 @@ class PackageIngestionService:
         suffix = drawing_source.path.suffix.lower()
         if suffix in RASTER_DRAWING_SUFFIXES or suffix in CAD_DRAWING_SUFFIXES:
             return False
+        if suffix in OFFICE_SUFFIXES:
+            # Word and Excel have no pipe rows. PackageDocumentReader reads them.
+            return False
         if _zip_path_indicates_autodesk(drawing_source.path):
             return False
         return True
@@ -675,6 +618,7 @@ class PackageIngestionService:
             request.requirement_source,
             request.technical_spec_source,
             request.calculation_source,
+            *request.other_documents,
         ):
             if source is None:
                 continue

@@ -1,11 +1,23 @@
 {
   "artifact_type": "samples_dataset_manifest",
   "schema_version": "1.0.0",
-  "generated_at": "2026-12-26T03:41:51.056208+00:00",
+  "generated_at": "2026-12-26T08:38:07.498107+00:00",
   "note": "license/provenance map of the public fixture corpus; fixtures are synthetic and never customer evidence (corpus_kind=fixture); vendored buildingSMART schemas carry attribution and a review_pending license status rather than an invented one",
-  "file_count": 890,
+  "file_count": 903,
   "vendored_count": 15,
   "files": [
+    {
+      "path": "DATASET_MANIFEST.json",
+      "sha256": "e75c2466cbf2fdc8b818424fc47c082c19943719b4c4478e685aa556a9b3467a",
+      "bytes": 522062,
+      "provenance": "project_authored_fixture",
+      "source": "authored for AeroBIM tests/benchmarks; synthetic content",
+      "license_status": "repo_mit",
+      "attribution_required": false,
+      "redistribution": "allowed under repo MIT",
+      "production_use": "fixture only; never customer evidence",
+      "personal_data": false
+    },
     {
       "path": "agr/dgp/AGR_TEO.xml",
       "sha256": "b769c1cfaa0118d84081f9b0643d44a90d4490ac7ee55a8806f720e9aeb0e575",
@@ -94,30 +106,6 @@
       "path": "agr/tep-sidecar-fixture.xml",
       "sha256": "c57be6b33dd6ba96f6e00257608613eb71231db4d2ed35ccc52912cc49f634ef",
       "bytes": 236,
-      "provenance": "project_authored_fixture",
-      "source": "authored for AeroBIM tests/benchmarks; synthetic content",
-      "license_status": "repo_mit",
-      "attribution_required": false,
-      "redistribution": "allowed under repo MIT",
-      "production_use": "fixture only; never customer evidence",
-      "personal_data": false
-    },
-    {
-      "path": "bcf/fixture-topics.bcfzip",
-      "sha256": "724c0c5e390969750e75354a73ec400798ee29a1ec9b506a05e1b6614d74a110",
-      "bytes": 2738,
-      "provenance": "project_authored_fixture",
-      "source": "authored for AeroBIM tests/benchmarks; synthetic content",
-      "license_status": "repo_mit",
-      "attribution_required": false,
-      "redistribution": "allowed under repo MIT",
-      "production_use": "fixture only; never customer evidence",
-      "personal_data": false
-    },
-    {
-      "path": "bcf/README.md",
-      "sha256": "73bc6df8888aee382b3db1c659c2d850c52402edbd6e168ad5ebc83c3e538314",
-      "bytes": 224,
       "provenance": "project_authored_fixture",
       "source": "authored for AeroBIM tests/benchmarks; synthetic content",
       "license_status": "repo_mit",
@@ -259,9 +247,33 @@
       "personal_data": false
     },
     {
-      "path": "benchmarks/annotation/iaa-worksheet-template.json",
-      "sha256": "829f8c9d24bb2a89d844fcf9d9a1975dd7aeb7e178efcab9a5c14cf33385205d",
-      "bytes": 928,
+      "path": "bcf/README.md",
+      "sha256": "73bc6df8888aee382b3db1c659c2d850c52402edbd6e168ad5ebc83c3e538314",
+      "bytes": 224,
+      "provenance": "project_authored_fixture",
+      "source": "authored for AeroBIM tests/benchmarks; synthetic content",
+      "license_status": "repo_mit",
+      "attribution_required": false,
+      "redistribution": "allowed under repo MIT",
+      "production_use": "fixture only; never customer evidence",
+      "personal_data": false
+    },
+    {
+      "path": "bcf/fixture-topics.bcfzip",
+      "sha256": "724c0c5e390969750e75354a73ec400798ee29a1ec9b506a05e1b6614d74a110",
+      "bytes": 2738,
+      "provenance": "project_authored_fixture",
+      "source": "authored for AeroBIM tests/benchmarks; synthetic content",
+      "license_status": "repo_mit",
+      "attribution_required": false,
+      "redistribution": "allowed under repo MIT",
+      "production_use": "fixture only; never customer evidence",
+      "personal_data": false
+    },
+    {
+      "path": "benchmarks/README.md",
+      "sha256": "4e7c79583d0423246232a54c4c4198bea4eb773caba0331cb8ba6508a0d57cbf",
+      "bytes": 2668,
       "provenance": "project_authored_fixture",
       "source": "authored for AeroBIM tests/benchmarks; synthetic content",
       "license_status": "repo_mit",
@@ -274,6 +286,18 @@
       "path": "benchmarks/annotation/README.md",
       "sha256": "6b6cfcc4174ae6ef9c1401a894426f7b887b58cd0d177d4076ab383ecf459a6a",
       "bytes": 498,
+      "provenance": "project_authored_fixture",
+      "source": "authored for AeroBIM tests/benchmarks; synthetic content",
+      "license_status": "repo_mit",
+      "attribution_required": false,
+      "redistribution": "allowed under repo MIT",
+      "production_use": "fixture only; never customer evidence",
+      "personal_data": false
+    },
+    {
+      "path": "benchmarks/annotation/iaa-worksheet-template.json",
+      "sha256": "829f8c9d24bb2a89d844fcf9d9a1975dd7aeb7e178efcab9a5c14cf33385205d",
+      "bytes": 928,
       "provenance": "project_authored_fixture",
       "source": "authored for AeroBIM tests/benchmarks; synthetic content",
       "license_status": "repo_mit",
@@ -571,6 +595,18 @@
       "personal_data": false
     },
     {
+      "path": "benchmarks/open-corpora/README.md",
+      "sha256": "a70d95f2622cb7f51b8a20ce5948ccf7417b3ee0c6bc432075a7d33337d85f7a",
+      "bytes": 2202,
+      "provenance": "project_authored_fixture",
+      "source": "authored for AeroBIM tests/benchmarks; synthetic content",
+      "license_status": "repo_mit",
+      "attribution_required": false,
+      "redistribution": "allowed under repo MIT",
+      "production_use": "fixture only; never customer evidence",
+      "personal_data": false
+    },
+    {
       "path": "benchmarks/open-corpora/manifest.json",
       "sha256": "262e0eac9983ed24b6a254b227aa87f71e19a66f7a5607307c4cef9158014f7d",
       "bytes": 1148,
@@ -622,18 +658,6 @@
       "path": "benchmarks/open-corpora/profiles/regression.json",
       "sha256": "a1e895b51672899671e63740a2c0738af1122524d79df92837face4d51a5ed3b",
       "bytes": 3554,
-      "provenance": "project_authored_fixture",
-      "source": "authored for AeroBIM tests/benchmarks; synthetic content",
-      "license_status": "repo_mit",
-      "attribution_required": false,
-      "redistribution": "allowed under repo MIT",
-      "production_use": "fixture only; never customer evidence",
-      "personal_data": false
-    },
-    {
-      "path": "benchmarks/open-corpora/README.md",
-      "sha256": "a70d95f2622cb7f51b8a20ce5948ccf7417b3ee0c6bc432075a7d33337d85f7a",
-      "bytes": 2202,
       "provenance": "project_authored_fixture",
       "source": "authored for AeroBIM tests/benchmarks; synthetic content",
       "license_status": "repo_mit",
@@ -871,18 +895,6 @@
       "personal_data": false
     },
     {
-      "path": "benchmarks/README.md",
-      "sha256": "4e7c79583d0423246232a54c4c4198bea4eb773caba0331cb8ba6508a0d57cbf",
-      "bytes": 2668,
-      "provenance": "project_authored_fixture",
-      "source": "authored for AeroBIM tests/benchmarks; synthetic content",
-      "license_status": "repo_mit",
-      "attribution_required": false,
-      "redistribution": "allowed under repo MIT",
-      "production_use": "fixture only; never customer evidence",
-      "personal_data": false
-    },
-    {
       "path": "benchmarks/rt001-preregistration-synthetic-freeze-2026-08-14.json",
       "sha256": "d6ffc5b479c9fa70c9ce54fe363aace4ced5c22b29b19121ef656f9ec88f6506",
       "bytes": 2381,
@@ -931,6 +943,18 @@
       "personal_data": false
     },
     {
+      "path": "cad/README.md",
+      "sha256": "73f398d77129fd8acd55b24a000926e2bf683af1e56d17f7791a2ce56d3ac463",
+      "bytes": 331,
+      "provenance": "project_authored_fixture",
+      "source": "authored for AeroBIM tests/benchmarks; synthetic content",
+      "license_status": "repo_mit",
+      "attribution_required": false,
+      "redistribution": "allowed under repo MIT",
+      "production_use": "fixture only; never customer evidence",
+      "personal_data": false
+    },
+    {
       "path": "cad/minimal-entities.dxf",
       "sha256": "ed6c088f707801e525ff3ea2fb8734fd1af284307490b9b1dd7a7a4fc9a154af",
       "bytes": 145,
@@ -967,9 +991,9 @@
       "personal_data": false
     },
     {
-      "path": "cad/README.md",
-      "sha256": "73f398d77129fd8acd55b24a000926e2bf683af1e56d17f7791a2ce56d3ac463",
-      "bytes": 331,
+      "path": "calculations/README.md",
+      "sha256": "3a7c36105b3a9a34eaec3d8d1925bfae7f870c915abeac2cd841830ac2b96eaf",
+      "bytes": 586,
       "provenance": "project_authored_fixture",
       "source": "authored for AeroBIM tests/benchmarks; synthetic content",
       "license_status": "repo_mit",
@@ -1039,18 +1063,6 @@
       "personal_data": false
     },
     {
-      "path": "calculations/README.md",
-      "sha256": "3a7c36105b3a9a34eaec3d8d1925bfae7f870c915abeac2cd841830ac2b96eaf",
-      "bytes": 586,
-      "provenance": "project_authored_fixture",
-      "source": "authored for AeroBIM tests/benchmarks; synthetic content",
-      "license_status": "repo_mit",
-      "attribution_required": false,
-      "redistribution": "allowed under repo MIT",
-      "production_use": "fixture only; never customer evidence",
-      "personal_data": false
-    },
-    {
       "path": "config/documentation-standard-edition.json",
       "sha256": "f2c1d37ebc0dbf67f07840a12bb35b4623dd4792625bf654a9490d547a5f7613",
       "bytes": 1219,
@@ -1111,9 +1123,9 @@
       "personal_data": false
     },
     {
-      "path": "DATASET_MANIFEST.json",
-      "sha256": "e75c2466cbf2fdc8b818424fc47c082c19943719b4c4478e685aa556a9b3467a",
-      "bytes": 522062,
+      "path": "demo/pd-rd-consistency-pilot-2026-09/README.md",
+      "sha256": "f0a0d40171fd8984b210ddeaa3d67c1488defe960d645489e8b93bdcb37ff30e",
+      "bytes": 1564,
       "provenance": "project_authored_fixture",
       "source": "authored for AeroBIM tests/benchmarks; synthetic content",
       "license_status": "repo_mit",
@@ -1291,18 +1303,6 @@
       "personal_data": false
     },
     {
-      "path": "demo/pd-rd-consistency-pilot-2026-09/README.md",
-      "sha256": "f0a0d40171fd8984b210ddeaa3d67c1488defe960d645489e8b93bdcb37ff30e",
-      "bytes": 1564,
-      "provenance": "project_authored_fixture",
-      "source": "authored for AeroBIM tests/benchmarks; synthetic content",
-      "license_status": "repo_mit",
-      "attribution_required": false,
-      "redistribution": "allowed under repo MIT",
-      "production_use": "fixture only; never customer evidence",
-      "personal_data": false
-    },
-    {
       "path": "demo/pd-rd-consistency-pilot-2026-09/sheet.xyz",
       "sha256": "1944806939f53f9c3f5c4cd7d3e66f4ac7cfb05c320fdb1cf4b68d1ba8d2e1b7",
       "bytes": 20,
@@ -1387,9 +1387,9 @@
       "personal_data": false
     },
     {
-      "path": "drawings/demo-annotations.txt",
-      "sha256": "3b589b5d2e4b08b92aabbf319f4fa9c07869739a24cde40413881ec726d44075",
-      "bytes": 260,
+      "path": "drawings/README.md",
+      "sha256": "3ac03349fbc4a491e21501379f03f678eba334517e2a19c9c336dc70e5f3597c",
+      "bytes": 446,
       "provenance": "project_authored_fixture",
       "source": "authored for AeroBIM tests/benchmarks; synthetic content",
       "license_status": "repo_mit",
@@ -1399,9 +1399,9 @@
       "personal_data": false
     },
     {
-      "path": "drawings/README.md",
-      "sha256": "3ac03349fbc4a491e21501379f03f678eba334517e2a19c9c336dc70e5f3597c",
-      "bytes": 446,
+      "path": "drawings/demo-annotations.txt",
+      "sha256": "3b589b5d2e4b08b92aabbf319f4fa9c07869739a24cde40413881ec726d44075",
+      "bytes": 260,
       "provenance": "project_authored_fixture",
       "source": "authored for AeroBIM tests/benchmarks; synthetic content",
       "license_status": "repo_mit",
@@ -1483,9 +1483,117 @@
       "personal_data": false
     },
     {
+      "path": "ids-xsd/LICENSE_CC_BY_ND_4.0.txt",
+      "sha256": "c4115fe5f38440e702c116e5bbdd641397d681b12023f1b80823c55ac79ced3c",
+      "bytes": 287,
+      "provenance": "third_party_vendored",
+      "source": "buildingSMART International (BCF 2.1/3.0 and IDS 1.0 XML schemas)",
+      "license_status": "cc_by_nd_4.0",
+      "attribution_required": true,
+      "redistribution": "verify against buildingSMART license before re-publishing",
+      "production_use": "schema validation only",
+      "personal_data": false
+    },
+    {
+      "path": "ids-xsd/NOTICE",
+      "sha256": "44e5a53db69d1bc38e0bc0d4b73a58e403a24b938862afbee63fc2eb96526a4e",
+      "bytes": 568,
+      "provenance": "third_party_vendored",
+      "source": "buildingSMART International (BCF 2.1/3.0 and IDS 1.0 XML schemas)",
+      "license_status": "cc_by_nd_4.0",
+      "attribution_required": true,
+      "redistribution": "verify against buildingSMART license before re-publishing",
+      "production_use": "schema validation only",
+      "personal_data": false
+    },
+    {
+      "path": "ids-xsd/README.md",
+      "sha256": "f79fef2b90fefdfd4014ee2bc4579e81ac82ad1487030441d12b93757508c71d",
+      "bytes": 864,
+      "provenance": "third_party_vendored",
+      "source": "buildingSMART International (BCF 2.1/3.0 and IDS 1.0 XML schemas)",
+      "license_status": "cc_by_nd_4.0",
+      "attribution_required": true,
+      "redistribution": "verify against buildingSMART license before re-publishing",
+      "production_use": "schema validation only",
+      "personal_data": false
+    },
+    {
+      "path": "ids-xsd/ids.xsd",
+      "sha256": "01d24814a8583d06433c736724f6178a5ff4d2f7c48e00758db581b70126e601",
+      "bytes": 13180,
+      "provenance": "third_party_vendored",
+      "source": "buildingSMART International (BCF 2.1/3.0 and IDS 1.0 XML schemas)",
+      "license_status": "cc_by_nd_4.0",
+      "attribution_required": true,
+      "redistribution": "verify against buildingSMART license before re-publishing",
+      "production_use": "schema validation only",
+      "personal_data": false
+    },
+    {
+      "path": "ids/README.md",
+      "sha256": "0c982ce889227113eb1a2d53586dc9457f6a0638ff8ab6a4a13c8b30196ed889",
+      "bytes": 211,
+      "provenance": "project_authored_fixture",
+      "source": "authored for AeroBIM tests/benchmarks; synthetic content",
+      "license_status": "repo_mit",
+      "attribution_required": false,
+      "redistribution": "allowed under repo MIT",
+      "production_use": "fixture only; never customer evidence",
+      "personal_data": false
+    },
+    {
       "path": "ids/buildingsmart-testcases/AEROBIM_FAIL_CLOSED_DIVERGENCES.json",
       "sha256": "6519ad36449e2ff6df2a53fd0cfc688120780a1236fbe7d9e9cca571bca9c339",
       "bytes": 2698,
+      "provenance": "project_authored_fixture",
+      "source": "authored for AeroBIM tests/benchmarks; synthetic content",
+      "license_status": "repo_mit",
+      "attribution_required": false,
+      "redistribution": "allowed under repo MIT",
+      "production_use": "fixture only; never customer evidence",
+      "personal_data": false
+    },
+    {
+      "path": "ids/buildingsmart-testcases/IMPORT_PINS.json",
+      "sha256": "996169b0e5c62afcc1e8d9d139fc4576da7295375f0c49a3c54acf35dea8f28d",
+      "bytes": 148672,
+      "provenance": "project_authored_fixture",
+      "source": "authored for AeroBIM tests/benchmarks; synthetic content",
+      "license_status": "repo_mit",
+      "attribution_required": false,
+      "redistribution": "allowed under repo MIT",
+      "production_use": "fixture only; never customer evidence",
+      "personal_data": false
+    },
+    {
+      "path": "ids/buildingsmart-testcases/KNOWN_UPSTREAM_EDGES.json",
+      "sha256": "0b61a773aa9ea714d15aaf5e25e6213971cfbad0855f2f8ce34b810046ef209c",
+      "bytes": 17555,
+      "provenance": "project_authored_fixture",
+      "source": "authored for AeroBIM tests/benchmarks; synthetic content",
+      "license_status": "repo_mit",
+      "attribution_required": false,
+      "redistribution": "allowed under repo MIT",
+      "production_use": "fixture only; never customer evidence",
+      "personal_data": false
+    },
+    {
+      "path": "ids/buildingsmart-testcases/LICENSE_CC_BY_ND_4.0.txt",
+      "sha256": "af5150650c800bb5dee23aa69a582c36be533d6c9e18f9ab844be25d1fb85c20",
+      "bytes": 61,
+      "provenance": "project_authored_fixture",
+      "source": "authored for AeroBIM tests/benchmarks; synthetic content",
+      "license_status": "repo_mit",
+      "attribution_required": false,
+      "redistribution": "allowed under repo MIT",
+      "production_use": "fixture only; never customer evidence",
+      "personal_data": false
+    },
+    {
+      "path": "ids/buildingsmart-testcases/NOTICE",
+      "sha256": "b8491926ec575d3e51a33ed52cbdc4deb06e7037c32e9a565c647d6d0b259814",
+      "bytes": 422,
       "provenance": "project_authored_fixture",
       "source": "authored for AeroBIM tests/benchmarks; synthetic content",
       "license_status": "repo_mit",
@@ -8455,54 +8563,6 @@
       "personal_data": false
     },
     {
-      "path": "ids/buildingsmart-testcases/IMPORT_PINS.json",
-      "sha256": "996169b0e5c62afcc1e8d9d139fc4576da7295375f0c49a3c54acf35dea8f28d",
-      "bytes": 148672,
-      "provenance": "project_authored_fixture",
-      "source": "authored for AeroBIM tests/benchmarks; synthetic content",
-      "license_status": "repo_mit",
-      "attribution_required": false,
-      "redistribution": "allowed under repo MIT",
-      "production_use": "fixture only; never customer evidence",
-      "personal_data": false
-    },
-    {
-      "path": "ids/buildingsmart-testcases/KNOWN_UPSTREAM_EDGES.json",
-      "sha256": "0b61a773aa9ea714d15aaf5e25e6213971cfbad0855f2f8ce34b810046ef209c",
-      "bytes": 17555,
-      "provenance": "project_authored_fixture",
-      "source": "authored for AeroBIM tests/benchmarks; synthetic content",
-      "license_status": "repo_mit",
-      "attribution_required": false,
-      "redistribution": "allowed under repo MIT",
-      "production_use": "fixture only; never customer evidence",
-      "personal_data": false
-    },
-    {
-      "path": "ids/buildingsmart-testcases/LICENSE_CC_BY_ND_4.0.txt",
-      "sha256": "af5150650c800bb5dee23aa69a582c36be533d6c9e18f9ab844be25d1fb85c20",
-      "bytes": 61,
-      "provenance": "project_authored_fixture",
-      "source": "authored for AeroBIM tests/benchmarks; synthetic content",
-      "license_status": "repo_mit",
-      "attribution_required": false,
-      "redistribution": "allowed under repo MIT",
-      "production_use": "fixture only; never customer evidence",
-      "personal_data": false
-    },
-    {
-      "path": "ids/buildingsmart-testcases/NOTICE",
-      "sha256": "b8491926ec575d3e51a33ed52cbdc4deb06e7037c32e9a565c647d6d0b259814",
-      "bytes": 422,
-      "provenance": "project_authored_fixture",
-      "source": "authored for AeroBIM tests/benchmarks; synthetic content",
-      "license_status": "repo_mit",
-      "attribution_required": false,
-      "redistribution": "allowed under repo MIT",
-      "production_use": "fixture only; never customer evidence",
-      "personal_data": false
-    },
-    {
       "path": "ids/fixture-norm-bind.json",
       "sha256": "5bf12ae639835eea6caa6be8ed99cb986b9bbc45181627a90fff6b931ce35b0b",
       "bytes": 345,
@@ -8512,6 +8572,18 @@
       "attribution_required": false,
       "redistribution": "allowed under repo MIT",
       "production_use": "fixture only; never customer evidence",
+      "personal_data": false
+    },
+    {
+      "path": "ids/moexp/SOURCE.md",
+      "sha256": "5b1f0016ab112e0ee20a208ed9686b526ffed6bb2593440ade282a93e35860e3",
+      "bytes": 2540,
+      "provenance": "third_party_official",
+      "source": "GAU MO / MOEXP published IDS and IFC4 mappings (moexp.ru); not a customer customer profile",
+      "license_status": "publisher_terms",
+      "attribution_required": true,
+      "redistribution": "redistributed as published; see samples/ids/moexp/SOURCE.md",
+      "production_use": "fixture engine coverage only; never customer evidence",
       "personal_data": false
     },
     {
@@ -8947,14 +9019,14 @@
       "personal_data": false
     },
     {
-      "path": "ids/moexp/SOURCE.md",
-      "sha256": "5b1f0016ab112e0ee20a208ed9686b526ffed6bb2593440ade282a93e35860e3",
-      "bytes": 2540,
+      "path": "ids/moscow-agr/SOURCE.md",
+      "sha256": "3cbd5a46c56fa09ea14f788514c90676daa3be3d6f14269376975721ecbf3904",
+      "bytes": 1725,
       "provenance": "third_party_official",
-      "source": "GAU MO / MOEXP published IDS and IFC4 mappings (moexp.ru); not a customer customer profile",
+      "source": "Moscow DGP / stroimprosto published AGR IDS; not a customer profile and not the frozen moscow_agr DI port",
       "license_status": "publisher_terms",
       "attribution_required": true,
-      "redistribution": "redistributed as published; see samples/ids/moexp/SOURCE.md",
+      "redistribution": "redistributed as published; see samples/ids/moscow-agr/SOURCE.md",
       "production_use": "fixture engine coverage only; never customer evidence",
       "personal_data": false
     },
@@ -9019,30 +9091,6 @@
       "personal_data": false
     },
     {
-      "path": "ids/moscow-agr/SOURCE.md",
-      "sha256": "3cbd5a46c56fa09ea14f788514c90676daa3be3d6f14269376975721ecbf3904",
-      "bytes": 1725,
-      "provenance": "third_party_official",
-      "source": "Moscow DGP / stroimprosto published AGR IDS; not a customer profile and not the frozen moscow_agr DI port",
-      "license_status": "publisher_terms",
-      "attribution_required": true,
-      "redistribution": "redistributed as published; see samples/ids/moscow-agr/SOURCE.md",
-      "production_use": "fixture engine coverage only; never customer evidence",
-      "personal_data": false
-    },
-    {
-      "path": "ids/README.md",
-      "sha256": "0c982ce889227113eb1a2d53586dc9457f6a0638ff8ab6a4a13c8b30196ed889",
-      "bytes": 211,
-      "provenance": "project_authored_fixture",
-      "source": "authored for AeroBIM tests/benchmarks; synthetic content",
-      "license_status": "repo_mit",
-      "attribution_required": false,
-      "redistribution": "allowed under repo MIT",
-      "production_use": "fixture only; never customer evidence",
-      "personal_data": false
-    },
-    {
       "path": "ids/residential-fire-rating.ids",
       "sha256": "96e3d1c3182cdaf37d39d8dd0a7b7c8e9b9ea40f19803caf732e8a90efbca96b",
       "bytes": 1327,
@@ -9052,6 +9100,18 @@
       "attribution_required": false,
       "redistribution": "allowed under repo MIT",
       "production_use": "fixture only; never customer evidence",
+      "personal_data": false
+    },
+    {
+      "path": "ids/spbexp/SOURCE.md",
+      "sha256": "4eedc55074370ae63689b4258c3de1addb88ee6a95b3de194707952201f8bf96",
+      "bytes": 4189,
+      "provenance": "third_party_official",
+      "source": "SPb GAU CGE published IDS 1.0; not a customer customer profile",
+      "license_status": "publisher_terms",
+      "attribution_required": true,
+      "redistribution": "redistributed as published; see samples/ids/spbexp/SOURCE.md",
+      "production_use": "fixture engine coverage only; never customer evidence",
       "personal_data": false
     },
     {
@@ -9331,18 +9391,6 @@
       "personal_data": false
     },
     {
-      "path": "ids/spbexp/SOURCE.md",
-      "sha256": "4eedc55074370ae63689b4258c3de1addb88ee6a95b3de194707952201f8bf96",
-      "bytes": 4189,
-      "provenance": "third_party_official",
-      "source": "SPb GAU CGE published IDS 1.0; not a customer customer profile",
-      "license_status": "publisher_terms",
-      "attribution_required": true,
-      "redistribution": "redistributed as published; see samples/ids/spbexp/SOURCE.md",
-      "production_use": "fixture engine coverage only; never customer evidence",
-      "personal_data": false
-    },
-    {
       "path": "ids/unsigned-ifc2x3-presence.ids",
       "sha256": "8e6807bfbaf22b195e98c01e5693d3755bd141dc982c145049a2afc5d98950e2",
       "bytes": 2054,
@@ -9391,51 +9439,15 @@
       "personal_data": false
     },
     {
-      "path": "ids-xsd/ids.xsd",
-      "sha256": "01d24814a8583d06433c736724f6178a5ff4d2f7c48e00758db581b70126e601",
-      "bytes": 13180,
-      "provenance": "third_party_vendored",
-      "source": "buildingSMART International (BCF 2.1/3.0 and IDS 1.0 XML schemas)",
-      "license_status": "cc_by_nd_4.0",
-      "attribution_required": true,
-      "redistribution": "verify against buildingSMART license before re-publishing",
-      "production_use": "schema validation only",
-      "personal_data": false
-    },
-    {
-      "path": "ids-xsd/LICENSE_CC_BY_ND_4.0.txt",
-      "sha256": "c4115fe5f38440e702c116e5bbdd641397d681b12023f1b80823c55ac79ced3c",
-      "bytes": 287,
-      "provenance": "third_party_vendored",
-      "source": "buildingSMART International (BCF 2.1/3.0 and IDS 1.0 XML schemas)",
-      "license_status": "cc_by_nd_4.0",
-      "attribution_required": true,
-      "redistribution": "verify against buildingSMART license before re-publishing",
-      "production_use": "schema validation only",
-      "personal_data": false
-    },
-    {
-      "path": "ids-xsd/NOTICE",
-      "sha256": "44e5a53db69d1bc38e0bc0d4b73a58e403a24b938862afbee63fc2eb96526a4e",
-      "bytes": 568,
-      "provenance": "third_party_vendored",
-      "source": "buildingSMART International (BCF 2.1/3.0 and IDS 1.0 XML schemas)",
-      "license_status": "cc_by_nd_4.0",
-      "attribution_required": true,
-      "redistribution": "verify against buildingSMART license before re-publishing",
-      "production_use": "schema validation only",
-      "personal_data": false
-    },
-    {
-      "path": "ids-xsd/README.md",
-      "sha256": "f79fef2b90fefdfd4014ee2bc4579e81ac82ad1487030441d12b93757508c71d",
-      "bytes": 864,
-      "provenance": "third_party_vendored",
-      "source": "buildingSMART International (BCF 2.1/3.0 and IDS 1.0 XML schemas)",
-      "license_status": "cc_by_nd_4.0",
-      "attribution_required": true,
-      "redistribution": "verify against buildingSMART license before re-publishing",
-      "production_use": "schema validation only",
+      "path": "ifc/README.md",
+      "sha256": "98ff3f227ae8d88d93a01b524806e61b524d1ef8b2f21d813cc63a3fe99cf849",
+      "bytes": 1089,
+      "provenance": "project_authored_fixture",
+      "source": "authored for AeroBIM tests/benchmarks; synthetic content",
+      "license_status": "repo_mit",
+      "attribution_required": false,
+      "redistribution": "allowed under repo MIT",
+      "production_use": "fixture only; never customer evidence",
       "personal_data": false
     },
     {
@@ -9586,18 +9598,6 @@
       "path": "ifc/public/buildingsmart-sample-test-files/wall-with-opening-and-window.ifc",
       "sha256": "73b0e45d931d5dc13bfee5fdc7bd80f796526445458b2de74c4168d209097832",
       "bytes": 12492,
-      "provenance": "project_authored_fixture",
-      "source": "authored for AeroBIM tests/benchmarks; synthetic content",
-      "license_status": "repo_mit",
-      "attribution_required": false,
-      "redistribution": "allowed under repo MIT",
-      "production_use": "fixture only; never customer evidence",
-      "personal_data": false
-    },
-    {
-      "path": "ifc/README.md",
-      "sha256": "98ff3f227ae8d88d93a01b524806e61b524d1ef8b2f21d813cc63a3fe99cf849",
-      "bytes": 1089,
       "provenance": "project_authored_fixture",
       "source": "authored for AeroBIM tests/benchmarks; synthetic content",
       "license_status": "repo_mit",
@@ -9799,9 +9799,9 @@
       "personal_data": false
     },
     {
-      "path": "norm-packs/moscow_agr_2026/pack.json",
-      "sha256": "89867b68d9e161d94867b68aed18b06296640e13a5ec8cf7b3b2e8654fa49b5c",
-      "bytes": 8667,
+      "path": "norm-packs/moscow_agr_2026/SOURCE_PROVENANCE.json",
+      "sha256": "6899d72d01740bef356742b64993c74ab6ec5b2ab7829fbcb78d4ad5321dd99d",
+      "bytes": 1716,
       "provenance": "project_authored_fixture",
       "source": "authored for AeroBIM tests/benchmarks; synthetic content",
       "license_status": "repo_mit",
@@ -9811,9 +9811,9 @@
       "personal_data": false
     },
     {
-      "path": "norm-packs/moscow_agr_2026/SOURCE_PROVENANCE.json",
-      "sha256": "6899d72d01740bef356742b64993c74ab6ec5b2ab7829fbcb78d4ad5321dd99d",
-      "bytes": 1716,
+      "path": "norm-packs/moscow_agr_2026/pack.json",
+      "sha256": "89867b68d9e161d94867b68aed18b06296640e13a5ec8cf7b3b2e8654fa49b5c",
+      "bytes": 8667,
       "provenance": "project_authored_fixture",
       "source": "authored for AeroBIM tests/benchmarks; synthetic content",
       "license_status": "repo_mit",
@@ -9859,6 +9859,18 @@
       "personal_data": false
     },
     {
+      "path": "oos/README.md",
+      "sha256": "c678453852ccdd4489504a06223aef7de9257f0e89e8d2949b7453e713056561",
+      "bytes": 465,
+      "provenance": "project_authored_fixture",
+      "source": "unsigned appointing-party out-of-scope templates; empty signer; does not close RT-001/002/003 and never writes summary.passed",
+      "license_status": "repo_mit",
+      "attribution_required": false,
+      "redistribution": "allowed under repo MIT",
+      "production_use": "fixture only; never customer evidence; unsigned file does not license skip",
+      "personal_data": false
+    },
+    {
       "path": "oos/mep_federated.unsigned.json",
       "sha256": "bf90eaf7a742fbb993cd1bf8160aeb0e340bc60ab3f8ee7d164e1a7af713530e",
       "bytes": 325,
@@ -9883,18 +9895,6 @@
       "personal_data": false
     },
     {
-      "path": "oos/README.md",
-      "sha256": "c678453852ccdd4489504a06223aef7de9257f0e89e8d2949b7453e713056561",
-      "bytes": 465,
-      "provenance": "project_authored_fixture",
-      "source": "unsigned appointing-party out-of-scope templates; empty signer; does not close RT-001/002/003 and never writes summary.passed",
-      "license_status": "repo_mit",
-      "attribution_required": false,
-      "redistribution": "allowed under repo MIT",
-      "production_use": "fixture only; never customer evidence; unsigned file does not license skip",
-      "personal_data": false
-    },
-    {
       "path": "oos/rebar_class4.unsigned.json",
       "sha256": "32a37d0e16b250e0256bcc5a702145fcaff74e1074ff5e788e8ae482754c4278",
       "bytes": 343,
@@ -9904,6 +9904,162 @@
       "attribution_required": false,
       "redistribution": "allowed under repo MIT",
       "production_use": "fixture only; never customer evidence; unsigned file does not license skip",
+      "personal_data": false
+    },
+    {
+      "path": "packages/house-correct/Ведомость стен.xlsx",
+      "sha256": "0d2455e4741a0115a6eba179134f885932c6935d152ecf70c0affad2239011dc",
+      "bytes": 5101,
+      "provenance": "project_authored_fixture",
+      "source": "authored for AeroBIM tests/benchmarks; synthetic content",
+      "license_status": "repo_mit",
+      "attribution_required": false,
+      "redistribution": "allowed under repo MIT",
+      "production_use": "fixture only; never customer evidence",
+      "personal_data": false
+    },
+    {
+      "path": "packages/house-correct/Лист АР-5.pdf",
+      "sha256": "0de44fdcff2242952021fcff7c8617e6c89c725566db69d94a634987726bbc62",
+      "bytes": 26837,
+      "provenance": "project_authored_fixture",
+      "source": "authored for AeroBIM tests/benchmarks; synthetic content",
+      "license_status": "repo_mit",
+      "attribution_required": false,
+      "redistribution": "allowed under repo MIT",
+      "production_use": "fixture only; never customer evidence",
+      "personal_data": false
+    },
+    {
+      "path": "packages/house-correct/Модель дома.ifc",
+      "sha256": "52312fff69c1085fcd881a4bb713a89c7e990c2b7e5423a45af94377a396d02f",
+      "bytes": 24569,
+      "provenance": "project_authored_fixture",
+      "source": "authored for AeroBIM tests/benchmarks; synthetic content",
+      "license_status": "repo_mit",
+      "attribution_required": false,
+      "redistribution": "allowed under repo MIT",
+      "production_use": "fixture only; never customer evidence",
+      "personal_data": false
+    },
+    {
+      "path": "packages/house-correct/Спецификация дверей и окон.docx",
+      "sha256": "089aaf45029b509a1534a8b957f752c2a2a3421fdc958a502debd17b64cbd472",
+      "bytes": 36971,
+      "provenance": "project_authored_fixture",
+      "source": "authored for AeroBIM tests/benchmarks; synthetic content",
+      "license_status": "repo_mit",
+      "attribution_required": false,
+      "redistribution": "allowed under repo MIT",
+      "production_use": "fixture only; never customer evidence",
+      "personal_data": false
+    },
+    {
+      "path": "packages/house-correct/Техническое задание.docx",
+      "sha256": "04bf138e2f5e1603bbc18b99e4113fdae51862412b8ea78efd3c0bce8ed80695",
+      "bytes": 36881,
+      "provenance": "project_authored_fixture",
+      "source": "authored for AeroBIM tests/benchmarks; synthetic content",
+      "license_status": "repo_mit",
+      "attribution_required": false,
+      "redistribution": "allowed under repo MIT",
+      "production_use": "fixture only; never customer evidence",
+      "personal_data": false
+    },
+    {
+      "path": "packages/house-correct/Экспликация помещений.xlsx",
+      "sha256": "569725cc0954c0f856f975f8f0ff01c8d942d63d0749813eef20c6f227e9c167",
+      "bytes": 5132,
+      "provenance": "project_authored_fixture",
+      "source": "authored for AeroBIM tests/benchmarks; synthetic content",
+      "license_status": "repo_mit",
+      "attribution_required": false,
+      "redistribution": "allowed under repo MIT",
+      "production_use": "fixture only; never customer evidence",
+      "personal_data": false
+    },
+    {
+      "path": "packages/house-with-errors.json",
+      "sha256": "4f840c970de428ea2982000e3bc3f894994a91b0a28464fe44df6903ccafb68f",
+      "bytes": 2139,
+      "provenance": "project_authored_fixture",
+      "source": "authored for AeroBIM tests/benchmarks; synthetic content",
+      "license_status": "repo_mit",
+      "attribution_required": false,
+      "redistribution": "allowed under repo MIT",
+      "production_use": "fixture only; never customer evidence",
+      "personal_data": false
+    },
+    {
+      "path": "packages/house-with-errors/Ведомость стен.xlsx",
+      "sha256": "f082069b35bd4cec2393450db9bd001070dd220e13f221ab65dd30c000a9bfe6",
+      "bytes": 5105,
+      "provenance": "project_authored_fixture",
+      "source": "authored for AeroBIM tests/benchmarks; synthetic content",
+      "license_status": "repo_mit",
+      "attribution_required": false,
+      "redistribution": "allowed under repo MIT",
+      "production_use": "fixture only; never customer evidence",
+      "personal_data": false
+    },
+    {
+      "path": "packages/house-with-errors/Лист АР-5.pdf",
+      "sha256": "7b294b19e4cb78640de4be0abba471c3463be4503bffbdf79411384863bb6d46",
+      "bytes": 26867,
+      "provenance": "project_authored_fixture",
+      "source": "authored for AeroBIM tests/benchmarks; synthetic content",
+      "license_status": "repo_mit",
+      "attribution_required": false,
+      "redistribution": "allowed under repo MIT",
+      "production_use": "fixture only; never customer evidence",
+      "personal_data": false
+    },
+    {
+      "path": "packages/house-with-errors/Модель дома.ifc",
+      "sha256": "709c78d36fbaf72db7b36b44137f2aecb41d7e40aa35da046074e5ed00e6ae25",
+      "bytes": 24565,
+      "provenance": "project_authored_fixture",
+      "source": "authored for AeroBIM tests/benchmarks; synthetic content",
+      "license_status": "repo_mit",
+      "attribution_required": false,
+      "redistribution": "allowed under repo MIT",
+      "production_use": "fixture only; never customer evidence",
+      "personal_data": false
+    },
+    {
+      "path": "packages/house-with-errors/Спецификация дверей и окон.docx",
+      "sha256": "11e75129a83f88a05552fa72a3fa8d7443b3c0cd625eafd74b43d8e0a13817c0",
+      "bytes": 36974,
+      "provenance": "project_authored_fixture",
+      "source": "authored for AeroBIM tests/benchmarks; synthetic content",
+      "license_status": "repo_mit",
+      "attribution_required": false,
+      "redistribution": "allowed under repo MIT",
+      "production_use": "fixture only; never customer evidence",
+      "personal_data": false
+    },
+    {
+      "path": "packages/house-with-errors/Техническое задание.docx",
+      "sha256": "588e0b250a76f80db4d2d7ffbfa9cce254e834264cc68733ef8ca72bda470bde",
+      "bytes": 36916,
+      "provenance": "project_authored_fixture",
+      "source": "authored for AeroBIM tests/benchmarks; synthetic content",
+      "license_status": "repo_mit",
+      "attribution_required": false,
+      "redistribution": "allowed under repo MIT",
+      "production_use": "fixture only; never customer evidence",
+      "personal_data": false
+    },
+    {
+      "path": "packages/house-with-errors/Экспликация помещений.xlsx",
+      "sha256": "993366526538a3e1cdaf110f255fda6e42b1b86098877056b3b16a90e1932705",
+      "bytes": 5135,
+      "provenance": "project_authored_fixture",
+      "source": "authored for AeroBIM tests/benchmarks; synthetic content",
+      "license_status": "repo_mit",
+      "attribution_required": false,
+      "redistribution": "allowed under repo MIT",
+      "production_use": "fixture only; never customer evidence",
       "personal_data": false
     },
     {
@@ -10015,6 +10171,18 @@
       "personal_data": false
     },
     {
+      "path": "requirements/README.md",
+      "sha256": "dd61a34cd1a1908d1029ed9dc9aa3ee58fe9aaaa3ffddd0a7b51d8acc8c585a3",
+      "bytes": 743,
+      "provenance": "project_authored_fixture",
+      "source": "authored for AeroBIM tests/benchmarks; synthetic content",
+      "license_status": "repo_mit",
+      "attribution_required": false,
+      "redistribution": "allowed under repo MIT",
+      "production_use": "fixture only; never customer evidence",
+      "personal_data": false
+    },
+    {
       "path": "requirements/demo-fire-safety-rules.txt",
       "sha256": "2b6631a5ba51d77bfa912f0543371eb931a03098ede5dec4076848c870c87f7a",
       "bytes": 1063,
@@ -10102,18 +10270,6 @@
       "path": "requirements/multimodal-stress-rules.txt",
       "sha256": "13012761927716f44d6c7b93cf889ec84b9e2d1961987e8c4350df01311186e9",
       "bytes": 1609,
-      "provenance": "project_authored_fixture",
-      "source": "authored for AeroBIM tests/benchmarks; synthetic content",
-      "license_status": "repo_mit",
-      "attribution_required": false,
-      "redistribution": "allowed under repo MIT",
-      "production_use": "fixture only; never customer evidence",
-      "personal_data": false
-    },
-    {
-      "path": "requirements/README.md",
-      "sha256": "dd61a34cd1a1908d1029ed9dc9aa3ee58fe9aaaa3ffddd0a7b51d8acc8c585a3",
-      "bytes": 743,
       "provenance": "project_authored_fixture",
       "source": "authored for AeroBIM tests/benchmarks; synthetic content",
       "license_status": "repo_mit",
@@ -10411,6 +10567,18 @@
       "personal_data": false
     },
     {
+      "path": "signatures/README.md",
+      "sha256": "3f70afeb8f89ce2e91cefd7f0a3ac667eeb7b80e2a79701751e631e789d0ae91",
+      "bytes": 980,
+      "provenance": "project_authored_fixture",
+      "source": "authored for AeroBIM tests/benchmarks; synthetic content",
+      "license_status": "repo_mit",
+      "attribution_required": false,
+      "redistribution": "allowed under repo MIT",
+      "production_use": "fixture only; never customer evidence",
+      "personal_data": false
+    },
+    {
       "path": "signatures/content.txt",
       "sha256": "032ca60c46a88722dd3be64bf1b4f7f052c1d73347082c35bcae7819b89029e8",
       "bytes": 63,
@@ -10435,9 +10603,9 @@
       "personal_data": false
     },
     {
-      "path": "signatures/README.md",
-      "sha256": "3f70afeb8f89ce2e91cefd7f0a3ac667eeb7b80e2a79701751e631e789d0ae91",
-      "bytes": 980,
+      "path": "specifications/README.md",
+      "sha256": "2b7f7e5ea75e5994adbd0191335b3d035fdd72643797f1e2bd37865cde1f5ad3",
+      "bytes": 452,
       "provenance": "project_authored_fixture",
       "source": "authored for AeroBIM tests/benchmarks; synthetic content",
       "license_status": "repo_mit",
@@ -10450,18 +10618,6 @@
       "path": "specifications/demo-spec.txt",
       "sha256": "b2e27c58d7e58a341edc3e198dca3cbff5c17da07c97a3c3c99fcfb3d0a74a7d",
       "bytes": 643,
-      "provenance": "project_authored_fixture",
-      "source": "authored for AeroBIM tests/benchmarks; synthetic content",
-      "license_status": "repo_mit",
-      "attribution_required": false,
-      "redistribution": "allowed under repo MIT",
-      "production_use": "fixture only; never customer evidence",
-      "personal_data": false
-    },
-    {
-      "path": "specifications/README.md",
-      "sha256": "2b7f7e5ea75e5994adbd0191335b3d035fdd72643797f1e2bd37865cde1f5ad3",
-      "bytes": 452,
       "provenance": "project_authored_fixture",
       "source": "authored for AeroBIM tests/benchmarks; synthetic content",
       "license_status": "repo_mit",
@@ -10495,18 +10651,6 @@
       "personal_data": false
     },
     {
-      "path": "xsd/minstroy/conclusion-01-03.xsd",
-      "sha256": "46387fa5b4d41f7fad64ff67e8d9aa0b48c6d59864b2eca2acc4c9822aba90ec",
-      "bytes": 336542,
-      "provenance": "third_party_official",
-      "source": "MinStroy published XML Schema (minstroyrf.gov.ru/tim/xml-skhemy); intake pre-check only; not RT-001 CLOSED",
-      "license_status": "publisher_terms",
-      "attribution_required": true,
-      "redistribution": "redistributed as published; see samples/xsd/minstroy/SOURCE.md",
-      "production_use": "fixture engine coverage only; never customer evidence",
-      "personal_data": false
-    },
-    {
       "path": "xsd/minstroy/DesignAssignment-01-00.xsd",
       "sha256": "f566de807cc3f74b807f0498dfd9e31948d14bc7c4146a4b9c1df1f8e2964b23",
       "bytes": 544958,
@@ -10534,6 +10678,42 @@
       "path": "xsd/minstroy/EngineeringSurveysTask-01-00.xsd",
       "sha256": "7da19458da8d4201f7b42d3ecc858e18f191c6112f2fed0dcf90a2eb22b3b112",
       "bytes": 250229,
+      "provenance": "third_party_official",
+      "source": "MinStroy published XML Schema (minstroyrf.gov.ru/tim/xml-skhemy); intake pre-check only; not RT-001 CLOSED",
+      "license_status": "publisher_terms",
+      "attribution_required": true,
+      "redistribution": "redistributed as published; see samples/xsd/minstroy/SOURCE.md",
+      "production_use": "fixture engine coverage only; never customer evidence",
+      "personal_data": false
+    },
+    {
+      "path": "xsd/minstroy/GeologicalReport-01-00.xsd",
+      "sha256": "b6d55df9621c34ada95420347397b32e8d926e80218736c3ee75dad6c8618b9e",
+      "bytes": 370274,
+      "provenance": "third_party_official",
+      "source": "MinStroy published XML Schema (minstroyrf.gov.ru/tim/xml-skhemy); intake pre-check only; not RT-001 CLOSED",
+      "license_status": "publisher_terms",
+      "attribution_required": true,
+      "redistribution": "redistributed as published; see samples/xsd/minstroy/SOURCE.md",
+      "production_use": "fixture engine coverage only; never customer evidence",
+      "personal_data": false
+    },
+    {
+      "path": "xsd/minstroy/SOURCE.md",
+      "sha256": "ab516ea4d9703ef32f596a6ea5cde1c704988a7f6e88081496315ec421223222",
+      "bytes": 5749,
+      "provenance": "project_authored_fixture",
+      "source": "authored for AeroBIM tests/benchmarks; synthetic content",
+      "license_status": "repo_mit",
+      "attribution_required": false,
+      "redistribution": "allowed under repo MIT",
+      "production_use": "fixture only; never customer evidence",
+      "personal_data": false
+    },
+    {
+      "path": "xsd/minstroy/conclusion-01-03.xsd",
+      "sha256": "46387fa5b4d41f7fad64ff67e8d9aa0b48c6d59864b2eca2acc4c9822aba90ec",
+      "bytes": 336542,
       "provenance": "third_party_official",
       "source": "MinStroy published XML Schema (minstroyrf.gov.ru/tim/xml-skhemy); intake pre-check only; not RT-001 CLOSED",
       "license_status": "publisher_terms",
@@ -10654,30 +10834,6 @@
       "path": "xsd/minstroy/fixtures/not-wellformed.xml",
       "sha256": "6169bfa2a4138c4a6c83d16254799504e4305306b02827b97a5f3cd4b155a663",
       "bytes": 52,
-      "provenance": "project_authored_fixture",
-      "source": "authored for AeroBIM tests/benchmarks; synthetic content",
-      "license_status": "repo_mit",
-      "attribution_required": false,
-      "redistribution": "allowed under repo MIT",
-      "production_use": "fixture only; never customer evidence",
-      "personal_data": false
-    },
-    {
-      "path": "xsd/minstroy/GeologicalReport-01-00.xsd",
-      "sha256": "b6d55df9621c34ada95420347397b32e8d926e80218736c3ee75dad6c8618b9e",
-      "bytes": 370274,
-      "provenance": "third_party_official",
-      "source": "MinStroy published XML Schema (minstroyrf.gov.ru/tim/xml-skhemy); intake pre-check only; not RT-001 CLOSED",
-      "license_status": "publisher_terms",
-      "attribution_required": true,
-      "redistribution": "redistributed as published; see samples/xsd/minstroy/SOURCE.md",
-      "production_use": "fixture engine coverage only; never customer evidence",
-      "personal_data": false
-    },
-    {
-      "path": "xsd/minstroy/SOURCE.md",
-      "sha256": "ab516ea4d9703ef32f596a6ea5cde1c704988a7f6e88081496315ec421223222",
-      "bytes": 5749,
       "provenance": "project_authored_fixture",
       "source": "authored for AeroBIM tests/benchmarks; synthetic content",
       "license_status": "repo_mit",

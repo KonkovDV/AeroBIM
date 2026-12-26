@@ -487,6 +487,8 @@ class ValidationIssue:
     """IfcBuildingStorey.Name from spatial containment. Never invented from OCR."""
     grid_axis: str | None = None
     """IfcGridAxis.AxisTag from ReferencedInStructures. Never invented from OCR."""
+    element_name: str | None = None
+    """Name of the model element behind ``element_guid``: a person looks for it, not the GUID."""
     gate_class: str | None = None
     """schema | quality | regulatory — report grouping, not a 90% claim."""
     answer_nature: str | None = None
@@ -569,6 +571,8 @@ class ValidationRequest:
     requirement_source: RequirementSource
     technical_spec_source: RequirementSource | None = None
     calculation_source: RequirementSource | None = None
+    other_documents: tuple[RequirementSource, ...] = ()
+    """Further text documents: schedules, room lists, notes. Read like a specification."""
     drawing_sources: tuple[DrawingSource, ...] = ()
     ids_path: Path | None = None
     reinforcement_report_path: Path | None = None

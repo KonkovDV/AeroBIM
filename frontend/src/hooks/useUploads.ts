@@ -3,82 +3,85 @@ import { uploadDocument } from "../lib/api";
 import { detectPackKind, packKindHonesty, packKindVerdict } from "../lib/pack-kind";
 import { UI_COPY } from "../lib/ui-copy";
 
-export type UploadStatus = "idle" | "blocked" | "uploading" | "ok" | "failed";
+export type UploadProgress = {
+  filename: string;
+  percent: number;
+  position: number;
+  total: number;
+};
+
+export type UploadProblem = { filename: string; reason: string };
 
 export type UploadsState = {
-  status: UploadStatus;
-  detail: string | null;
-  progress: number | null;
-  honesty: string | null;
-  startFile: (file: File | undefined) => Promise<void>;
+  /** Файл, который отправляется сейчас. null: очередь пуста. */
+  current: UploadProgress | null;
+  /** Файлы последней партии, которые в комплект не попали, и почему. */
+  problems: UploadProblem[];
+  startFiles: (files: Iterable<File> | null | undefined) => Promise<void>;
   cancel: () => void;
 };
 
-/** Загрузка файла комплекта: fail-closed детект по типу, XHR с прогрессом, отмена. */
+/** Загрузка файлов комплекта по очереди: отказ по типу до отправки, прогресс, отмена. */
 export function useUploads(options?: {
   onUploadedPath?: (path: string, filename: string) => void;
 }): UploadsState {
-  const [honesty, setHonesty] = useState<string | null>(null);
-  const [status, setStatus] = useState<UploadStatus>("idle");
-  const [detail, setDetail] = useState<string | null>(null);
-  const [progress, setProgress] = useState<number | null>(null);
+  const [current, setCurrent] = useState<UploadProgress | null>(null);
+  const [problems, setProblems] = useState<UploadProblem[]>([]);
+  const queue = useRef<File[]>([]);
+  const running = useRef(false);
   const abortRef = useRef<AbortController | null>(null);
-  /**
-   * Защита от второго startFile поверх первого. Без неё повторный бросок файла
-   * запускал второй XHR, перезаписывал abortRef и делал первую загрузку
-   * неотменяемой: «Отменить загрузку» останавливала только последнюю.
-   */
-  const inFlight = useRef(false);
   const onUploadedPathRef = useRef(options?.onUploadedPath);
   onUploadedPathRef.current = options?.onUploadedPath;
 
-  const startFile = useCallback(async (file: File | undefined) => {
-    if (!file || inFlight.current) {
+  const startFiles = useCallback(async (files: Iterable<File> | null | undefined) => {
+    queue.current.push(...(files ?? []));
+    // Файлы, брошенные во время загрузки, встают в ту же очередь: второй запрос
+    // поверх первого сделал бы первую загрузку неотменяемой.
+    if (running.current || queue.current.length === 0) {
       return;
     }
-    const kind = detectPackKind(file.name);
-    setHonesty(packKindHonesty(kind));
-    if (packKindVerdict(kind) === "fail_closed") {
-      setStatus("blocked");
-      setDetail(UI_COPY.failClosedBefore(file.name));
-      setProgress(null);
-      return;
-    }
-    setStatus("uploading");
-    setDetail(null);
-    setProgress(0);
-    const controller = new AbortController();
-    abortRef.current = controller;
-    inFlight.current = true;
+    running.current = true;
+    setProblems([]);
+    let position = 0;
     try {
-      const result = await uploadDocument(file, {
-        onProgress: (percent) => setProgress(percent),
-        signal: controller.signal,
-      });
-      setStatus("ok");
-      setProgress(100);
-      setDetail(`${result.filename} → ${result.path}`);
-      onUploadedPathRef.current?.(result.path, result.filename);
-    } catch (error: unknown) {
-      if (controller.signal.aborted) {
-        // Отмена эксперта — не сбой загрузки, красный текст здесь врёт.
-        setStatus("idle");
-        setDetail(null);
-        setProgress(null);
-        return;
+      for (let file = queue.current.shift(); file; file = queue.current.shift()) {
+        const filename = file.name;
+        const refuse = (reason: string) =>
+          setProblems((rows) => [...rows, { filename, reason }]);
+        position += 1;
+        const kind = detectPackKind(filename);
+        if (packKindVerdict(kind) === "fail_closed") {
+          refuse(packKindHonesty(kind));
+          continue;
+        }
+        const progress = { filename, position, total: position + queue.current.length };
+        setCurrent({ ...progress, percent: 0 });
+        const controller = new AbortController();
+        abortRef.current = controller;
+        try {
+          const result = await uploadDocument(file, {
+            onProgress: (percent) => setCurrent({ ...progress, percent }),
+            signal: controller.signal,
+          });
+          onUploadedPathRef.current?.(result.path, result.filename);
+        } catch (error: unknown) {
+          // Отмена эксперта — не сбой загрузки, красный текст здесь врёт.
+          if (!controller.signal.aborted) {
+            refuse(error instanceof Error ? error.message : UI_COPY.uploadFailed);
+          }
+        }
       }
-      setStatus("failed");
-      setProgress(null);
-      setDetail(error instanceof Error ? error.message : UI_COPY.uploadFailed);
     } finally {
-      inFlight.current = false;
+      running.current = false;
       abortRef.current = null;
+      setCurrent(null);
     }
   }, []);
 
   const cancel = useCallback(() => {
+    queue.current = [];
     abortRef.current?.abort();
   }, []);
 
-  return { status, detail, progress, honesty, startFile, cancel };
+  return { current, problems, startFiles, cancel };
 }

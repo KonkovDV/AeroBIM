@@ -1,4 +1,4 @@
-"""Dedicated package-analysis worker; the API never executes queued IFC analysis."""
+"""Dedicated package-analysis worker; the API never executes what waits in Redis."""
 
 from __future__ import annotations
 
