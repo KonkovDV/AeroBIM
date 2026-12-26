@@ -16,7 +16,7 @@
 
 **AeroBIM** checks the seams between files in a construction design package before those files reach the site. Each file can look fine on its own — the IFC opens cleanly, the PDF sheet is legible, the schedule totals match themselves — and still disagree across boundaries: a wall carries `REI30` in the model while the requirement asks for `REI60`, a room area diverges between the sheet and `IfcSpace`, or a steel grade drifts between revisions.
 
-AeroBIM runs deterministic cross-file checks, ties every finding to its source (`finding_id`, `source_id`, `evidence_refs`, GUID, storey/axis, or sheet region), and hands the result to a human reviewer. Export produces HTML, JSON, a PDF coverage draft, and structural BCF 2.1 / 3.0 ZIP files.
+AeroBIM runs deterministic cross-file checks, ties every finding to its source (`finding_id`, `source_id`, `evidence_refs`, GUID, storey/axis, or sheet region), and hands the result to a human reviewer. Export produces HTML, JSON, OASIS SARIF 2.1.0, a PDF coverage draft, deterministic Information Takeoff (JSON/CSV), and structural BCF 2.1 / 3.0 ZIP files with severity coloring.
 
 ## Where AeroBIM fits
 
@@ -101,7 +101,8 @@ See [`frontend/README.md`](frontend/README.md) for the eight screens, smoke scri
 - **Decimal tolerance & mark identity.** Measurements compare via `Decimal` (`within_epsilon` / `measured_delta`) so float tails never break boundary checks. Steel grade homoglyphs fold (`С345` = `C345`; Latin `I` never folds). Riser lists and ranges (`В2.7,8,9`, `В2.4–В2.6`) match single marks in `target_ref`.
 - **Declared calculation tables.** `calculation_table_compare.py` cites only the complete triple `element_id × section_id × parameter_id`. Missing or mismatched triples return `NOT_VERIFIED`; `MATCH` checks printed numbers only and never claims solver verification.
 - **Sequential monitoring.** `e_process_simulation.py` compares Vovk–Wang mixtures, power calibrators, and truncated aGRAPA martingales against naive `p < α` rules.
-- **Exchange contract (`1.0.0`).** `exchange_contract.py` refuses findings without `finding_id` and `evidence_refs`. Reject / false-positive / clarify decisions require a note, and `writes_summary_passed` is always `false`.
+- **Exchange contract (`1.0.0`) & attestation.** `exchange_contract.py` refuses findings without `finding_id` and `evidence_refs`. Reject / false-positive / clarify decisions require a note, and `writes_summary_passed` is always `false`. Evidence bundles emit `findings.sarif.json` and an unsigned `in-toto Statement v1` receipt (`attestation.intoto.json`).
+- **CI/CD, MCP, takeoff & shift audit.** `export_sarif` integrates findings into code-scanning tools. `mcp_server` exposes eight strictly read-only JSON-RPC 2.0 tools over stdio with tenant isolation. `export_information_takeoff` builds Decimal-exact ITO matrices with property fill-rates. `conformal_abstention.py` reports empty-set shift rates and matched novelty baselines, while `release_agreement_gate.py` enforces κ/α/AC₁ thresholds before release claims. See [`docs/architecture/sota-2026-interoperability-and-assurance.md`](docs/architecture/sota-2026-interoperability-and-assurance.md).
 
 ## Honest scope and limitations
 
@@ -137,7 +138,7 @@ See [`docs/pilot-claim-boundary-2026.md`](docs/pilot-claim-boundary-2026.md) and
 | `GET` | `/v1/reports` · `/v1/reports/{id}` | List and fetch persisted reports |
 | `GET` | `/v1/reports/{id}/coverage` | Per-source check coverage map |
 | `GET` | `/v1/reports/{id}/revision-diff` | Delta between two saved revisions |
-| `GET` | `/v1/reports/{id}/export/{json,html,pdf,bcf,bundle}` | Export reports (`?version=3` for BCF 3.0) |
+| `GET` | `/v1/reports/{id}/export/{json,html,pdf,sarif,bcf,bundle}` | Export reports (`?version=3` for BCF 3.0, `?include_sarif=true` for bundle) |
 | `POST` | `/v1/reports/{id}/review-events` | Append reviewer decision (shared service token cannot decide) |
 | `GET` | `/v1/auth/bff` | Auth discovery (default `501 NOT_IMPLEMENTED`) |
 

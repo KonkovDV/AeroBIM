@@ -56,7 +56,7 @@
         "Ошибок и предупреждений нет, все обязательные проверки выполнены со статусом OK.",
       invPrefix: "Проверка OFF == ON:",
       invSame: "при выключенной и включённой LLM исход одинаковый",
-      kernelTitle: "Шесть инженерных опор ядра",
+      kernelTitle: "Восемь инженерных опор ядра",
       kernelLead:
         "Механизмы, на которых держатся воспроизводимость и защита от ложноположительных отчётов.",
       k1Title: "Единый вход для IFC",
@@ -76,7 +76,13 @@
         "Сверяется только полная совпадающая тройка element_id × section_id × parameter_id. MATCH подтверждает совпадение чисел в таблице, а не расчёт МКЭ.",
       k6Title: "Контракт обмена и BCF",
       k6Body:
-        "Находка без finding_id и evidence_refs не выпускается. Отказ и уточнение требуют заметки; выгрузка BCF 2.1 / 3.0 проверяется структурно (уровень T1).",
+        "Находка без finding_id и evidence_refs не выпускается. Отказ и уточнение требуют заметки; BCF 2.1 / 3.0 с подсветкой критичности проверяется по XSD (уровень T1).",
+      k7Title: "CI/CD и квитанция доказательств",
+      k7Body:
+        "Замечания выгружаются в SARIF 2.1.0 с устойчивыми отпечатками, а пакет доказательств получает квитанцию in-toto Statement v1 для независимой перепроверки SHA-256.",
+      k8Title: "Read-only MCP, объёмы и сдвиг",
+      k8Body:
+        "Локальный MCP-сервер работает строго на чтение с изоляцией арендаторов. Ведомость ITO считает суммы в Decimal, а конформный аудит публикует долю пустых множеств.",
       qsTitle: "Быстрый запуск",
       qsLead:
         "Командная строка требует только Python 3.12. Для браузерной оболочки дополнительно нужен Node 22.22.2+.",
@@ -175,7 +181,7 @@
         "Zero errors, zero warnings, and every required capability is OK.",
       invPrefix: "OFF == ON check:",
       invSame: "identical outcome with advisory LLM off and on",
-      kernelTitle: "Six engineering pillars",
+      kernelTitle: "Eight engineering pillars",
       kernelLead:
         "Mechanisms that keep runs reproducible and prevent false green reports.",
       k1Title: "Single IFC entry point",
@@ -195,7 +201,13 @@
         "Only a complete matching element_id × section_id × parameter_id triple is citable. MATCH verifies printed table numbers, never an FEA solver run.",
       k6Title: "Exchange contract & BCF",
       k6Body:
-        "Findings without finding_id and evidence_refs are refused. Reject and clarify require a note; BCF 2.1 / 3.0 export is verified structurally (level T1).",
+        "Findings without finding_id and evidence_refs are refused. Reject and clarify require a note; BCF 2.1 / 3.0 with severity coloring validates against XSD (level T1).",
+      k7Title: "CI/CD & evidence receipt",
+      k7Body:
+        "Findings export as SARIF 2.1.0 with stable fingerprints, and evidence bundles ship an in-toto Statement v1 receipt for offline SHA-256 re-verification.",
+      k8Title: "Read-only MCP, ITO & shift audit",
+      k8Body:
+        "A local stdio MCP server exposes read-only tenant-scoped tools. Decimal ITO tracks property completeness, and conformal audit reports empty-set shift rates.",
       qsTitle: "Quick start",
       qsLead:
         "The headless CLI needs only Python 3.12. The browser review shell adds Node 22.22.2+.",

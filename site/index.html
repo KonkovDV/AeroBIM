@@ -76,6 +76,7 @@
               <span class="meta-pill">48 Protocol ports</span>
               <span class="meta-pill">77 adapter modules</span>
               <span class="meta-pill">63 DI tokens</span>
+              <span class="meta-pill">SARIF 2.1.0 · MCP · in-toto</span>
               <span class="meta-pill">OFF == ON</span>
             </div>
           </div>
@@ -244,7 +245,7 @@
       <section class="block" id="kernel">
         <div class="container">
           <div class="section-head">
-            <h2 data-i18n="kernelTitle">Шесть инженерных опор ядра</h2>
+            <h2 data-i18n="kernelTitle">Восемь инженерных опор ядра</h2>
             <p data-i18n="kernelLead">
               Механизмы, на которых держатся воспроизводимость и защита от ложноположительных
               отчётов.
@@ -296,7 +297,23 @@
               <h3 data-i18n="k6Title">Контракт обмена и BCF</h3>
               <p data-i18n="k6Body">
                 Находка без finding_id и evidence_refs не выпускается. Отказ и уточнение требуют
-                заметки; выгрузка BCF 2.1 / 3.0 проверяется структурно (уровень T1).
+                заметки; BCF 2.1 / 3.0 с подсветкой критичности проверяется по XSD (уровень T1).
+              </p>
+            </article>
+            <article class="card kernel-card">
+              <span class="kernel-tag">SARIF 2.1.0 · in-toto v1</span>
+              <h3 data-i18n="k7Title">CI/CD и квитанция доказательств</h3>
+              <p data-i18n="k7Body">
+                Замечания выгружаются в SARIF 2.1.0 с устойчивыми отпечатками, а пакет доказательств
+                получает квитанцию in-toto Statement v1 для независимой перепроверки SHA-256.
+              </p>
+            </article>
+            <article class="card kernel-card">
+              <span class="kernel-tag">MCP · ITO · Conformal</span>
+              <h3 data-i18n="k8Title">Read-only MCP, объёмы и сдвиг</h3>
+              <p data-i18n="k8Body">
+                Локальный MCP-сервер работает строго на чтение с изоляцией арендаторов. Ведомость
+                ITO считает суммы в Decimal, а конформный аудит публикует долю пустых множеств.
               </p>
             </article>
           </div>
