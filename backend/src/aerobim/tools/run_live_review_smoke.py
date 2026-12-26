@@ -176,9 +176,10 @@ def build_frontend_env(
     backend_base_url: str,
     *,
     reviewer_token: str | None = None,
+    same_origin_proxy: bool = False,
 ) -> dict[str, str]:
     env = dict(base_env)
-    env["VITE_AEROBIM_API_BASE_URL"] = backend_base_url
+    env["VITE_AEROBIM_API_BASE_URL"] = "" if same_origin_proxy else backend_base_url
     # Same-origin /v1 and /health on the Vite origin must hit THIS backend,
     # not a leftover process on the default 8080 proxy target.
     env["AEROBIM_PROXY_TARGET"] = backend_base_url

@@ -114,15 +114,28 @@ def classify_sheet_kind(headers: Sequence[str], status_values: Sequence[str]) ->
     return None
 
 
+_MAX_REVIEW_BOOK_ROWS = 50_000
+_MAX_REVIEW_BOOK_CELLS = 200_000
+
+
 def _load_sheet_rows(path: Path) -> list[tuple[str, list[list[str]]]]:
     from openpyxl import load_workbook
 
+    from aerobim.core.security.zip_limits import guard_office_archive
+
+    guard_office_archive(path)
     workbook = load_workbook(path, read_only=True, data_only=True)
     sheets: list[tuple[str, list[list[str]]]] = []
+    total_cells = 0
     try:
         for sheet in workbook.worksheets:
             rows: list[list[str]] = []
-            for raw in sheet.iter_rows(values_only=True):
+            for row_idx, raw in enumerate(sheet.iter_rows(values_only=True), start=1):
+                if row_idx > _MAX_REVIEW_BOOK_ROWS:
+                    raise ValueError(f"Review book exceeds {_MAX_REVIEW_BOOK_ROWS} rows")
+                total_cells += len(raw)
+                if total_cells > _MAX_REVIEW_BOOK_CELLS:
+                    raise ValueError(f"Review book exceeds {_MAX_REVIEW_BOOK_CELLS} cells")
                 rows.append([_cell_text(cell) for cell in raw])
             sheets.append((sheet.title, rows))
     finally:

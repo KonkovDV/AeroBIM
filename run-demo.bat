@@ -3,6 +3,11 @@ rem First run: installs the program into backend\.venv and checks the teaching h
 rem Your own project: drag its folder onto this file, or run-demo.bat "C:\path\to\folder"
 rem This file is ASCII on purpose: cmd.exe loses labels in UTF-8 files.
 setlocal
+set "UPDATE=0"
+if /I "%~1"=="--update" (
+  set "UPDATE=1"
+  shift
+)
 set "FOLDER=%~f1"
 if "%~1"=="" set "FOLDER="
 if defined FOLDER if "%FOLDER:~-1%"=="\" set "FOLDER=%FOLDER%."
@@ -26,11 +31,16 @@ if errorlevel 1 (
   echo backend\.venv holds another Python. Delete this folder and run again.
   goto :fail
 )
+if "%UPDATE%"=="1" goto :install_deps
+"%PY%" -c "import aerobim" >nul 2>&1
+if not errorlevel 1 goto :skip_install
+:install_deps
 echo Installing libraries. The first time it takes several minutes.
 "%PY%" -m pip install -q -U pip
 if errorlevel 1 goto :fail
 "%PY%" -m pip install -q -e ".[raster]"
 if errorlevel 1 goto :fail
+:skip_install
 "%PY%" -m aerobim.tools.check_local_launch
 if errorlevel 2 goto :fail
 

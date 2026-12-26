@@ -400,23 +400,25 @@ def probe_pack(
 
 
 def write_tracker_tsv(path: Path, rows: list[dict[str, Any]]) -> None:
+    from aerobim.domain.information_takeoff import neutralize_csv_cell
+
     with path.open("w", encoding="utf-8-sig", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=TRACKER_COLUMNS, delimiter="\t")
         writer.writeheader()
         for row in rows:
             writer.writerow(
                 {
-                    "file": row["path"],
-                    "format": row["ext"] or "(none)",
-                    "processed_now": row["processed_now"],
-                    "priority": row["priority"],
-                    "legal_flag": row["legal_flag"],
-                    "mime": row["mime"],
+                    "file": neutralize_csv_cell(str(row["path"])),
+                    "format": neutralize_csv_cell(str(row["ext"] or "(none)")),
+                    "processed_now": neutralize_csv_cell(str(row["processed_now"])),
+                    "priority": neutralize_csv_cell(str(row["priority"])),
+                    "legal_flag": neutralize_csv_cell(str(row["legal_flag"])),
+                    "mime": neutralize_csv_cell(str(row["mime"])),
                     "bytes": row["bytes"],
-                    "sha256": row["sha256"],
-                    "section": row["section"],
-                    "object_key": row["object_key"],
-                    "format_bucket": row["format_bucket"],
+                    "sha256": neutralize_csv_cell(str(row["sha256"])),
+                    "section": neutralize_csv_cell(str(row["section"])),
+                    "object_key": neutralize_csv_cell(str(row["object_key"])),
+                    "format_bucket": neutralize_csv_cell(str(row["format_bucket"])),
                 }
             )
 

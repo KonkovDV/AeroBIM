@@ -41,14 +41,20 @@ def main(argv: list[str] | None = None) -> int:
                 ],
             )
             writer.writeheader()
+            from aerobim.domain.information_takeoff import neutralize_csv_cell
+
             for row in crosswalk["rows"]:
                 writer.writerow(
                     {
-                        "row_id": row.get("row_id"),
-                        "machine_verifiability": row.get("machine_verifiability"),
-                        "assigned_by": row.get("assigned_by"),
-                        "coverage_status": row.get("coverage_status"),
-                        "check_family": row.get("check_family"),
+                        "row_id": neutralize_csv_cell(str(row.get("row_id") or "")),
+                        "machine_verifiability": neutralize_csv_cell(
+                            str(row.get("machine_verifiability") or "")
+                        ),
+                        "assigned_by": neutralize_csv_cell(str(row.get("assigned_by") or "")),
+                        "coverage_status": neutralize_csv_cell(
+                            str(row.get("coverage_status") or "")
+                        ),
+                        "check_family": neutralize_csv_cell(str(row.get("check_family") or "")),
                         "matched_finding_ids": "",
                     }
                 )

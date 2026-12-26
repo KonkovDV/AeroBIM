@@ -63,7 +63,7 @@ def build_uploads_router(ctx: ApiContext) -> APIRouter:
         """
         tenant_key = (
             normalize_tenant_id(principal.tenant_id)
-            or (principal.subject or "").strip()
+            or normalize_tenant_id(principal.subject)
             or "anonymous"
         )
         try:

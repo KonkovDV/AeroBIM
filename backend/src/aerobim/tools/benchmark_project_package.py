@@ -131,11 +131,12 @@ def _load_optional_requirement_source(
     if raw_path is None:
         return None
     resolved_path = _resolve_repo_path(str(raw_path), repo_root_path)
+    binary_office = resolved_path.suffix.lower() in {".docx", ".xlsx", ".xlsm", ".pdf", ".pptx"}
     return RequirementSource(
-        text=_read_text(resolved_path),
+        text="" if binary_office else _read_text(resolved_path),
         path=resolved_path,
         source_kind=source_kind,
-        source_id=f"benchmark-{source_kind.value}",
+        source_id=resolved_path.name if binary_office else f"benchmark-{source_kind.value}",
     )
 
 
@@ -189,19 +190,37 @@ def load_benchmark_pack(manifest_path: Path, repo_root_path: Path | None = None)
         raise ValueError("Benchmark manifest request must be a JSON object")
     request_data = cast(dict[str, object], raw_request)
 
-    ifc_path = _resolve_repo_path(str(request_data["ifc_path"]), resolved_repo_root)
+    raw_ifc_path = request_data.get("ifc_path")
+    ifc_path = _resolve_repo_path(str(raw_ifc_path), resolved_repo_root) if raw_ifc_path else None
     ids_path_raw = request_data.get("ids_path")
 
     requirement_source: RequirementSource | None = None
     requirement_path_raw = request_data.get("requirement_path")
     if requirement_path_raw is not None:
         requirement_path = _resolve_repo_path(str(requirement_path_raw), resolved_repo_root)
+        binary_req = requirement_path.suffix.lower() in {".docx", ".xlsx", ".xlsm", ".pdf", ".pptx"}
         requirement_source = RequirementSource(
-            text=_read_text(requirement_path),
+            text="" if binary_req else _read_text(requirement_path),
             path=requirement_path,
             source_kind=SourceKind.STRUCTURED_TEXT,
-            source_id="benchmark-requirements",
+            source_id=requirement_path.name if binary_req else "benchmark-requirements",
         )
+
+    other_documents: list[RequirementSource] = []
+    raw_doc_paths = request_data.get("document_paths") or []
+    if isinstance(raw_doc_paths, list):
+        for entry in raw_doc_paths:
+            if not entry:
+                continue
+            doc_path = _resolve_repo_path(str(entry), resolved_repo_root)
+            other_documents.append(
+                RequirementSource(
+                    text="",
+                    path=doc_path,
+                    source_kind=SourceKind.TECHNICAL_SPECIFICATION,
+                    source_id=doc_path.name,
+                )
+            )
 
     request = ValidationRequest(
         request_id=f"benchmark-{manifest['pack_id']}",
@@ -212,6 +231,7 @@ def load_benchmark_pack(manifest_path: Path, repo_root_path: Path | None = None)
             source_kind=SourceKind.STRUCTURED_TEXT,
             source_id="benchmark-requirements-empty",
         ),
+        other_documents=tuple(other_documents),
         technical_spec_source=_load_optional_requirement_source(
             request_data,
             "technical_spec_path",

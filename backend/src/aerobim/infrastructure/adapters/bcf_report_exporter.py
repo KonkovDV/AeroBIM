@@ -157,12 +157,16 @@ def export_bcf(
 
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
         zf.writestr("bcf.version", _bcf_version_xml())
-
+        seen_dirs: set[str] = set()
         for topic in _collect_topics(report, review_events=review_events):
             topic_dir = bcf_topic_zip_dir(topic.topic_guid)
+            if topic_dir in seen_dirs:
+                continue
+            seen_dirs.add(topic_dir)
             zf.writestr(f"{topic_dir}/", "")
             zf.writestr(f"{topic_dir}/markup.bcf", _build_markup(topic))
-            zf.writestr(f"{topic_dir}/viewpoint.bcfv", _build_viewpoint(topic))
+            if topic.selected_guids:
+                zf.writestr(f"{topic_dir}/viewpoint.bcfv", _build_viewpoint(topic))
 
     return buf.getvalue()
 
@@ -205,7 +209,19 @@ def _collect_topics(
             )
             if link
         )
-        selected_guids: tuple[str, ...] = (issue.element_guid,) if issue.element_guid else ()
+        from aerobim.domain.advisory_origin import resolve_issue_origin
+        from aerobim.domain.ifc_globalid import is_valid_ifc_global_id
+
+        guid_candidates: list[str] = []
+        if issue.element_guid and issue.element_guid.strip():
+            guid_candidates.append(issue.element_guid.strip())
+        for ref in issue.evidence_refs or ():
+            if not isinstance(ref, str):
+                continue
+            candidate = ref.removeprefix("ifc:guid:").strip() if ref.startswith("ifc:guid:") else ""
+            if candidate and is_valid_ifc_global_id(candidate) and candidate not in guid_candidates:
+                guid_candidates.append(candidate)
+        selected_guids: tuple[str, ...] = tuple(guid_candidates)
         rule_upper = (issue.rule_id or "").upper()
         is_mep = rule_upper.startswith("AEROBIM-MEP-")
         claim_lines = tuple(
@@ -226,7 +242,7 @@ def _collect_topics(
                 ref
                 for ref in (issue.evidence_refs or ())
                 if isinstance(ref, str)
-                and len(ref) == 22
+                and is_valid_ifc_global_id(ref)
                 and not ref.startswith(("mep:", "claim_boundary:"))
             )
             if mep_guids:
@@ -252,11 +268,12 @@ def _collect_topics(
         else:
             base_description = f"{lead}\n\n{bilingual}"
         ai_generated = bool(issue.remark is not None and issue.remark.ai_generated)
+        resolved_origin = resolve_issue_origin(issue)
         provenance_lines = [
             f"finding_id={issue.finding_id}" if issue.finding_id else None,
             f"source_id={issue.source_id}" if issue.source_id else None,
             (f"evidence_refs={','.join(issue.evidence_refs)}" if issue.evidence_refs else None),
-            f"origin={issue.origin}" if issue.origin else None,
+            f"origin={resolved_origin}",
             f"ifc_globalid={issue.element_guid}" if issue.element_guid else None,
             (
                 "norm="
@@ -361,10 +378,19 @@ def _should_export_issue_as_bcf_topic(issue: ValidationIssue) -> bool:
     if rule_id.startswith("AEROBIM-MEP-"):
         return True
 
-    # OpenRebar cross-document warnings are actionable coordination findings.
+    # OpenRebar and multi-document package warnings are actionable coordination findings.
     if issue.severity != Severity.WARNING:
         return False
 
+    if rule_id in {
+        "AEROBIM-MARK-COUNT",
+        "AEROBIM-MARK-AMBIGUOUS",
+        "AEROBIM-MARK-NOT-CHECKED",
+        "AEROBIM-DOC-UNREAD",
+        "AEROBIM-DOC-PARTIAL",
+        "AEROBIM-CLAUSE-NOT-CHECKED",
+    }:
+        return True
     return issue.category == FindingCategory.CROSS_DOCUMENT and rule_id.startswith("OPENREBAR-")
 
 
@@ -445,10 +471,11 @@ def _build_markup(topic: _BcfTopicPayload) -> str:
         SubElement(comment_node, "Author").text = comment.author
         SubElement(comment_node, "Comment").text = comment.text
 
-    # markup.xsd: Viewpoints is a ViewPoint-typed element with Guid attribute.
-    viewpoint = SubElement(root, "Viewpoints", Guid=topic.viewpoint_guid)
-    SubElement(viewpoint, "Viewpoint").text = "viewpoint.bcfv"
-    SubElement(viewpoint, "Index").text = "0"
+    # markup.xsd: emit Viewpoints only when a 3D viewpoint XML was written.
+    if topic.selected_guids:
+        viewpoint = SubElement(root, "Viewpoints", Guid=topic.viewpoint_guid)
+        SubElement(viewpoint, "Viewpoint").text = "viewpoint.bcfv"
+        SubElement(viewpoint, "Index").text = "0"
 
     return _to_xml_str(root)
 
@@ -475,7 +502,8 @@ def _build_viewpoint(topic: _BcfTopicPayload) -> str:
     camera = SubElement(root, "OrthogonalCamera")
     _vector_node(camera, "CameraViewPoint", topic.camera_x, topic.camera_y, topic.camera_z)
     _vector_node(camera, "CameraDirection", -0.577350269, -0.577350269, -0.577350269)
-    _vector_node(camera, "CameraUpVector", 0.0, 0.0, 1.0)
+    # Orthogonal to (-1,-1,-1)/sqrt(3): (-1,-1,2)/sqrt(6).
+    _vector_node(camera, "CameraUpVector", -0.40824829, -0.40824829, 0.81649658)
     SubElement(camera, "ViewToWorldScale").text = "10.0"
 
     SubElement(root, "ClippingPlanes")

@@ -61,6 +61,7 @@ FAILED_BLOCKS_EVERYWHERE = frozenset(
         "extraction_integrity",
         "qualified_signature",
         "package_completeness",
+        "office_ingest",
     }
 )
 NOT_VERIFIED_BLOCKS_EVERYWHERE = frozenset({"calculation_match", "quantity"})

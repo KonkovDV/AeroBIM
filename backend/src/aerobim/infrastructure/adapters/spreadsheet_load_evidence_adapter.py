@@ -177,6 +177,8 @@ class SpreadsheetLoadEvidenceAdapter:
     def _load_path(self, path: Path) -> str:
         if not path.exists():
             raise FileNotFoundError(path)
+        if path.stat().st_size > 25 * 1024 * 1024:
+            raise ValueError(f"Calculation file exceeds 25 MiB limit: {path.name}")
         return decode_text_bytes(path.read_bytes())
 
     def _verify_json(self, text: str, *, source_id: str) -> list[ValidationIssue]:
@@ -499,7 +501,22 @@ def _mapped_cell(cells: list[str], mapping: dict[str, int], key: str) -> str:
     return cells[mapping[key]].strip()
 
 
+_MAX_DECLARED_ROWS = 50_000
+_MAX_DECLARED_CELLS = 200_000
+
+
 def _extract_xlsx(path: Path, suffix: str) -> ExtractedTable:
+    from aerobim.core.security.zip_limits import ZipBombError, guard_office_archive
+
+    try:
+        guard_office_archive(path)
+    except ZipBombError as exc:
+        return ExtractedTable(
+            status="unreadable",
+            rows=(),
+            path_suffix=suffix,
+            reason=f"unsafe archive: {exc}",
+        )
     try:
         from openpyxl import load_workbook
     except ModuleNotFoundError:
@@ -513,7 +530,23 @@ def _extract_xlsx(path: Path, suffix: str) -> ExtractedTable:
     try:
         sheet = workbook[workbook.sheetnames[0]]
         matrix: list[list[str]] = []
-        for row in sheet.iter_rows(values_only=True):
+        cell_count = 0
+        for row_idx, row in enumerate(sheet.iter_rows(values_only=True), start=1):
+            if row_idx > _MAX_DECLARED_ROWS:
+                return ExtractedTable(
+                    status="unreadable",
+                    rows=(),
+                    path_suffix=suffix,
+                    reason=f"row limit exceeded ({_MAX_DECLARED_ROWS})",
+                )
+            cell_count += len(row)
+            if cell_count > _MAX_DECLARED_CELLS:
+                return ExtractedTable(
+                    status="unreadable",
+                    rows=(),
+                    path_suffix=suffix,
+                    reason=f"cell limit exceeded ({_MAX_DECLARED_CELLS})",
+                )
             matrix.append(["" if cell is None else str(cell).strip() for cell in row])
     finally:
         workbook.close()
@@ -521,6 +554,17 @@ def _extract_xlsx(path: Path, suffix: str) -> ExtractedTable:
 
 
 def _extract_docx(path: Path, suffix: str) -> ExtractedTable:
+    from aerobim.core.security.zip_limits import ZipBombError, guard_office_archive
+
+    try:
+        guard_office_archive(path)
+    except ZipBombError as exc:
+        return ExtractedTable(
+            status="unreadable",
+            rows=(),
+            path_suffix=suffix,
+            reason=f"unsafe archive: {exc}",
+        )
     try:
         from docx import Document
     except ModuleNotFoundError:
@@ -539,7 +583,25 @@ def _extract_docx(path: Path, suffix: str) -> ExtractedTable:
             reason="docx has no tables",
         )
     table = document.tables[0]
-    matrix = [[cell.text.strip() for cell in row.cells] for row in table.rows]
+    matrix: list[list[str]] = []
+    cell_count = 0
+    for row_idx, row in enumerate(table.rows, start=1):
+        if row_idx > _MAX_DECLARED_ROWS:
+            return ExtractedTable(
+                status="unreadable",
+                rows=(),
+                path_suffix=suffix,
+                reason=f"row limit exceeded ({_MAX_DECLARED_ROWS})",
+            )
+        cell_count += len(row.cells)
+        if cell_count > _MAX_DECLARED_CELLS:
+            return ExtractedTable(
+                status="unreadable",
+                rows=(),
+                path_suffix=suffix,
+                reason=f"cell limit exceeded ({_MAX_DECLARED_CELLS})",
+            )
+        matrix.append([cell.text.strip() for cell in row.cells])
     return _rows_from_matrix(matrix, suffix)
 
 

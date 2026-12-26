@@ -96,8 +96,24 @@ class IfcTesterIdsValidator:
                 "ifcopenshell and ifctester are required for IDS validation"
             ) from exc
 
+        from aerobim.core.security.xml_limits import DEFAULT_MAX_XML_BYTES, XmlBombError, safe_parse
+
+        try:
+            safe_parse(ids_path, max_bytes=DEFAULT_MAX_XML_BYTES)
+        except XmlBombError as exc:
+            return [
+                ValidationIssue(
+                    rule_id="AEROBIM-IDS-ERROR",
+                    severity=Severity.ERROR,
+                    message=f"IDS XML rejected by safety limits: {exc}",
+                    category=FindingCategory.IFC_VALIDATION,
+                    source_id=ids_path.name,
+                )
+            ]
+
         ids_xml = ids_path.read_bytes().decode("utf-8-sig", errors="replace")
-        header = ifc_path.read_bytes()[: 64 * 1024].decode("utf-8", errors="replace")
+        with ifc_path.open("rb") as ifc_handle:
+            header = ifc_handle.read(64 * 1024).decode("utf-8", errors="replace")
         model_schema = parse_ifc_file_schema(header)
         spec_versions = parse_ids_specification_versions(ids_xml)
         our_mismatches = collect_schema_mismatches(
@@ -118,7 +134,7 @@ class IfcTesterIdsValidator:
             handle.write(ids_xml)
             decoded_ids_path = Path(handle.name)
         try:
-            from aerobim.infrastructure.adapters.ifc_file_open import open_ifc_model
+            from aerobim.infrastructure.adapters.ifc_file_open import open_ifc_session
             from aerobim.infrastructure.adapters.xml_ids_document_auditor import (
                 ensure_ifctester_offline_schema,
             )
@@ -126,8 +142,8 @@ class IfcTesterIdsValidator:
             ensure_ifctester_offline_schema()
             specs = ids.open(str(decoded_ids_path))
 
-            ifc_file = open_ifc_model(ifc_path)
-            specs.validate(ifc_file)
+            with open_ifc_session(ifc_path) as session:
+                specs.validate(session.model)
 
             json_reporter = reporter.Json(specs)
             results = json_reporter.report()

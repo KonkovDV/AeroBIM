@@ -6,6 +6,7 @@ returns a standalone HTML document. No FastAPI / auth concerns here.
 
 from __future__ import annotations
 
+import re
 from collections import defaultdict
 from typing import Any
 
@@ -348,9 +349,10 @@ def _build_coverage_section(coverage: dict[str, Any]) -> str:
         cells = ""
         for fam in family_keys:
             op = str(ops.get(fam, "not_checked"))
+            op_css = re.sub(r"[^a-z0-9-]", "", op.replace("_", "-").lower()) or "not-checked"
             reason = reasons.get(fam)
             title = f' title="{_esc(str(reason))}"' if reason else ""
-            cells += f"<td class='cov-{op.replace('_', '-')}'{title}><code>{_esc(op)}</code></td>"
+            cells += f"<td class='cov-{_esc(op_css)}'{title}><code>{_esc(op)}</code></td>"
         source_rows += f"<tr><td><code>{sid}</code></td>{cells}</tr>\n"
 
     fam_headers = "".join(f"<th>{_esc(f.replace('-', ' '))}</th>" for f in family_keys)

@@ -78,7 +78,12 @@ def run_review_stand(
     backend_env = build_backend_env(
         os.environ, target_storage, selected_backend, frontend_url, host=host
     )
-    frontend_env = build_frontend_env(os.environ, backend_url)
+    frontend_env = build_frontend_env(
+        os.environ,
+        backend_url,
+        reviewer_token=backend_env["AEROBIM_DEV_REVIEWER_TOKEN"],
+        same_origin_proxy=True,
+    )
 
     backend_process: subprocess.Popen[str] | None = None
     frontend_process: subprocess.Popen[str] | None = None

@@ -116,8 +116,23 @@ def evaluate_release_agreement_gate(
         reasons.append("source_csv_sha256 missing or not a 64-hex SHA-256 digest")
 
     confusion = artifact.get("confusion_matrix")
+    matrix_total: int | None = None
     if not isinstance(confusion, Mapping) or len(confusion) == 0:
         reasons.append("confusion_matrix missing or empty")
+    else:
+        total = 0
+        valid_matrix = True
+        for key, value in confusion.items():
+            count = _strict_int(value)
+            if count is None or count < 0:
+                reasons.append(f"confusion_matrix[{key!r}] must be a non-negative integer")
+                valid_matrix = False
+                break
+            total += count
+        if valid_matrix:
+            if total == 0:
+                reasons.append("confusion_matrix total count must be > 0")
+            matrix_total = total
 
     adjudicator_count = _strict_int(artifact.get("adjudicator_count"))
     if adjudicator_count is None or adjudicator_count < policy.min_adjudicators:
@@ -128,18 +143,20 @@ def evaluate_release_agreement_gate(
     paired_items = _strict_int(artifact.get("paired_items"))
     if paired_items is None or paired_items < policy.min_paired_items:
         reasons.append(f"paired_items {paired_items!r} < required {policy.min_paired_items}")
+    elif matrix_total is not None and matrix_total != paired_items:
+        reasons.append(f"confusion_matrix sum ({matrix_total}) != paired_items ({paired_items})")
 
     kappa = _finite_float(artifact.get("cohens_kappa"))
-    if kappa is None or kappa < policy.min_kappa:
-        reasons.append(f"cohens_kappa {kappa!r} < required {policy.min_kappa}")
+    if kappa is None or kappa < policy.min_kappa or kappa > 1.0:
+        reasons.append(f"cohens_kappa {kappa!r} outside [{policy.min_kappa}, 1.0]")
 
     alpha = _finite_float(artifact.get("krippendorff_alpha"))
-    if alpha is None or alpha < policy.min_alpha:
-        reasons.append(f"krippendorff_alpha {alpha!r} < required {policy.min_alpha}")
+    if alpha is None or alpha < policy.min_alpha or alpha > 1.0:
+        reasons.append(f"krippendorff_alpha {alpha!r} outside [{policy.min_alpha}, 1.0]")
 
     ac1 = _finite_float(artifact.get("gwet_ac1"))
-    if ac1 is None or ac1 < policy.min_ac1:
-        reasons.append(f"gwet_ac1 {ac1!r} < required {policy.min_ac1}")
+    if ac1 is None or ac1 < policy.min_ac1 or ac1 > 1.0:
+        reasons.append(f"gwet_ac1 {ac1!r} outside [{policy.min_ac1}, 1.0]")
 
     if policy.require_customer_corpus and normalized_corpus != "customer_labeled":
         reasons.append("customer_labeled corpus required by policy")

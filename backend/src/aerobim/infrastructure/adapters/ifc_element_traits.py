@@ -95,12 +95,19 @@ def _first_text(values: Mapping[str, list[tuple[str, Any]]], names: Iterable[str
 
 
 def _number(value: object) -> float | None:
+    import math
+
     if isinstance(value, str):
         try:
             value = float(value.strip().replace(",", "."))
         except ValueError:
             return None
-    if isinstance(value, bool) or not isinstance(value, int | float) or value <= 0:
+    if (
+        isinstance(value, bool)
+        or not isinstance(value, int | float)
+        or not math.isfinite(float(value))
+        or value <= 0
+    ):
         return None
     return float(value)
 

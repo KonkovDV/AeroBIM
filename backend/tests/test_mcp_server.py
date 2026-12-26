@@ -144,9 +144,9 @@ def test_mcp_enforces_case_sensitive_tenant_isolation_and_blocks_unknown_tools()
     )
     assert denied is not None
     assert denied["result"]["isError"] is True
-    assert "denied" in denied["result"]["structuredContent"]["error"]
+    assert "not found" in denied["result"]["content"][0]["text"]
 
-    # Mutating / unknown tool must be refused.
+    # Mutating / unknown tool must be refused with JSON-RPC -32602.
     mut = disp.handle_message(
         {
             "jsonrpc": "2.0",
@@ -156,7 +156,7 @@ def test_mcp_enforces_case_sensitive_tenant_isolation_and_blocks_unknown_tools()
         }
     )
     assert mut is not None
-    assert mut["result"]["isError"] is True
+    assert mut["error"]["code"] == -32602
 
     # Path-traversal report_id must be rejected.
     bad_id = disp.handle_message(

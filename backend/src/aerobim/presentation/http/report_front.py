@@ -260,13 +260,23 @@ def front_page(data: Mapping[str, Any], *, locale: str = "ru") -> FrontPage:
     verdict, lead = words.verdicts[label]
     if not findings and label == PackageOutcome.REVIEW_REQUIRED.name:
         lead = words.nothing_found
+    pack_errors = sum(item.get("severity") == "error" for item in findings)
+    summary_errors = int(summary.get("error_count") or 0)
+    effective_errors = max(pack_errors, summary_errors)
     counted = {
-        "rows": len(findings),
-        "errors": sum(item.get("severity") == "error" for item in findings),
+        "rows": len(findings) if findings else effective_errors,
+        "errors": effective_errors,
         "warnings": sum(item.get("severity") == "warning" for item in findings),
     }
     not_run, beyond = _checks(data.get("capabilities"), locale)
     remarks = []
+    if not findings and effective_errors and label in {"FAILED", "BLOCKED"}:
+        extra_note = (
+            "Причина отказа — техническая или блокирующая ошибка проверки (см. раздел ниже)."
+            if locale != "en"
+            else "Failure is caused by a blocking technical/capability error (see section below)."
+        )
+        remarks.append(extra_note)
     if rejected:
         remarks.append(words.rejected.format(count=len(rejected)))
     if hints:
@@ -352,7 +362,10 @@ def _for_a_person(issues: Sequence[Mapping[str, Any]]) -> tuple[str, ...]:
         rule, severity = str(item.get("rule_id") or ""), item.get("severity")
         layer = classify_finding_layer(item)
         open_question = layer in {"coverage_note", "service_record"} and severity != "info"
-        if rule.endswith(_CAPABILITY_RULE) or not (open_question or rule == HITL_RULE_ID):
+        is_cap_error = rule.endswith(_CAPABILITY_RULE) and severity == "error"
+        if (rule.endswith(_CAPABILITY_RULE) and not is_cap_error) or not (
+            open_question or rule == HITL_RULE_ID or is_cap_error
+        ):
             continue
         if str(item.get("message") or "").startswith(_LAYOUT_NOTE):
             continue
@@ -379,7 +392,12 @@ def _distinct(lines: Iterable[str]) -> tuple[str, ...]:
 
 def _checks(capabilities: object, locale: str) -> tuple[tuple[str, ...], tuple[str, ...]]:
     if not isinstance(capabilities, Mapping):
-        return (), ()
+        missing_msg = (
+            "Таблица выполненных проверок отсутствует — комплект заблокирован (fail-closed)."
+            if locale != "en"
+            else "Capabilities table is absent — package blocked (fail-closed)."
+        )
+        return (missing_msg,), ()
     states = {
         str(name): (
             str(getattr(payload.get("status"), "value", payload.get("status")) or ""),
@@ -409,8 +427,9 @@ def _not_run(name: str, status: str, reason: str, locale: str) -> str:
         why = f"сверены не полностью, осталось без ответа: {left_open[1]}"
     else:
         known = (words for start, words in _REASONS_RU if reason.startswith(start))
-        why = next(known, _STATES_RU.get(status, status)) if status != "failed" else ""
-        why = why or _STATES_RU["failed"]
+        why = next(known, _STATES_RU.get(status, status))
+        if not why:
+            why = _STATES_RU["failed"]
     return _capital(f"{_NAMES_RU.get(name, name.replace('_', ' '))}: {why}")
 
 

@@ -327,11 +327,19 @@ class FilesystemAuditStore:
             name=ifc_path.name,
             tenant_id=tenant_id,
         )
-        self._object_store.put_bytes(
-            object_key,
-            ifc_path.read_bytes(),
-            content_type="application/octet-stream",
-        )
+        put_file = getattr(self._object_store, "put_file", None)
+        if callable(put_file):
+            put_file(
+                object_key,
+                ifc_path,
+                content_type="application/octet-stream",
+            )
+        else:
+            self._object_store.put_bytes(
+                object_key,
+                ifc_path.read_bytes(),
+                content_type="application/octet-stream",
+            )
         if artifact_keys is not None:
             artifact_keys.append(object_key)
         return object_key
@@ -407,16 +415,27 @@ class FilesystemAuditStore:
 
         persisted_assets: list[DrawingAsset] = []
 
+        _max_preview_pages = 50
+        _max_preview_side_px = 4096
+
         def _render_pdf_pages() -> list[DrawingAsset]:
             pages: list[DrawingAsset] = []
             document = pdfium.PdfDocument(str(source_path))
             try:
-                for page_index in range(len(document)):
+                page_total = min(len(document), _max_preview_pages)
+                for page_index in range(page_total):
                     page_number = page_index + 1
                     if asset.page_number is not None and page_number != asset.page_number:
                         continue
                     page = document[page_index]
-                    bitmap = page.render(scale=144 / 72.0)
+                    page_w = max(float(page.get_width()), 1.0)
+                    page_h = max(float(page.get_height()), 1.0)
+                    scale = min(
+                        144 / 72.0,
+                        _max_preview_side_px / page_w,
+                        _max_preview_side_px / page_h,
+                    )
+                    bitmap = page.render(scale=max(scale, 0.1))
                     image = bitmap.to_pil()
                     buffer = io.BytesIO()
                     image.save(buffer, format="PNG")
@@ -436,8 +455,8 @@ class FilesystemAuditStore:
                             sheet_id=asset.sheet_id,
                             page_number=page_number,
                             media_type="image/png",
-                            coordinate_width=float(page.get_width()),
-                            coordinate_height=float(page.get_height()),
+                            coordinate_width=page_w,
+                            coordinate_height=page_h,
                             stored_filename=stored_filename,
                             object_key=object_key,
                         )

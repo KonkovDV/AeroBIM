@@ -11,10 +11,11 @@ from __future__ import annotations
 import json
 import urllib.error
 import urllib.request
+from collections.abc import Sequence
 from typing import Any
 
 from aerobim.domain.bcf_api import BcfApiPushResult, BcfApiTopicPushResult
-from aerobim.domain.models import ValidationReport
+from aerobim.domain.models import ReviewEvent, ValidationReport
 from aerobim.infrastructure.adapters.bcf_report_exporter import collect_bcf_topics
 
 
@@ -41,6 +42,7 @@ class HttpBcfApiClient:
         report: ValidationReport,
         *,
         project_id: str,
+        review_events: Sequence[ReviewEvent] | None = None,
     ) -> BcfApiPushResult:
         if not project_id.strip():
             raise ValueError("BCF API project_id is required")
@@ -55,7 +57,7 @@ class HttpBcfApiClient:
             raise ValueError("BCF API access token is required")
 
         results: list[BcfApiTopicPushResult] = []
-        for topic in collect_bcf_topics(report):
+        for topic in collect_bcf_topics(report, review_events=review_events):
             body: dict[str, object] = {
                 "guid": topic.topic_guid,
                 "title": topic.title,

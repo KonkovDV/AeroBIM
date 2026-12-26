@@ -7,7 +7,6 @@ cut where a wide gap or a drawn vertical line stands between two words.
 
 from __future__ import annotations
 
-from collections import defaultdict
 from collections.abc import Collection, Iterable, Sequence
 from statistics import median
 from typing import NamedTuple
@@ -58,17 +57,22 @@ class Rulings:
     """Vertical lines of a page, searched by position."""
 
     def __init__(self, lines: Iterable[tuple[float, float, float]] = ()) -> None:
-        self._buckets: dict[int, list[tuple[float, float, float]]] = defaultdict(list)
-        for x, top, bottom in lines:
-            if bottom - top >= _MIN_RULING_LENGTH:
-                self._buckets[int(x // _RULING_BUCKET)].append((x, top, bottom))
+        self._lines = sorted(
+            ((x, top, bottom) for x, top, bottom in lines if bottom - top >= _MIN_RULING_LENGTH),
+            key=lambda item: item[0],
+        )
+        self._xs = [item[0] for item in self._lines]
 
     def between(self, left: float, right: float, height: float) -> bool:
+        from bisect import bisect_left, bisect_right
+
         first, last = sorted((left, right))
-        for bucket in range(int(first // _RULING_BUCKET), int(last // _RULING_BUCKET) + 1):
-            for x, top, bottom in self._buckets.get(bucket, ()):
-                if first <= x <= last and top <= height <= bottom:
-                    return True
+        start = bisect_left(self._xs, first)
+        end = bisect_right(self._xs, last)
+        for index in range(start, end):
+            _x, top, bottom = self._lines[index]
+            if top <= height <= bottom:
+                return True
         return False
 
 

@@ -747,6 +747,9 @@ class ApiContext:
         if report is None:
             raise HTTPException(status_code=404, detail=public_not_found_detail())
 
+        if report.ifc_path is None:
+            raise HTTPException(status_code=404, detail=public_not_found_detail())
+
         if report.ifc_object_key and self.object_store is not None:
             if principal is not None:
                 self.assert_object_key_under_tenant(

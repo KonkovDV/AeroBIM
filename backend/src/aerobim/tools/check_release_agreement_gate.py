@@ -46,7 +46,21 @@ def main(argv: list[str] | None = None) -> int:
     if args.csv is not None:
         artifact = measure_adjudication_csv(args.csv)
     else:
-        raw = json.loads(args.agreement_json.read_text(encoding="utf-8"))
+        try:
+            raw = json.loads(args.agreement_json.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            print(
+                json.dumps(
+                    {
+                        "allowed": False,
+                        "status": "BLOCKED",
+                        "reasons": [f"agreement JSON unreadable: {exc}"],
+                    },
+                    ensure_ascii=False,
+                    indent=2,
+                )
+            )
+            return 1
         artifact = raw if isinstance(raw, dict) else None
 
     result = evaluate_release_agreement_gate(

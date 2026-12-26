@@ -168,8 +168,13 @@ def split_conformal_quantile(calibration_scores: Sequence[float], alpha: float) 
     validated = sorted(
         _validate_unit_score(score, label="calibration_score") for score in calibration_scores
     )
+    from decimal import ROUND_CEILING, Decimal
+
     n = len(validated)
-    rank = math.ceil((n + 1) * (1.0 - alpha))
+    rank_dec = (Decimal(n + 1) * (Decimal("1") - Decimal(str(alpha)))).to_integral_value(
+        rounding=ROUND_CEILING
+    )
+    rank = int(rank_dec)
     if rank > n:
         return 1.0
     if rank <= 1:
@@ -306,7 +311,7 @@ def evaluate_conformal_abstention(
             )
             selective_error_rate = conformal_errors / len(accepted)
         else:
-            selective_error_rate = 0.0
+            selective_error_rate = None
 
         base_accepted = [idx for idx in range(n_eval) if idx not in baseline_abstained]
         if base_accepted:
@@ -315,8 +320,12 @@ def evaluate_conformal_abstention(
             )
             baseline_selective_error_rate = base_errors / len(base_accepted)
         else:
-            baseline_selective_error_rate = 0.0
-        delta_selective_error = selective_error_rate - baseline_selective_error_rate
+            baseline_selective_error_rate = None
+        delta_selective_error = (
+            None
+            if selective_error_rate is None or baseline_selective_error_rate is None
+            else selective_error_rate - baseline_selective_error_rate
+        )
 
     publishable = (
         corpus_kind == "customer_labeled"

@@ -1,5 +1,12 @@
 import type { CapabilityState, DivergenceRecord, ReportCapabilities } from "../lib/types";
-import { BLOCKING_STATES, capabilityRows, capabilityStatusPhrase, formatCapabilityLabel, formatCapabilityState } from "../lib/capability-copy";
+import {
+  BLOCKING_STATES,
+  capabilityRows,
+  capabilityStatusPhrase,
+  formatCapabilityLabel,
+  formatCapabilityReasonRu,
+  formatCapabilityState,
+} from "../lib/capability-copy";
 import { divergenceResolutionLabel } from "../lib/status-labels";
 import { UI_COPY } from "../lib/ui-copy";
 
@@ -79,7 +86,7 @@ export default function CapabilityHonestyPanel({
               <td>
                 {formatCapabilityState(row.status)}
               </td>
-              <td>{row.reason?.trim() ? row.reason : "—"}</td>
+              <td>{formatCapabilityReasonRu(row.reason)}</td>
             </tr>
           ))}
         </tbody>

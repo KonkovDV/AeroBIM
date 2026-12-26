@@ -28,7 +28,7 @@ def _artifact(
     return {
         "artifact_type": "adjudicator_agreement",
         "source_csv_sha256": _GOOD_SHA,
-        "confusion_matrix": {"TP/TP": 30, "FP/FP": 30},
+        "confusion_matrix": {"TP/TP": paired_items // 2, "FP/FP": paired_items - paired_items // 2},
         "adjudicator_count": adjudicator_count,
         "paired_items": paired_items,
         "cohens_kappa": kappa,
@@ -88,6 +88,19 @@ def test_require_customer_corpus_and_release_attestation_hook() -> None:
         assert isinstance(gate, dict)
         assert gate["status"] == "PASSED"
         assert isinstance(att["agreement_report_sha256"], str)
+
+
+def test_mismatched_confusion_matrix_sum_and_upper_bounds_blocked() -> None:
+    bad = _artifact(paired_items=60)
+    bad["confusion_matrix"] = {"TP/TP": 10, "FP/FP": 10}
+    res = evaluate_release_agreement_gate(bad)
+    assert res.allowed is False
+    assert any("confusion_matrix sum" in reason for reason in res.reasons)
+
+    over = _artifact(kappa=1.2)
+    res_over = evaluate_release_agreement_gate(over)
+    assert res_over.allowed is False
+    assert any("cohens_kappa" in reason for reason in res_over.reasons)
 
 
 def test_pillow_imagemath_never_imported_in_src() -> None:

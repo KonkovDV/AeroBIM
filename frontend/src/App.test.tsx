@@ -864,7 +864,7 @@ describe("App", () => {
     const lowChip = within(lowCard).getByTestId("confidence-honesty-chip");
     expect(lowChip.className).toContain("confidence-abstain");
     expect(lowChip.textContent).toMatch(/отказ \/ не проверено/);
-    expect(lowChip.getAttribute("title")).toMatch(/uncalibrated/i);
+    expect(lowChip.getAttribute("title")).toMatch(/не откалибровано/i);
     const highChip = within(highCard).getByTestId("confidence-honesty-chip");
     expect(highChip.className).toContain("confidence-high");
     expect(highChip.textContent).not.toMatch(/отказ/);

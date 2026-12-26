@@ -21,6 +21,16 @@ def compute_stable_finding_id(issue: ValidationIssue) -> str:
     """SHA-256 hex of structural finding identity (32 chars)."""
 
     category = issue.category.value if issue.category is not None else ""
+    zone = issue.problem_zone
+    zone_key = ""
+    if zone is not None:
+        zone_key = (
+            f"{zone.sheet_id or ''}:{zone.page_number or ''}:{zone.element_guid or ''}:"
+            f"{'' if zone.x is None else round(zone.x, 2)}:"
+            f"{'' if zone.y is None else round(zone.y, 2)}:"
+            f"{'' if zone.width is None else round(zone.width, 2)}:"
+            f"{'' if zone.height is None else round(zone.height, 2)}"
+        )
     parts = (
         issue.rule_id or "",
         issue.source_id or "",
@@ -32,6 +42,7 @@ def compute_stable_finding_id(issue: ValidationIssue) -> str:
         issue.expected_value or "",
         issue.observed_value or "",
         issue.conflict_kind.value if issue.conflict_kind is not None else "",
+        zone_key,
     )
     digest = hashlib.sha256("\x1f".join(parts).encode("utf-8")).hexdigest()
     return digest[:32]

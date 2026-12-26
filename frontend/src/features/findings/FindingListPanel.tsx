@@ -133,7 +133,7 @@ function IssueCard({
         {typeof issue.confidence === "number" ? (
           <span
             className={`confidence-pill confidence-${confidenceVisualClass(issue.confidence)}`}
-            title={`${honestyVisualLabel(confidenceVisualClass(issue.confidence))} · uncalibrated (fixture/open only)`}
+            title={`${honestyVisualLabel(confidenceVisualClass(issue.confidence))} · не откалибровано (учебный набор)`}
             data-testid="confidence-honesty-chip"
           >
             <span className="confidence-pattern" aria-hidden="true">

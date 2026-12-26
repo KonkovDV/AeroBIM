@@ -9,7 +9,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, Response
 
 from aerobim.core.di.tokens import Tokens
 from aerobim.domain.check_coverage import coverage_from_report, derive_report_scope
-from aerobim.domain.models import ReviewEvent, ValidationReport
+from aerobim.domain.models import ReviewEvent, ValidationIssue, ValidationReport
 from aerobim.domain.object_acl import AuthPrincipal
 from aerobim.domain.run_manifest import build_run_manifest
 from aerobim.domain.sarif_export import render_sarif_json
@@ -78,6 +78,7 @@ def _overlay_export_locale(
         remark["clause_cite"] = english.clause_cite
         remark["location_line"] = english.location_line
         remark["detail"] = english.detail
+        remark["body"] = english.body
         item["remark"] = remark
         item["remark_locale"] = "en_template"
     return data
@@ -222,12 +223,29 @@ def build_exports_router(ctx: ApiContext) -> APIRouter:
         chosen = _parse_export_locale(locale)
         events = ctx.review_events_snapshot(report_id)
         manifest = build_run_manifest(report, request_id=report.request_id)
+        text_translator = None
+        if chosen == "en":
+            from aerobim.infrastructure.adapters.template_remark_generator import (
+                TemplateRemarkGenerator,
+            )
+
+            en_gen = TemplateRemarkGenerator(locale="en")
+
+            def _translate_en(issue: ValidationIssue) -> str | None:
+                try:
+                    generated = en_gen.generate(issue)
+                    return generated.essence or generated.body
+                except ValueError:
+                    return None
+
+            text_translator = _translate_en
         sarif_text = render_sarif_json(
             report,
             review_events=events,
             locale=chosen,
             include_advisory=include_advisory,
             reproducibility_hash=manifest.reproducibility_hash,
+            text_translator=text_translator,
         )
         return Response(
             content=sarif_text.encode("utf-8"),
@@ -236,6 +254,50 @@ def build_exports_router(ctx: ApiContext) -> APIRouter:
                 "Content-Disposition": attachment_content_disposition(f"{report_id}.sarif.json")
             },
         )
+
+    @router.get("/v1/reports/{report_id}/export/ito")
+    def export_report_ito(
+        report_id: str,
+        principal: Annotated[AuthPrincipal, Depends(ctx.require_bearer_auth)],
+        export_format: str = Query("csv", alias="format"),
+        group_by: str | None = Query(None),
+        bom: bool = Query(True),
+    ) -> Response:
+        """Export deterministic Decimal Information Takeoff (ITO) from the report's IFC model."""
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+
+        from aerobim.domain.information_takeoff import render_ito_csv
+        from aerobim.tools.export_information_takeoff import run_ifc_information_takeoff
+
+        chosen_format = export_format.strip().lower()
+        if chosen_format not in {"csv", "json"}:
+            raise HTTPException(status_code=400, detail="format must be csv or json")
+        ctx.validate_report_id(report_id)
+        ctx.load_authorized_report(report_id, principal)
+        filename, source_payload = ctx.resolve_report_ifc_source(report_id, principal=principal)
+        dimensions = (
+            tuple(part.strip() for part in group_by.split(",") if part.strip())
+            if group_by
+            else None
+        )
+        if isinstance(source_payload, bytes):
+            with TemporaryDirectory(prefix="aerobim-ito-") as tmpdir:
+                tmp_ifc = Path(tmpdir) / (filename or f"{report_id}.ifc")
+                tmp_ifc.write_bytes(source_payload)
+                result = run_ifc_information_takeoff(tmp_ifc, group_by=dimensions)
+        else:
+            result = run_ifc_information_takeoff(Path(source_payload), group_by=dimensions)
+        if chosen_format == "csv":
+            csv_text = render_ito_csv(result, utf8_bom=bom)
+            return Response(
+                content=csv_text.encode("utf-8"),
+                media_type="text/csv; charset=utf-8",
+                headers={
+                    "Content-Disposition": attachment_content_disposition(f"{report_id}-ito.csv")
+                },
+            )
+        return JSONResponse(content=result.to_dict())
 
     @router.get("/v1/reports/{report_id}/export/bundle", response_model=None)
     def export_report_bundle(
@@ -257,12 +319,9 @@ def build_exports_router(ctx: ApiContext) -> APIRouter:
         chosen_version = _bcf_version(bcf_version)
         events = ctx.review_events_snapshot(report_id)
         json_body = JSONResponse(content=json_payload(report, events, chosen)).body
-        html = render_report_html(
-            report_id, document_payload(report, events, chosen), locale=chosen
-        )
-        pdf = render_report_pdf_bytes(
-            report_id, document_payload(report, events, chosen), locale=chosen
-        )
+        doc_data = document_payload(report, events, chosen)
+        html = render_report_html(report_id, doc_data, locale=chosen)
+        pdf = render_report_pdf_bytes(report_id, doc_data, locale=chosen)
         bundle_files: list[BundleFile] = [
             BundleFile(f"{report_id}.json", "application/json", bytes(json_body)),
             BundleFile(f"{report_id}.html", "text/html; charset=utf-8", html.encode("utf-8")),

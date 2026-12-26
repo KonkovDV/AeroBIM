@@ -487,7 +487,9 @@ def _md(value: object, limit: int = 220) -> str:
 
 
 def _cell(value: object, limit: int = 400) -> str:
-    return (_text(value, limit) or "").replace("\r", " ").replace("\n", " ")
+    from aerobim.domain.information_takeoff import neutralize_csv_cell
+
+    return neutralize_csv_cell((_text(value, limit) or "").replace("\r", " ").replace("\n", " "))
 
 
 def render_customer_review_markdown(pack: Mapping[str, Any]) -> str:

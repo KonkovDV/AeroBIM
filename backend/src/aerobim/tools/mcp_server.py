@@ -46,11 +46,26 @@ def _build_dispatcher(
         group_by: Sequence[str] | None,
         tracked_properties: Sequence[str] | None,
     ) -> InformationTakeoffResult:
+        from aerobim.core.security.path_jail import (
+            assert_path_under_tenant_prefix,
+            reject_symlinks,
+        )
+
         if report.ifc_path is None:
             raise FileNotFoundError("report has no associated IFC model path")
         resolved = report.ifc_path.resolve()
-        if not any(_is_within(resolved, root) for root in allowed_roots):
+        matched_root = next((root for root in allowed_roots if _is_within(resolved, root)), None)
+        if matched_root is None:
             raise PermissionError("report IFC path is outside allowed MCP directories")
+        reject_symlinks(report.ifc_path, base=matched_root)
+        if tenant_id and _is_within(resolved, settings.storage_dir.resolve()):
+            assert_path_under_tenant_prefix(
+                resolved,
+                base=settings.storage_dir.resolve(),
+                tenant_id=tenant_id,
+            )
+        if resolved.stat().st_size > settings.max_ifc_bytes:
+            raise ValueError(f"IFC exceeds configured limit ({settings.max_ifc_bytes} bytes)")
         return run_ifc_information_takeoff(
             resolved,
             group_by=group_by,
@@ -63,6 +78,7 @@ def _build_dispatcher(
         load_review_events=(review_store.list_for_report if review_store is not None else None),
         run_takeoff=_run_takeoff,
         bound_tenant_id=tenant_id,
+        enforce_object_acl=settings.enforce_object_acl,
     )
 
 

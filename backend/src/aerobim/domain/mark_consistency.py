@@ -227,12 +227,14 @@ def tolerance_of(fact: TableFact) -> float:
 
 
 def _fits(fact: TableFact, value: _Value) -> bool:
+    from aerobim.domain.quantity import within_epsilon
+
     allowed = tolerance_of(fact)
-    if abs(fact.value - value.number) <= allowed:
+    if within_epsilon(fact.value, value.number, allowed):
         return True
     # A schedule may state the masonry alone, while the model has plaster on it.
     return fact.quantity is TableQuantity.THICKNESS and all(
-        any(abs(fact.value - part) <= allowed for part in layer_sums(element.layers_m))
+        any(within_epsilon(fact.value, part, allowed) for part in layer_sums(element.layers_m))
         for element in value.elements
     )
 
@@ -274,7 +276,7 @@ def _conflict(fact: TableFact, values: Sequence[_Value]) -> ValidationIssue:
         tail.append("Проверьте, что ведомость относится ко всей модели, а не к одному этажу.")
     elif fact.quantity is TableQuantity.AREA:
         difference = abs(fact.value - values[0].number)
-        if difference / values[0].number <= _SMALL_AREA_SHARE:
+        if values[0].number > 0 and difference / values[0].number <= _SMALL_AREA_SHARE:
             severity = Severity.WARNING
         tail.append(f"Разница {shown_value(fact.quantity, difference)}.")
     else:
@@ -514,6 +516,7 @@ def _absent(document: str, facts: Sequence[TableFact], *, none_found: bool) -> V
         "Их значения не сверены.",
         advice,
         zone=facts[0].zone,
+        property_name="missing_in_model",
     )
 
 
@@ -525,6 +528,7 @@ def _without_value(document: str, facts: Sequence[TableFact]) -> ValidationIssue
         f"В модели нет {what} {_listed(facts)}.",
         f"Значения из документа «{document}» с ней не сверены.",
         zone=facts[0].zone,
+        property_name="missing_value_in_model",
     )
 
 
@@ -543,12 +547,14 @@ def _note(
     zone: ProblemZone | None = None,
     rule_id: str = RULE_NOT_CHECKED,
     severity: Severity = Severity.WARNING,
+    property_name: str | None = None,
 ) -> ValidationIssue:
     return ValidationIssue(
         rule_id=rule_id,
         severity=severity,
         message=_sentences(*sentences),
         category=FindingCategory.CROSS_DOCUMENT,
+        property_name=property_name,
         problem_zone=zone,
         source_id=document,
         evidence_refs=(f"document:{document}#tables",),

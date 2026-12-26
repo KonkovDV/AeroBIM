@@ -173,9 +173,9 @@ def collect_agr_tep_xml_issues(
             ),
         )
     try:
-        from defusedxml import ElementTree
+        from aerobim.core.security.xml_limits import safe_parse
 
-        root = ElementTree.parse(xml_path).getroot()
+        root = safe_parse(xml_path).getroot()
     except Exception as exc:
         return (
             _issue(

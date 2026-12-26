@@ -14,6 +14,8 @@ export const CAPABILITY_ORDER: Array<keyof ReportCapabilities> = [
   "mep_system_clash",
   "calculation_match",
   "calculation_correctness",
+  "quantity",
+  "office_ingest",
   "package_completeness",
   "llm_advisory",
   "extraction_integrity",
@@ -36,11 +38,45 @@ const LABEL_RU: Record<string, string> = {
   mep_system_clash: "коллизии инженерных сетей",
   calculation_match: "сверка расчёта",
   calculation_correctness: "пересчёт расчёта",
+  quantity: "сверка объёмов и марок",
+  office_ingest: "чтение документов",
   package_completeness: "комплектность",
   llm_advisory: "советующий ИИ",
   extraction_integrity: "целостность извлечения",
   qualified_signature: "квалифицированная подпись",
 };
+
+const REASON_RU_PREFIXES: readonly [string, string][] = [
+  ["IDS validation not requested", "файл IDS не приложен"],
+  ["ifc_path omitted", "модель не приложена"],
+  ["IfcClash unavailable", "на этом сервере не установлен модуль проверки коллизий"],
+  ["clash detector not configured", "на этом сервере не установлен модуль проверки коллизий"],
+  ["norm rule packs not requested", "набор нормативных правил не приложен"],
+  ["PD/RD section pairing not requested", "сшивка ПД/РД не запрашивалась"],
+  ["package completeness not requested", "опись комплекта не приложена"],
+  ["numeric calculation match not evaluated", "расчёт с заявленными значениями не приложен"],
+  ["quantity consistency not evaluated", "в документах нет размеров, площадей и количества"],
+  ["no raster drawing sources", "листы чертежей не приложены"],
+  ["raster drawing analysis produced zero annotations", "надписей на листах не найдено"],
+  ["no IFC property requirements", "правил для свойств модели не задано"],
+  ["no PDF drawing sources", "листы PDF не приложены"],
+  ["SPF FILE_SCHEMA pre-gate only", "проверен заголовок файла, полная схема не проверялась"],
+  ["IFC unit scale not probed", "масштаб единиц не проверялся"],
+  ["llm advisory", "отключён, на итог не влияет"],
+  ["MS Office ingest not evaluated", "файлов Word и Excel в комплекте нет"],
+  ["native DWG parser is not implemented", "нативный разбор DWG не реализован"],
+];
+
+export function formatCapabilityReasonRu(reason?: string | null): string {
+  const raw = reason?.trim();
+  if (!raw) return "—";
+  for (const [prefix, translated] of REASON_RU_PREFIXES) {
+    if (raw.startsWith(prefix)) {
+      return translated;
+    }
+  }
+  return raw;
+}
 
 export type CapabilityRow = {
   key: string;
@@ -98,7 +134,7 @@ export const RUN_ENGINE_GROUPS: Array<{
 }> = [
   { id: "model", title: "модель", keys: ["ifc_schema", "ifc_validation", "unit_scale"] },
   { id: "rules", title: "правила", keys: ["ids", "norm_rule_packs", "clash"] },
-  { id: "docs", title: "документы", keys: ["raster", "section_pairing", "calculation_match"] },
+  { id: "docs", title: "документы", keys: ["raster", "office_ingest", "section_pairing", "calculation_match", "quantity"] },
   { id: "report", title: "отчёт", keys: ["package_completeness", "extraction_integrity"] },
 ];
 

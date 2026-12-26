@@ -447,20 +447,11 @@ export class IfcSceneController {
   };
 
   private startRenderLoop(): void {
-    if (this.reducedMotion) {
-      this.controls.addEventListener("change", this.renderOnce);
-      this.renderOnce();
-      return;
-    }
-    if (this.animationHandle !== null) {
-      return;
-    }
-    const render = () => {
-      this.controls.update();
-      this.renderer.render(this.scene, this.camera);
-      this.animationHandle = window.requestAnimationFrame(render);
-    };
-    render();
+    // Render on demand (camera controls change, resize, model/selection updates)
+    // to avoid continuous 60 FPS GPU burn when the model view is idle or hidden.
+    this.controls.removeEventListener("change", this.renderOnce);
+    this.controls.addEventListener("change", this.renderOnce);
+    this.renderOnce();
   }
 
   private stopRenderLoop(): void {

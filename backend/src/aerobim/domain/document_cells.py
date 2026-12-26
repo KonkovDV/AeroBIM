@@ -131,6 +131,8 @@ def cells_from_text(text: str) -> tuple[TextCell, ...]:
 def cells_from_delimited_text(text: str) -> tuple[TextCell, ...]:
     """The grid of a CSV or TSV file. Excel in Russian writes «;» between the columns."""
 
+    import io
+
     lines = [line for line in text.splitlines() if line.strip()]
     counts = {mark: sum(mark in line for line in lines) for mark in _DELIMITERS}
     delimiter = max(_DELIMITERS, key=lambda mark: counts[mark])
@@ -146,7 +148,9 @@ def cells_from_delimited_text(text: str) -> tuple[TextCell, ...]:
             place=f"строка {row}, столбец {column}",
             column=column,
         )
-        for row, values in enumerate(csv.reader(text.splitlines(), delimiter=delimiter), start=1)
+        for row, values in enumerate(
+            csv.reader(io.StringIO(text, newline=""), delimiter=delimiter), start=1
+        )
         for column, value in enumerate(values, start=1)
         if value.strip()
     )

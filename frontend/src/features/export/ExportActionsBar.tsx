@@ -11,16 +11,17 @@ export type ExportActionsBarProps = {
   showLimits?: boolean;
 };
 
-type ExportRequest = { format: ExportFormat; bcfVersion?: "2.1" | "3.0" };
+type ExportRequest = { format: ExportFormat; bcfVersion?: "2.1" | "3.0"; includeSarif?: boolean };
 type LabelledExportRequest = ExportRequest & { label: string };
 
 const EXPORT_ACTIONS: readonly LabelledExportRequest[] = [
   { format: "html", label: "HTML" },
   { format: "json", label: "JSON" },
   { format: "sarif", label: "SARIF" },
+  { format: "ito", label: "ITO" },
   { format: "bcf", label: "BCF" },
   { format: "bcf", bcfVersion: "3.0", label: "BCF 3.0" },
-  { format: "bundle", label: UI_COPY.exportBundle },
+  { format: "bundle", includeSarif: true, label: UI_COPY.exportBundle },
 ];
 
 /**
@@ -52,7 +53,10 @@ export default function ExportActionsBar({
     setPendingKey(actionKey(action));
     setErrorKind(null);
     try {
-      await downloadExport(reportId, action.format, { bcfVersion: action.bcfVersion });
+      await downloadExport(reportId, action.format, {
+        bcfVersion: action.bcfVersion,
+        includeSarif: action.includeSarif,
+      });
     } catch (err: unknown) {
       setErrorKind(classifyRequestFailure(err));
     } finally {

@@ -376,9 +376,9 @@ def collect_egrz_xml_validate_issues(
 
 def _parse_root(xml_path: Path) -> str | None:
     try:
-        from defusedxml import ElementTree
+        from aerobim.core.security.xml_limits import safe_parse
 
-        root = ElementTree.parse(xml_path).getroot()
+        root = safe_parse(xml_path).getroot()
     except Exception:
         return None
     if root is None:
@@ -438,13 +438,13 @@ def _load_xmlschema11(xmlschema: Any, xsd_path: Path) -> Any:
     if cached is not None:
         return cached
     try:
-        schema = xmlschema.XMLSchema11(str(xsd_path))
+        schema = xmlschema.XMLSchema11(str(xsd_path), allow="local")
     except Exception:
         raw = xsd_path.read_text(encoding="utf-8")
         sanitized = strip_documentation_xml_ids(raw)
         if sanitized == raw:
             raise
-        schema = xmlschema.XMLSchema11(sanitized)
+        schema = xmlschema.XMLSchema11(sanitized, allow="local")
     _SCHEMA_CACHE[key] = schema
     return schema
 

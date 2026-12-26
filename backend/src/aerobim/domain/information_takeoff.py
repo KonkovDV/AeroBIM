@@ -253,10 +253,21 @@ def _summarize_completeness(
     return tuple(rows)
 
 
-def _neutralize_csv_cell(value: str) -> str:
+def neutralize_csv_cell(value: str) -> str:
+    """Prefix spreadsheet formula triggers (including after leading whitespace/newlines)."""
+
+    if not value:
+        return value
     if value.startswith(_CSV_FORMULA_PREFIXES):
         return "'" + value
+    stripped = value.lstrip(" \t\r\n")
+    if stripped and stripped.startswith(_CSV_FORMULA_PREFIXES):
+        return "'" + value
     return value
+
+
+def _neutralize_csv_cell(value: str) -> str:
+    return neutralize_csv_cell(value)
 
 
 def build_information_takeoff(
@@ -339,10 +350,12 @@ def build_information_takeoff(
     )
 
 
-def render_ito_csv(result: InformationTakeoffResult) -> str:
+def render_ito_csv(result: InformationTakeoffResult, *, utf8_bom: bool = False) -> str:
     """Render an ITO matrix as RFC 4180 CSV with formula-injection neutralization."""
 
     buffer = io.StringIO()
+    if utf8_bom:
+        buffer.write("\ufeff")
     writer = csv.writer(buffer, lineterminator="\n")
     headers = [
         *result.group_by,

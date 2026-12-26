@@ -47,6 +47,7 @@ _PARTITION = re.compile(r"перегород|partition")
 _FINISH = re.compile(
     r"отделк|штукатурк|облицовк|утеплител|стяжк|(?<![а-я])пол(?:ы|а)?(?![а-я])|plaster|finish"
 )
+_PRIMARY_STRUCTURE = re.compile(r"\bстен|\bперекрыт|\bплит|\bwall|\bslab")
 _NOT_FLOORS = frozenset({"ROOF", "LANDING", "BASESLAB", "PAVING", "SIDEWALK", "WEARING"})
 
 
@@ -76,8 +77,28 @@ def set_aside(element: ModelElement, subject: ClauseSubject) -> bool:
 
     if element.kind not in (ElementKind.WALL, ElementKind.SLAB):
         return False
-    if _FINISH.search(element.traits.words):
-        return True
+    words = element.traits.words
+    if _FINISH.search(words):
+        # Primary structural/envelope elements often carry «с утеплителем», «с облицовкой»,
+        # or «перекрытия пола» in their name; never silently drop them from checks.
+        is_cladding = element.traits.predefined == "CLADDING"
+        primary_carrier = (
+            not is_cladding
+            and (
+                element.traits.load_bearing is True
+                or element.traits.external is True
+                or bool(_PRIMARY_STRUCTURE.search(words))
+            )
+            and (
+                "с утеплител" in words
+                or "с облицовк" in words
+                or "перекрыт" in words
+                or "плит" in words
+                or "наружн" in words
+            )
+        )
+        if not primary_carrier:
+            return True
     meant = subject.traits & {Trait.PARTITION, Trait.INTERNAL}
     return element.kind is ElementKind.WALL and not meant and bool(_is_partition(element))
 
@@ -153,20 +174,34 @@ def verdict_of(element: ModelElement, clause: RequirementClause) -> Verdict:
 
 
 def number_verdict(value: float, clause: RequirementClause) -> Verdict:
+    import math
+    from decimal import Decimal
+
+    from aerobim.domain.quantity import measured_delta, within_epsilon
+
+    if not math.isfinite(value):
+        return Verdict.BREAKS
     need = clause.number or 0.0
+    if not math.isfinite(need):
+        return Verdict.BREAKS
     allowed = _TOLERANCE.get(clause.quantity, _LENGTH_TOLERANCE) + _EPSILON
+    delta = measured_delta(value, need)
+    if delta is None:
+        return Verdict.BREAKS
     if clause.operator is ComparisonOperator.GREATER_OR_EQUAL:
-        return Verdict.MEETS if value >= need - allowed else Verdict.BREAKS
+        return Verdict.MEETS if delta >= -Decimal(str(allowed)) else Verdict.BREAKS
     if clause.operator is ComparisonOperator.LESS_OR_EQUAL:
-        return Verdict.MEETS if value <= need + allowed else Verdict.BREAKS
-    if abs(value - need) <= allowed:
+        return Verdict.MEETS if delta <= Decimal(str(allowed)) else Verdict.BREAKS
+    if within_epsilon(value, need, allowed):
         return Verdict.MEETS
-    small = clause.quantity is ClauseQuantity.AREA and abs(value - need) <= need * _SMALL_AREA_SHARE
+    small = clause.quantity is ClauseQuantity.AREA and abs(delta) <= Decimal(
+        str(need * _SMALL_AREA_SHARE)
+    )
     if small:
         return Verdict.QUESTION
     # «Толщина стены СТ-1 — 250 мм» is exact. «Высота помещений 3 м» allows more.
     exact = bool(clause.subject.marks) and clause.quantity not in GRADES
-    return Verdict.BREAKS if value < need or exact else Verdict.QUESTION
+    return Verdict.BREAKS if delta < 0 or exact else Verdict.QUESTION
 
 
 def _layered_verdict(total: float, layers: Sequence[float], clause: RequirementClause) -> Verdict:
@@ -212,7 +247,13 @@ def value_of(element: ModelElement, quantity: ClauseQuantity) -> float | None:
         return traits.width.value if traits.width else None
     if quantity is ClauseQuantity.CONCRETE_CLASS:
         return parse_concrete_class(traits.concrete)
-    return 1.0 / traits.transmittance if traits.transmittance else None
+    import math
+
+    u_val = traits.transmittance
+    if u_val is None or not math.isfinite(u_val) or u_val <= 0:
+        return None
+    resistance = 1.0 / u_val
+    return resistance if math.isfinite(resistance) else None
 
 
 def source_of(element: ModelElement, clause: RequirementClause) -> str:
