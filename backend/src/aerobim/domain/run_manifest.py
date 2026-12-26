@@ -61,6 +61,24 @@ CAPABILITY_ABSENT = "absent"
 CAPABILITY_TABLE_KEY = "capabilities"
 
 
+def _canonical_source_id(raw: object) -> str:
+    """Return host-independent logical source id for cross-OS reproducibility."""
+
+    text = str(raw or "").strip()
+    if not text:
+        return ""
+    if "\\" in text or "/" in text:
+        from pathlib import PurePosixPath, PureWindowsPath
+
+        name = (
+            PureWindowsPath(text).name
+            if "\\" in text or (len(text) >= 2 and text[1] == ":")
+            else PurePosixPath(text).name
+        )
+        return name.strip() or text
+    return text
+
+
 def engine_signature(report: _ReportLike) -> tuple[tuple[str, ...], ...]:
     """Deterministic findings only: what failed, where, and how it reads.
 
@@ -81,7 +99,7 @@ def engine_signature(report: _ReportLike) -> tuple[tuple[str, ...], ...]:
                 str(getattr(issue, "rule_id", "") or ""),
                 severity_value,
                 category_value,
-                str(getattr(issue, "source_id", "") or ""),
+                _canonical_source_id(getattr(issue, "source_id", "")),
                 str(getattr(issue, "target_ref", "") or ""),
                 str(getattr(issue, "element_guid", "") or ""),
                 str(getattr(issue, "property_set", "") or ""),
