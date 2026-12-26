@@ -14,7 +14,7 @@
     {
       "name": "pymupdf",
       "scope": "extra:pdf-agpl",
-      "installed_version": "1.28.0",
+      "installed_version": "2.3",
       "license_metadata": "Dual Licensed - GNU AFFERO GPL 3.0 or Artifex Commercial License",
       "spdx_guess": "AGPL-3.0-only OR LicenseRef-Artifex-Commercial",
       "risk_class": "strong_copyleft_or_commercial",
@@ -22,13 +22,13 @@
       "legal_review_required": true,
       "usage": "optional pdf-agpl only (legacy tools / fixture generators); NOT in production runtime lock after LIC-001 Option B",
       "mitigation_options": "do not install pdf-agpl in production; prefer pdfium/pdfminer core path",
-      "lock_version": "1.28.0",
+      "lock_version": "2.3",
       "verification_note": "Owner selected Option B 2026-07-31: core PDF migrated off PyMuPDF"
     },
     {
       "name": "pypdfium2",
       "scope": "core",
-      "installed_version": "5.14.0",
+      "installed_version": "5.16.1",
       "license_metadata": "Apache-2.0 OR BSD-3-Clause (plus PDFium dependency licenses shipped in wheel)",
       "spdx_guess": "Apache-2.0 OR BSD-3-Clause",
       "risk_class": "permissive",
@@ -36,7 +36,7 @@
       "legal_review_required": false,
       "usage": "core PDF render/crop (LIC-001 Option B)",
       "mitigation_options": "",
-      "lock_version": "5.14.0",
+      "lock_version": "5.16.1",
       "verification_note": "PyPI / upstream README 2026-07-31"
     },
     {
@@ -68,7 +68,7 @@
     {
       "name": "reportlab",
       "scope": "core",
-      "installed_version": "4.5.1",
+      "installed_version": "5.2.0",
       "license_metadata": "BSD-3-Clause",
       "spdx_guess": "BSD-3-Clause",
       "risk_class": "permissive",
@@ -76,7 +76,7 @@
       "legal_review_required": false,
       "usage": "report PDF export with vendored OFL Liberation Sans (Cyrillic); not PyMuPDF",
       "mitigation_options": "",
-      "lock_version": "4.5.1",
+      "lock_version": "5.2.0",
       "verification_note": "PyPI / BSD-3-Clause; hashed lock 2026-09-07 after uv pip compile"
     },
     {
@@ -108,7 +108,7 @@
     {
       "name": "fastapi",
       "scope": "core",
-      "installed_version": "0.140.8",
+      "installed_version": "0.168.5",
       "license_metadata": "MIT",
       "spdx_guess": "MIT",
       "risk_class": "permissive",
@@ -116,12 +116,12 @@
       "legal_review_required": false,
       "usage": "HTTP API",
       "mitigation_options": "",
-      "lock_version": "0.140.8"
+      "lock_version": "0.168.5"
     },
     {
       "name": "starlette",
       "scope": "core",
-      "installed_version": "1.10.0",
+      "installed_version": "1.11.2",
       "license_metadata": "BSD-3-Clause",
       "spdx_guess": "BSD-3-Clause",
       "risk_class": "permissive",
@@ -129,12 +129,12 @@
       "legal_review_required": false,
       "usage": "ASGI",
       "mitigation_options": "",
-      "lock_version": "1.10.0"
+      "lock_version": "1.11.2"
     },
     {
       "name": "uvicorn",
       "scope": "core",
-      "installed_version": "0.54.0",
+      "installed_version": "0.58.0",
       "license_metadata": "BSD-3-Clause",
       "spdx_guess": "BSD-3-Clause",
       "risk_class": "permissive",
@@ -142,12 +142,12 @@
       "legal_review_required": false,
       "usage": "server",
       "mitigation_options": "",
-      "lock_version": "0.54.0"
+      "lock_version": "0.58.0"
     },
     {
       "name": "pydantic",
       "scope": "core-transitive",
-      "installed_version": "2.13.4",
+      "installed_version": "2.14.4",
       "license_metadata": "MIT",
       "spdx_guess": "MIT",
       "risk_class": "permissive",
@@ -155,7 +155,7 @@
       "legal_review_required": false,
       "usage": "schemas",
       "mitigation_options": "",
-      "lock_version": "2.13.4"
+      "lock_version": "2.14.4"
     },
     {
       "name": "defusedxml",
@@ -173,7 +173,7 @@
     {
       "name": "python-multipart",
       "scope": "core",
-      "installed_version": "0.0.32",
+      "installed_version": "0.0.37",
       "license_metadata": "Apache-2.0",
       "spdx_guess": "Apache-2.0",
       "risk_class": "permissive",
@@ -181,12 +181,12 @@
       "legal_review_required": false,
       "usage": "uploads",
       "mitigation_options": "",
-      "lock_version": "0.0.32"
+      "lock_version": "0.0.37"
     },
     {
       "name": "rapidocr",
       "scope": "extra:raster",
-      "installed_version": "3.9.2",
+      "installed_version": "3.10.1",
       "license_metadata": "Apache-2.0 (upstream declaration)",
       "spdx_guess": "Apache-2.0",
       "risk_class": "permissive",
@@ -194,12 +194,12 @@
       "legal_review_required": false,
       "usage": "optional OCR",
       "mitigation_options": "",
-      "lock_version": "3.9.2"
+      "lock_version": "3.10.1"
     },
     {
       "name": "onnxruntime",
       "scope": "extra:raster",
-      "installed_version": "1.28.0",
+      "installed_version": "1.32.0",
       "license_metadata": "MIT (upstream declaration)",
       "spdx_guess": "MIT",
       "risk_class": "permissive",
@@ -207,7 +207,7 @@
       "legal_review_required": false,
       "usage": "optional OCR runtime",
       "mitigation_options": "",
-      "lock_version": "1.28.0"
+      "lock_version": "1.32.0"
     },
     {
       "name": "ifcclash",

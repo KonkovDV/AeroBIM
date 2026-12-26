@@ -33,7 +33,7 @@ dependencies = [
   "defusedxml>=0.7.1",
   "python-docx>=1.1,<2.0",
   "openpyxl>=3.1,<4.0",
-  "reportlab>=4.2,<5.0",
+  "reportlab>=4.2,<6.0",
 ]
 
 [project.urls]
@@ -94,7 +94,7 @@ vision = [
 pdf-agpl = [
   # Optional AGPL/Artifex dual path for legacy tools / fixture generators only.
   # Not required for the production PDF pipeline (LIC-001 Option B).
-  "pymupdf>=1.27,<2.0",
+  "pymupdf>=1.27,<3.0",
 ]
 enterprise = [
   "boto3>=1.42,<2.0",
