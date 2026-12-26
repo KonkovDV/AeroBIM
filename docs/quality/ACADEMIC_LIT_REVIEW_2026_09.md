@@ -1,4 +1,3 @@
-<!-- claims-lint: allow-file reason="Academic lit radar; third-party F1/mandate figures as their claims; not AeroBIM accuracy; NO_GO" -->
 ---
 title: "Academic Literature Review & World-Practice Radar — September 2026"
 status: active
@@ -14,7 +13,7 @@ claim_boundary: >
 
 # Академический обзор: related-work, мировые практики, кейсы — сентябрь 2026
 
-Jury/preprint extract (tracked): [`../RELATED_WORK_PREPRINT_2026_09.md`](../RELATED_WORK_PREPRINT_2026_09.md).
+Preprint extract (tracked): [`../RELATED_WORK_PREPRINT_2026_09.md`](../RELATED_WORK_PREPRINT_2026_09.md).
 Этот файл — рабочий радар с журналом сверки. Не закрывает RT.
 
 **Сверка веба:** 02.09.2026. Непроверенное — `UNVERIFIED`. Счётчики цитирований из черновика («×29», «×71», «×6») **сняты**: живой Scholar/Crossref на эту дату их не подтвердил.
@@ -41,7 +40,7 @@ Jury/preprint extract (tracked): [`../RELATED_WORK_PREPRINT_2026_09.md`](../RELA
 | Zhang et al. (Buildings HITL) | VERIFIED 02.09 Crossref | *Human-in-the-Loop Semantic Rule Base Generation…*; Buildings **16**(4) 719; DOI `10.3390/buildings16040719`. Их 95.8 % / −90 % часов — **их** eval, не AeroBIM. |
 | SNOWTEC (Hettiarachchi et al.) | VERIFIED 02.09 Crossref | *SNOWTEC: Synthetic Natural language Oversampling…*; MLWA **24** art. **100911** (июнь 2026); DOI `10.1016/j.mlwa.2026.100911`. |
 
-**Новые строки (≤6 мес, VERIFIED Crossref 02.09.2026):** Dias AuC 107043; Perov ICDMW; Wang JCEM; Zhang et al. Buildings 16(4) 719; SNOWTEC MLWA 100911; Ishigaki-IDS модель arXiv:[2606.08545](https://arxiv.org/abs/2606.08545). Не закрывают окна новизны. Журнал ссылок: [`LINK_FACTCHECK_2026_09.md`](LINK_FACTCHECK_2026_09.md).
+**Новые строки (≤6 мес, VERIFIED Crossref 02.09.2026):** Dias AuC 107043; Perov ICDMW; Wang JCEM; Zhang et al. Buildings 16(4) 719; SNOWTEC MLWA 100911; Ishigaki-IDS модель arXiv:[2606.08545](https://arxiv.org/abs/2606.08545). Не закрывают окна новизны. Журнал ссылок: `LINK_FACTCHECK_2026_09.md`.
 
 ## 1. Related-work матрица (для preprint)
 
@@ -65,13 +64,13 @@ Jury/preprint extract (tracked): [`../RELATED_WORK_PREPRINT_2026_09.md`](../RELA
 
 ### Формулируемый вклад (draft)
 
-Не произносить жюри слово «первый в мире». Черновик для preprint (EN ниже). После adjudication n≥30 на независимом корпусе заменить «доказуема на уровне кода» на «доказуема на уровне кода **и** измерена на названном корпусе (Wilson CI)».
+Не использовать формулировку «первый в мире». Черновик для preprint (EN ниже). После adjudication n≥30 на независимом корпусе заменить «доказуема на уровне кода» на «доказуема на уровне кода **и** измерена на названном корпусе (Wilson CI)».
 
 **RU:** open-source acceptance gate для IFC-комплекта, в котором (а) нейтральность вердикта к LLM доказуема кодом (писатели ERROR + DeterminismGate + тесты; ADR-001), (б) каждое замечание — доказательный объект (provenance / expected / observed / evidence-refs + claim-метка), (в) fail-closed распространён на дрейф форматов внешних движков (SKIPPED→ERROR, статус-энумы, ε-гарды), (г) воспроизводимость — reproducibility-hash с origin-фильтром advisory. Это **не** точность на комплекте заказчика и **не** закрытие RT-001/002/003.
 
 **EN (preprint skeleton):** We describe an open-source IFC-pack acceptance gate in which (i) LLM/VLM outputs are excluded from `summary.passed` by construction, (ii) each finding is an evidence object, (iii) external engine format drift fail-closes rather than silently passing, and (iv) advisory traces are origin-filtered under a reproducibility hash. Partner-pack accuracy remains unmeasured (`NO_GO`).
 
-### Три тезиса для жюри (с цитатами)
+### Три ключевых тезиса (с цитатами)
 
 1. **Контраст вердикта.** Поле 2026 ставит LLM на маршрут проверки ([Iversen & Huang, AuC 182](https://www.sciencedirect.com/science/article/pii/S0926580525007472) — интерпретация → выбор tool → исполнение → отчёт; [Fuchs et al., EC3](https://mediatum.ub.tum.de/doc/1854862) — генерация reusable checking-функций). AeroBIM оставляет LLM advisory-only: `summary.passed` пишет детерминированный контур (ADR-001). Гибрид для заказчика канала/экспертизы: черновик замечания и IDS — да; выбор tool и generated checker на Shared-gate — нет, пока нет journal + hashed/`approval_ref` pack. Не говорить «мы лучше Iversen». Их F1 — не наша цифра. Они закрывают оцифровку нормы моделью; мы — кто имеет право сказать pass.
 2. **Мандат уже есть — скоуп честно.** Сингапур: CORENET X обязателен с 01.10.2025 для новых проектов GFA ≥ 30 000 м²; **с 01.10.2026 — для новых GFA ≥ 5 000 м²**, ниже порога — добровольно ([URA/BCA circular 23.07.2026, dc26-08](https://www.ura.gov.sg/guidelines/circulars/dc26-08/)). Это **не** «все проекты». Питч заказчику канала: прицеливаться в контур экспертизы, не в ручную замену эксперта.
@@ -108,6 +107,6 @@ Jury/preprint extract (tracked): [`../RELATED_WORK_PREPRINT_2026_09.md`](../RELA
 2. Related-work preprint — девять исходных позиций сверены; Springer ML переклассифицирован; Fuchs = EC3, не тезис; Ishigaki smoke EXECUTED.
 3. Кейс-слайд — CORENET **исправлен** (не «все проекты»). CBIMS 20k — UNVERIFIED.
 4. Вклад draft — без «первый в мире»; n≥30 по-прежнему впереди (`t_manual_s` лабораторного журнала пуст).
-5. Фактчек ссылок 02.09.2026 — [`LINK_FACTCHECK_2026_09.md`](LINK_FACTCHECK_2026_09.md); снимок, не точность продукта.
+5. Фактчек ссылок 02.09.2026 — `LINK_FACTCHECK_2026_09.md`; снимок, не точность продукта.
 6. AI-trace 02.09.2026 — операторский промт не входит в публичное дерево.
 7. E-process — CLI fixture-monitor, не job GitHub Actions; arXiv 2501.03982 в docstring модуля, не в `CITATION.bib`. Порог VLM — [`../evidence/VLM_CONFIDENCE_TUNING_PROTOCOL_2026_09.md`](../evidence/VLM_CONFIDENCE_TUNING_PROTOCOL_2026_09.md) (не interim 0.60).

@@ -1,4 +1,3 @@
-<!-- claims-lint: allow-file reason="ADR-001 verdict ownership; Iversen/Fuchs contrast as non-claim; NO_GO" -->
 ---
 title: "ADR-001 — кто пишет summary.passed"
 status: accepted
@@ -46,6 +45,6 @@ Iversen & Huang (AuC 182, 2026) ставят модель на маршрут п
 
 - `passed` по-прежнему пишет `EvidenceAssembler`.
 - На профилях пилота и production пропущенная обязательная проверка (коллизии, MEP, `unit_scale`, количество из расчёта) роняет комплект.
-- Карточка для жюри ([`docs/docs.md`](../docs.md)) и Claims Lock остаются в ладу с этим решением.
+- Техническое описание ([`docs/docs.md`](../docs.md)) и граница заявлений ([`docs/pilot-claim-boundary-2026.md`](../pilot-claim-boundary-2026.md)) согласованы с этим решением.
 - Выходы модели во входы приёмки не кладём.
 - Сгенерированные IDS и функции на маршрут вердикта не вешаем, пока нет журнала и хеша пакета.

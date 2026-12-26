@@ -1,4 +1,3 @@
-<!-- claims-lint: allow-file reason="Preprint related-work and third-party world-precedent citations; not AeroBIM volume or product accuracy; NO_GO" -->
 ---
 title: "Related work for preprint — September 2026"
 date: "2026-09-02"
@@ -18,7 +17,7 @@ claim_boundary: >
 # Related-work (preprint) — сентябрь 2026
 
 Цитаты для обзора. Не закрывают RT-001/002/003. Чужие объёмы и F1 не переносить.
-Полный журнал сверки 02.09.2026: [`quality/ACADEMIC_LIT_REVIEW_2026_09.md`](quality/ACADEMIC_LIT_REVIEW_2026_09.md). Снимок ссылок: [`quality/LINK_FACTCHECK_2026_09.md`](quality/LINK_FACTCHECK_2026_09.md).
+Полный журнал сверки 02.09.2026: [`quality/ACADEMIC_LIT_REVIEW_2026_09.md`](quality/ACADEMIC_LIT_REVIEW_2026_09.md). Снимок ссылок: `quality/LINK_FACTCHECK_2026_09.md`.
 
 ## Ближайший prior art (контраст вердикта)
 

@@ -1,4 +1,3 @@
-<!-- claims-lint: allow-file reason="Measurement evidence citing forbidden accuracy phrases only as non-claims / protocol boundary" -->
 ---
 title: "Clash measurement slice — fixture measured (2026-08-11)"
 status: active
@@ -61,4 +60,4 @@ Customer / pilot IFC with real solids for n≈50 dual-blind labels is still requ
 ## Matrix wording
 
 `precision=1.0 recall=1.0 n=6 (AABB extents, fixture_only; not customer; not TZ >90%)`  
-and run `python scripts/lint_claims.py --matrix-guard`.
+and run `python scripts/check_repo_hygiene.py`.

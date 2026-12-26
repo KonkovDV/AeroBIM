@@ -1,4 +1,3 @@
-<!-- claims-lint: allow-file reason="Claims-boundary doc citing forbidden phrases as non-claims per pilot-claim-boundary / Claims Lock (WP-A5)" -->
 ---
 title: "Pilot threat model (the appointing party) — 2026-07"
 status: active

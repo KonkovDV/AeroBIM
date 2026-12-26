@@ -1,4 +1,3 @@
-<!-- claims-lint: allow-file reason="Open IFC stress; GNI student models are not product accuracy" -->
 ---
 title: "Open IFC header stress"
 date: 2026-08-13

@@ -1,4 +1,3 @@
-<!-- claims-lint: allow-file reason="Validation layers: bSI file vs IDS vs engine; compatibility is not replacement; NO_GO" -->
 ---
 title: "Validation layers — bSI file vs IDS vs engine"
 date: "2026-08-28"

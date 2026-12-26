@@ -1,4 +1,3 @@
-<!-- claims-lint: allow-file reason="Local pin stub; city AGR IFCs not vendored; RT stay OPEN" -->
 ---
 title: "Moscow AGR city example IFCs — local pin (no binaries in git)"
 date: 2026-08-24

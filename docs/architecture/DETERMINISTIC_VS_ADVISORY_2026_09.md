@@ -1,4 +1,3 @@
-<!-- claims-lint: allow-file reason="Deterministic kernel vs advisory overlay; ADR-001; not accuracy; NO_GO" -->
 ---
 title: "Детерминированное ядро против advisory — один слайд"
 date: "2026-09-04"

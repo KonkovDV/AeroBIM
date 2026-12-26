@@ -1,4 +1,3 @@
-<!-- claims-lint: allow-file reason="Honest deployment ranges from code; not a vendor quote; GO; customer_go false" -->
 ---
 title: "Deployment sizing and cost 2026"
 status: active

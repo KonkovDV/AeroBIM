@@ -212,10 +212,10 @@
     },
     {
       "gap_id": "space_efficiency",
-      "jury_speech": "IfcSpace inventory as INFO; no signed sellable-area KPI; not delivered",
       "kt3_scope": "advisory_unsigned",
       "label": "Эффективность использования пространства",
       "reason": "заказчик канала 25.08: продаваемая площадь, избыточные техпомещения, широкие коридоры, мёртвые зоны МОП. Пороги не подписаны; advisory inventory ≠ delivered metric",
+      "scope_note": "IfcSpace inventory as INFO; no signed sellable-area KPI; not delivered",
       "status": "not_checked",
       "tz_matrix": "§2 целевые задачи / space efficiency"
     },

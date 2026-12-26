@@ -1,10 +1,9 @@
 # Demo Deployment Guide (2026)
 
-> **Claim level:** Engineering runbook. Not a pilot result, not a customer sign-off claim.
-> `customer_go` remains **false**. `AEROBIM_SIGNOFF_PROFILE=customer_pilot_demo` is an
-> honest-scope contour: clash/MEP stay `SKIPPED`, never faked. FAILED engines still block
-> `summary.passed`. LLM egress is denied. This is `Checkpoint GO` (`regulatory_measurement_mvp`),
-> not customer acceptance.
+> **Claim level:** Engineering runbook. Not a real-project SLA or accuracy claim.
+> `AEROBIM_SIGNOFF_PROFILE=customer_pilot_demo` is an honest-scope contour:
+> clash/MEP stay `SKIPPED`, never faked. FAILED engines still block `summary.passed`,
+> and outbound LLM egress is denied.
 
 ---
 
@@ -29,7 +28,7 @@ deploy\demo\setup-demo.bat
 
 | Режим | Что нужно | Что показывает | Команда |
 |---|---|---|---|
-| **A — CLI жюри** | Python 3.12 | Терминал: находки, BCF | `setup-demo.sh cli` |
+| **A — Headless CLI** | Python 3.12 | Терминал: находки, BCF | `setup-demo.sh cli` |
 | **B — UI оболочка** | Python 3.12 + Node 22.22.2+ | Браузер: 3D, лист, HITL | `setup-demo.sh ui` |
 | **C — Docker API** | Docker ≥ 24 | API на 127.0.0.1 | `setup-demo.sh docker` |
 | **C+ — Docker+UI** | Docker + Node 22.22.2+ | Браузер полный стек | `setup-demo.sh docker-full` |
@@ -37,24 +36,29 @@ deploy\demo\setup-demo.bat
 
 ---
 
-## Режим A: CLI жюри
+## Режим A: CLI без браузера
 
 ### Требования
 - Python 3.12 (из [python.org](https://www.python.org/), не Microsoft Store)
 - git clone
 
 ### Windows
-```bat
+```powershell
 git clone https://github.com/KonkovDV/AeroBIM.git
-cd AeroBIM
-run-jury.bat
+cd AeroBIM\backend
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -e ".[dev,raster]"
+.\.venv\Scripts\python.exe -m aerobim.tools.run_demo_ifc_acceptance_gate
 ```
 
 ### Linux / macOS
 ```bash
 git clone https://github.com/KonkovDV/AeroBIM.git
-cd AeroBIM
-./run-jury.sh
+cd AeroBIM/backend
+python3.12 -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev,raster]"
+python -m aerobim.tools.run_demo_ifc_acceptance_gate
 ```
 
 ### Ожидаемый результат
@@ -65,8 +69,8 @@ cd AeroBIM
 |---|---|
 | `py -3.12 not found` | Скачайте CPython 3.12 с python.org, не из Microsoft Store |
 | `IfcOpenShell import error` (Windows) | Установите Microsoft VC++ 2015-2022 x64 Redistributable |
-| `No module named aerobim` | Запускайте из корня, не из `backend/`. Используйте `run-jury.bat`, не `python -m aerobim` системный python |
-| Предупреждения в pip | Не стопают запуск. Ошибка exit 2 станавливает |
+| `No module named aerobim` | Запускайте через `backend\.venv\Scripts\python.exe` (или активируйте venv), не системный `python` |
+| Предупреждения в pip | Не стопают запуск. Ошибка exit 2 останавливает |
 | Кириллица в пути (Windows) | Положите клон в `C:\AeroBIM` |
 | Диагностика | `.\check-launch.bat` (Windows) / `./check-launch.sh` (Linux/macOS) |
 
@@ -77,22 +81,16 @@ cd AeroBIM
 ### Требования
 - Python 3.12
 - Node 22.22.2+, npm
-- venv уже создан (run-jury.bat/sh должен быть запущен хотя бы один раз)
+- venv уже создан (шаг режима A выполнен хотя бы один раз)
 
 ### Windows
-```bat
-rem Шаг 1: создаём venv
-run-jury.bat
-
-rem Шаг 2: запуск UI оболочки (PowerShell: .\start.bat, Explorer: двойной щелчок start.bat)
-start.bat
+```powershell
+# из корня клона
+.\start.bat
 ```
 
 ### Linux / macOS
 ```bash
-# Шаг 1 (venv)
-./run-jury.sh
-# Шаг 2
 ./start.sh
 ```
 
@@ -106,7 +104,7 @@ API: `http://127.0.0.1:8080` · UI: `http://127.0.0.1:5173`
 ### Troubleshooting B
 | Проблема | Решение |
 |---|---|
-| `backend/.venv not found` | Сначала запустите `run-jury.bat/sh` |
+| `backend/.venv not found` | Сначала создайте venv (см. режим A) |
 | Порт 8080 занят | Остановите предыдущий `start.bat` / `aerobim-backend` Docker и запустите снова |
 | `npm` не найден | Установите [Node.js 22 LTS](https://nodejs.org/) |
 | CORS-ошибки | `AEROBIM_CORS_ORIGINS` должен включать адрес Vite |
@@ -291,11 +289,11 @@ cp .env.demo .env.demo.local
 
 ## Сценарии демо-дня (7 кадров)
 
-Сценарий из `submission/03-presentation/demo_day_slides.md`.
+- `customer_go` stays **false** until real-project proof; see `docs/pilot-claim-boundary-2026.md`.
 
 | Кадр | Что запустить | Команда |
 |---|---|---|
-| 3 | Цифры (0,86 / 10/10 / 1/8) | `python -m aerobim.tools.run_kt3_jury` |
+| 3 | Цифры (0,86 / 10/10 / 1/8) | `python -m aerobim.tools.run_demo_ifc_acceptance_gate` |
 | 4 | Узел 30/40 мм → BCF | То же — `summary.passed=false` | 
 | 4+ | IFC acceptance gate | `python -m aerobim.tools.run_demo_ifc_acceptance_gate` |
 | 4+ | Vertical slice | `python -m aerobim.tools.run_demo_vertical_slice` |

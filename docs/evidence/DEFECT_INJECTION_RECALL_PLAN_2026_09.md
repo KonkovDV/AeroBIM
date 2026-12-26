@@ -1,4 +1,3 @@
-<!-- claims-lint: allow-file reason="Injection recall plan; synthetic not partner corpus; NO_GO" -->
 ---
 title: "Defect-injection recall plan — published seed, not partner metrics"
 date: "2026-08-30"
@@ -59,13 +58,13 @@ analyze API и не пишет `summary.passed`.
 Отдельный контур, не recall:
 
 - Выборка ~100 находок движка на том же синтетическом/фикстурном прогоне.
-- Два независимых разметчика; схема [`RT001_LABELING_PROTOCOL_RT026_2026_08_03.md`](../quality/RT001_LABELING_PROTOCOL_RT026_2026_08_03.md).
+- Два независимых разметчика; схема `RT001_LABELING_PROTOCOL_RT026_2026_08_03.md`.
 - κ / α: `python -m aerobim.tools.measure_adjudicator_agreement`.
 - Precision против адъюдикации: `python -m aerobim.tools.evaluate_detection_precision`.
 - Не κ без n. Не >90%. Не корпус партнёра.
 
 Привлечение двух разметчиков — строка владельца, не коммит.
 
-Связь: [`B_FINAL_SCORING_TICKSHEET_2026_09.md`](../quality/B_FINAL_SCORING_TICKSHEET_2026_09.md)
+Связь: `B_FINAL_SCORING_TICKSHEET_2026_09.md`
 (Б2: протоколы есть, метрики партнёра нет) ·
 [`QUALITY_MEASUREMENT_PROTOCOL_2026_08.md`](../pilot/QUALITY_MEASUREMENT_PROTOCOL_2026_08.md).

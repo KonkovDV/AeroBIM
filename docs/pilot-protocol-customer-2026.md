@@ -1,4 +1,3 @@
-<!-- claims-lint: allow-file reason="Claims-boundary doc citing forbidden phrases as non-claims per pilot-claim-boundary / Claims Lock (WP-A5)" -->
 ---
 title: "customer pilot Protocol 2026"
 status: active
@@ -7,7 +6,7 @@ last_updated: "2026-11-06"
 claim_boundary: "Protocol only. Thresholds are parameters for customer agreement. Checkpoint GO; customer_go false until RT-001/002/003."
 ---
 
-# Pilot Protocol — заказчика × AeroBIM TechLab Task 07
+# Pilot Evaluation Protocol — AeroBIM
 
 Параллельный план Checkpoint #2: `pilot/PARALLEL_WORKPLAN_CHECKPOINT2_2026_08.md`.  
 Инструкция разметчиков: [`pilot/EXPERT_LABELING_INSTRUCTION_2026.md`](pilot/EXPERT_LABELING_INSTRUCTION_2026.md).

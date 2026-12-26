@@ -1,4 +1,3 @@
-<!-- claims-lint: allow-file reason="OSINT on CAD SDK licenses; not a native RVT/NWD claim; NO_GO" -->
 ---
 title: "Native CAD license fork — OSINT (retrieved 2026-08-30)"
 date: "2026-08-30"
@@ -15,7 +14,7 @@ claim_boundary: >
 
 # Лицензионная вилка native CAD (OSINT, 30.08.2026)
 
-Закрытые форматы стоят в п. 1.1.5 ТЗ. Позиция для жюри — **посчитанная**, не оправдательная. Этот файл фиксирует публичные источники; цифры — attributed на дату retrieval. Покупка не совершена. Native ingest остаётся fail-closed ([`NATIVE_AUTODESK_INGEST_BOUNDARY_2026.md`](../tz/NATIVE_AUTODESK_INGEST_BOUNDARY_2026.md); [ADR-003](../architecture/ADR-003-dwg-oda-trial-kt3-2026.md)).
+Закрытые форматы стоят в п. 1.1.5 ТЗ. Инженерная позиция — **посчитанная**, не оправдательная. Этот файл фиксирует публичные источники; цифры — attributed на дату retrieval. Покупка не совершена. Native ingest остаётся fail-closed ([`NATIVE_AUTODESK_INGEST_BOUNDARY_2026.md`](../architecture/NATIVE_AUTODESK_INGEST_BOUNDARY_2026.md); ADR-003).
 
 ## 1. Open Design Alliance
 
@@ -50,7 +49,7 @@ Core Sustaining включает Drawings / IFC / Architecture / Publish / Visua
 
 ## 4. Autodesk (канал для российского юрлица)
 
-Autodesk News, 4 марта 2022: приостановка бизнеса в России ([adsknews](https://adsknews.autodesk.com/en/views/crisis-in-ukraine/)). Последующие публичные сообщения (2024) о запрете использования продуктов российскими юрлицами — attributed news, не юридическое заключение этого репозитория. Вывод для MVP: **штатный канал Revit API / Navisworks API для российского юрлица не является доступным путём закупки**. Это не доказательство «формат нельзя читать никогда», это доказательство «не купить официально в горизонте КТ#3».
+Autodesk News, 4 марта 2022: приостановка бизнеса в России ([adsknews](https://adsknews.autodesk.com/en/views/crisis-in-ukraine/)). Последующие публичные сообщения (2024) о запрете использования продуктов российскими юрлицами — attributed news, не юридическое заключение этого репозитория. Вывод для MVP: **штатный канал Revit API / Navisworks API для российского юрлица не является доступным путём закупки**. Это не доказательство «формат нельзя читать никогда», это доказательство «не купить официально в горизонте текущий релиз».
 
 ## 5. Обход, который уже заявлен как регламент обмена
 

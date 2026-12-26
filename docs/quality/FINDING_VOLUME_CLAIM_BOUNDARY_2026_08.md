@@ -1,4 +1,3 @@
-<!-- claims-lint: allow-file reason="SIG-01 volume taxonomy; ALL/GUID/eq-sample/overlap; report phrase not accuracy; NO_GO" -->
 ---
 title: "Finding volume claim boundary — SIG-01 taxonomy and engine fixes"
 date: "2026-08-31"
@@ -77,4 +76,4 @@ claim_boundary: >
 - Не складывать `REQ-*` и `TYP-AR-*` на одном свойстве как независимые дефекты.
 - Не читать «N further suppressed» как N дефектов.
 
-Связанные: [`TRACKER_EIGHT_TASKS_2026_08.md`](TRACKER_EIGHT_TASKS_2026_08.md) · [`SIG01_CHANNEL_TRIAGE_2026_08.md`](SIG01_CHANNEL_TRIAGE_2026_08.md) · ADR-001 (`summary.passed` не пишет LLM).
+Связанные: `TRACKER_EIGHT_TASKS_2026_08.md` · `SIG01_CHANNEL_TRIAGE_2026_08.md` · ADR-001 (`summary.passed` не пишет LLM).

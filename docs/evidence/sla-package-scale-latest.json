@@ -2,7 +2,7 @@
   "artifact_type": "customer_package_sla",
   "schema_version": "1.4.0",
   "generated_at": "2026-12-03T06:45:19.191726+00:00",
-  "customer_reference": "https://i.moscow/techlab",
+  "customer_reference": "synthetic-fixture",
   "sla_target_minutes": 30.0,
   "sla_pass": true,
   "sla_gate_metric": "p95_minutes_observed",
@@ -39,7 +39,7 @@
       "sha256": "d6c01a1ea030ba4862cae748ebe0c6acbb0d6cd7c0b4412912e492995ee5ad99"
     },
     {
-      "path": "samples/requirements/techlab-demo-rules.txt",
+      "path": "samples/requirements/demo-rules.txt",
       "bytes": 1163,
       "sha256": "e83a27e9b04ba582be4ff4b577dc07cc9b01f44707cd9ede2b5e9a4b4d11ac45"
     },

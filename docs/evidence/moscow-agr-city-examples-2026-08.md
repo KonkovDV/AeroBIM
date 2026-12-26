@@ -1,4 +1,3 @@
-<!-- claims-lint: allow-file reason="City AGR example rehearsal; not PD pack; RT stay OPEN" -->
 ---
 title: "Moscow AGR city examples — local rehearsal"
 date: 2026-08-23

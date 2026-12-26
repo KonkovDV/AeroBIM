@@ -1,4 +1,3 @@
-<!-- claims-lint: allow-file reason="Format-ingest Red Team triage; IFC+PDF/A exchange; not a DWG product; NO_GO" -->
 ---
 title: "Format-ingest Red Team triage — 2026-09-01"
 date: "2026-09-01"
@@ -22,11 +21,11 @@ claim_boundary: >
 
 Семь классов решения (ISO 19650 объект обмена; Kane IUA; EGCC Missing/Uncertain; Солихин 1–4): назначающая сторона; лицензионный SDK; reverse-engineering; конвертер-сайдкар; документ-прокси; HITL/Missing; письменный OUT.
 
-**Решение окна КТ#3:** не писать читалки DWG / NWD / RVT / `.lir`. Shared-gate — IFC + векторный PDF. Сканы — HITL. Сводная Navisworks → IFC и записки ЛИРА — запрос назначающей стороне. ODA 60 дней — замер потерь (ADR-003), не продукт.
+**Решение окна текущий релиз:** не писать читалки DWG / NWD / RVT / `.lir`. Shared-gate — IFC + векторный PDF. Сканы — HITL. Сводная Navisworks → IFC и записки ЛИРА — запрос назначающей стороне. ODA 60 дней — замер потерь (ADR-003), не продукт.
 
 Лицензионный пол (attributed 30.08, страница ODA жива 01.09): Sustaining 7 500 USD — DWG-контур, не Revit. BimRv / BimNv — по 6 250 USD. Пара RVT+NWD ≈ 20 000 USD в первый год. CADSoftTools CAD .NET от 765 USD. LibreDWG — GPL-3, не MIT-ядро. Stock Navisworks **не** пишет IFC (плагины требуют их рабочее место).
 
-Связанные: [`NATIVE_CAD_LICENSE_FORK_OSINT_2026_08.md`](NATIVE_CAD_LICENSE_FORK_OSINT_2026_08.md) · [`../tz/NATIVE_AUTODESK_INGEST_BOUNDARY_2026.md`](../tz/NATIVE_AUTODESK_INGEST_BOUNDARY_2026.md) · [`../architecture/ADR-003-dwg-oda-trial-kt3-2026.md`](../architecture/ADR-003-dwg-oda-trial-kt3-2026.md) · [`CALCULATION_COMPARE_FOUR_CHECKS_2026_09.md`](CALCULATION_COMPARE_FOUR_CHECKS_2026_09.md) · [`../demo/KT3_RVT_NWD_CV_ONEPAGER_2026_08.md`](../demo/KT3_RVT_NWD_CV_ONEPAGER_2026_08.md).
+Связанные: [`NATIVE_CAD_LICENSE_FORK_OSINT_2026_08.md`](NATIVE_CAD_LICENSE_FORK_OSINT_2026_08.md) · [`../architecture/NATIVE_AUTODESK_INGEST_BOUNDARY_2026.md`](../architecture/NATIVE_AUTODESK_INGEST_BOUNDARY_2026.md) · `../architecture/ADR-003-dwg-oda-trial-kt3-2026.md` · [`CALCULATION_COMPARE_FOUR_CHECKS_2026_09.md`](CALCULATION_COMPARE_FOUR_CHECKS_2026_09.md) · `../demo/KT3_RVT_NWD_CV_ONEPAGER_2026_08.md`.
 
 Checkpoint **`GO`**; `customer_go` false. `detected_count: 0`. `is_dwg_ready: false`.
 
@@ -43,8 +42,8 @@ Checkpoint **`GO`**; `customer_go` false. `detected_count: 0`. `is_dwg_ready: fa
 | RT-FMT-EZDXF-DWG | ezdxf на DXF = закрытый DWG | DWG требует ODA File Converter, другая лицензия |
 | RT-FMT-OCR-DONE | Скан-PDF = OCR сдан | Вектор в git; сканы HITL; `cv_human_level=MISSING` |
 | RT-FMT-BENCH-OURS | DrawingVQA / Appl. Sci. как наша точность | Чужие корпуса; RT-001 OPEN |
-| RT-FMT-ODA-PRODUCT | 60-дневный trial = фича на карте жюри | ADR-003: fact-finding; `claim_allowed=false` |
-| RT-FMT-ADSK-BUY | Купить Revit API для РФ-юрлица в этом окне | Канал Autodesk 2022+; не путь КТ#3 |
+| RT-FMT-ODA-PRODUCT | 60-дневный trial = фича в матрице возможностей | ADR-003: fact-finding; `claim_allowed=false` |
+| RT-FMT-ADSK-BUY | Купить Revit API для РФ-юрлица в этом окне | Канал Autodesk 2022+; не путь текущий релиз |
 | RT-FMT-RAISE-SPF | Поднять SPF 256 МиБ, чтобы «влез» native CAD | Кап — in-memory IFC; native — класс формата |
 | RT-FMT-ODA-TRIAL | Не мерить proxy/SHX на Drawings trial | ADR-003 разрешает замер; `claim_allowed` остаётся false |
 | RT-FMT-SDK-SIGN | Купить BimRv/Nv до подписи профиля назначающей стороны | Правило покупки ADR-003: доля DWG-only + профиль |

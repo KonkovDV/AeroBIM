@@ -1,4 +1,3 @@
-<!-- claims-lint: allow-file reason="Official MOEXP IDS engine coverage; fixture fail is not product accuracy" -->
 # Official MOEXP IDS coverage (IfcTester)
 
 **claim_level:** `official_ids_engine_coverage`

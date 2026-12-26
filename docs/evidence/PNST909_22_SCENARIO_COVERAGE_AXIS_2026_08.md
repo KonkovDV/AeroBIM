@@ -1,4 +1,3 @@
-<!-- claims-lint: allow-file reason="PNST 909 22-scenario IDS axis; not product accuracy; NO_GO" -->
 ---
 title: "PNST 909 — 22-scenario second coverage axis"
 date: 2026-08-15

@@ -1,4 +1,3 @@
-<!-- claims-lint: allow-file reason="ADR-005 customer data handling policy; no pack census; NO_GO" -->
 ---
 title: "ADR-005 — Customer-pack derivatives vs public MIT"
 date: "2026-09-04"

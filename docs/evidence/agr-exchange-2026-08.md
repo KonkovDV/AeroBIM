@@ -1,4 +1,3 @@
-<!-- claims-lint: allow-file reason="AGR exchange fixture; not moscow_agr profile" -->
 ---
 title: "AGR exchange-shape fixture (class 1)"
 date: 2026-08-14

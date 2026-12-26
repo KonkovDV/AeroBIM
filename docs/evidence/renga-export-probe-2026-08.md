@@ -1,4 +1,3 @@
-<!-- claims-lint: allow-file reason="Renga publisher IFC probe; not appointing-party; NO_GO" -->
 ---
 title: "Renga IFC export probe"
 date: 2026-08-15

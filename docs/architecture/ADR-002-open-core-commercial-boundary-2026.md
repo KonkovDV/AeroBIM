@@ -1,4 +1,3 @@
-<!-- claims-lint: allow-file reason="Claims-boundary doc citing forbidden phrases as non-claims per pilot-claim-boundary / Claims Lock (WP-A5)" -->
 ---
 title: "ADR-002 — Open-core commercial boundary"
 status: accepted
@@ -11,7 +10,7 @@ accepted_on: "2026-08-05"
 
 ## Status
 
-**Accepted** (2026-08-05) for TechLab packaging and investor/customer Q&A:
+**Accepted** (2026-08-05) for open-core boundary and deployment Q&A:
 the open-core commercial boundary is defined; LICENSE remains MIT until a
 separate license ADR. This does **not** claim delivered commercial features.
 

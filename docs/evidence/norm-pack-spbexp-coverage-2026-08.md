@@ -1,4 +1,3 @@
-<!-- claims-lint: allow-file reason="Official SPb CGE IDS engine coverage; not appointing-party profile" -->
 # Official SPb GAU CGE IDS 1.0
 
 **claim_level:** `official_ids_engine_coverage`

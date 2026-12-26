@@ -1,4 +1,3 @@
-<!-- claims-lint: allow-file reason="RASE four-role demo on SP63 cover template; not customer_approved; NO_GO" -->
 ---
 title: "RASE demo — SP63-COVER-SLAB-001 (template)"
 date: "2026-08-28"
