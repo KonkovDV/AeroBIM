@@ -245,6 +245,7 @@ def run_ifc_information_takeoff(
     tracked_properties: Sequence[str] | None = None,
     include_spaces: bool = True,
     include_assemblies: bool = False,
+    model_name: str | None = None,
 ) -> InformationTakeoffResult:
     """Extract elements and compute a deterministic Decimal ITO matrix."""
 
@@ -259,7 +260,7 @@ def run_ifc_information_takeoff(
         records,
         group_by=tuple(group_by) if group_by else DEFAULT_GROUP_BY,
         tracked_properties=tracked,
-        model_name=ifc_path.name,
+        model_name=model_name or ifc_path.name,
     )
 
 

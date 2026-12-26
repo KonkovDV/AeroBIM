@@ -516,8 +516,8 @@ def main() -> int:
         )
         if n59_hits:
             print(
-                "ERROR: N-59: these commits change "
-                f"{keys_rel} without an author-trusted signature: " + ", ".join(n59_hits),
+                "ERROR: N-59: these commits change the configured trusted signing "
+                "directory without an author-trusted signature: " + ", ".join(n59_hits),
                 file=sys.stderr,
             )
             return 1

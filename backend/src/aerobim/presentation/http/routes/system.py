@@ -226,7 +226,7 @@ def build_system_router(ctx: ApiContext) -> APIRouter:
                 identity.email,
                 identity.identity_verified,
             )
-        except OidcValidationError as exc:
+        except OidcValidationError:
             return JSONResponse(
                 status_code=502,
                 content={
@@ -234,10 +234,10 @@ def build_system_router(ctx: ApiContext) -> APIRouter:
                     "phase": 3,
                     "stub": False,
                     "error": "identity_verification_failed",
-                    "message": str(exc),
+                    "message": "Identity token verification failed",
                 },
             )
-        except RuntimeError as exc:
+        except RuntimeError:
             return JSONResponse(
                 status_code=502,
                 content={
@@ -245,7 +245,7 @@ def build_system_router(ctx: ApiContext) -> APIRouter:
                     "phase": 3,
                     "stub": False,
                     "error": "token_exchange_failed",
-                    "message": str(exc),
+                    "message": "OIDC token exchange failed",
                 },
             )
         session = session_store.issue(

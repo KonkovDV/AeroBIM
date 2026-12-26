@@ -187,6 +187,7 @@ class OidcBffPhase3Tests(unittest.TestCase):
             )
         self.assertEqual(response.status_code, 502)
         self.assertEqual(response.json()["error"], "identity_verification_failed")
+        self.assertEqual(response.json()["message"], "Identity token verification failed")
 
     def test_tampered_session_cookie_is_rejected(self) -> None:
         login = self.client.get(
