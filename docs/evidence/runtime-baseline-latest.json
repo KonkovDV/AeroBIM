@@ -1,29 +1,29 @@
 {
   "artifact_type": "aerobim_runtime_baseline",
   "schema_version": "1.4.0",
-  "commit_sha": "3a49d08fb22bb9fdc874abacb886f5866ea50f7f",
-  "tree_sha": "08b1244a7545cdecf31665f71174fc3dd1133379",
+  "commit_sha": "a1f03732b746bacb35c2f157148ba2b29df9f1dc",
+  "tree_sha": "d7780b3b109fc0b1aa879909ca270b721cedc10b",
   "working_tree_clean": true,
-  "generated_at": "2026-12-26T08:44:42.017772+00:00",
+  "generated_at": "2026-12-26T09:45:33.041596+00:00",
   "corpus_kind": "fixture",
   "claim_level": "fixture_engineering",
   "claim_boundary": "Engineering build evidence only. Fixture macro_f1 != product accuracy. Checkpoint GO (regulatory_measurement_mvp; customer_go false) until RT-001/002/003.",
   "backend": {
-    "tests_collected": 4185,
-    "tests_passed": 4169,
+    "tests_collected": 4196,
+    "tests_passed": 4180,
     "tests_skipped": 16,
     "tests_failed": 0,
     "tests_unaccounted": 0,
     "tests_unaccounted_note": "collected − passed − skipped − failed; remainder is typically deselected/xfail vs the CI JUnit pin (HD-DOC-02)",
-    "source_loc": 112660,
-    "test_loc": 74637,
-    "test_functions": 3489,
+    "source_loc": 113927,
+    "test_loc": 74973,
+    "test_functions": 3500,
     "test_functions_source": "ast_test_defs",
     "tests_collected_source": "pytest_collect_only",
     "uncollected": []
   },
   "frontend": {
-    "tests_passed": 444,
+    "tests_passed": 441,
     "tests_failed": 0,
     "vitest_artifact": "frontend/var/vitest-results.json",
     "note": "Recorded from vitest JSON artifact when provided; manual --frontend-tests-passed without artifact is not publishable"
@@ -55,12 +55,12 @@
     "lockfile_path": "backend/requirements-lock.txt"
   },
   "metrics": {
-    "backend_src_loc": 112660,
-    "backend_test_loc": 74637,
-    "backend_test_functions": 3489,
+    "backend_src_loc": 113927,
+    "backend_test_loc": 74973,
+    "backend_test_functions": 3500,
     "extraction_macro_f1": 0.8600000000000001
   },
-  "readme_snippet": "tests_passed: backend=4169, frontend=444; commit 3a49d08fb22b; see docs/evidence/runtime-baseline-latest.json · src ~112660 LOC; tests ~74637 LOC; extraction macro_f1=0.8600000000000001 (fixture corpus; not product accuracy)",
+  "readme_snippet": "tests_passed: backend=4180, frontend=441; commit a1f03732b746; see docs/evidence/runtime-baseline-latest.json · src ~113927 LOC; tests ~74973 LOC; extraction macro_f1=0.8600000000000001 (fixture corpus; not product accuracy)",
   "documented_env_vars": [
     "AEROBIM_ALLOW_ANONYMOUS_DEV",
     "AEROBIM_ANONYMOUS_EXTERNAL_LOOPBACK",
@@ -289,10 +289,10 @@
   },
   "attestation": {
     "attested_by": "ci",
-    "run_id": "51923141047",
+    "run_id": "51929420160",
     "run_attempt": 1,
     "workflow_ref": "KonkovDV/AeroBIM/.github/workflows/baseline-refresh.yml@refs/heads/main",
-    "github_sha": "3a49d08fb22bb9fdc874abacb886f5866ea50f7f",
+    "github_sha": "a1f03732b746bacb35c2f157148ba2b29df9f1dc",
     "runner_os": "Linux",
     "runner_python": "3.12.16",
     "gates_attested": [
