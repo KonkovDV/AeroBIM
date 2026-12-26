@@ -1,16 +1,14 @@
 # Code of Conduct
 
-AeroBIM is a public engineering repository. The maintainer set is small; the bar is still explicit.
+AeroBIM is a public engineering repository. The maintainer group is small, and we keep expectations plain.
 
-## Expected
+## What we expect
 
-- Technical disagreement is welcome. Personal attacks, harassment, and doxxing are not.
-- Do not post customer, NDA, or personally identifiable project data in issues, pull requests, or discussions.
-- Do not file a public issue for a vulnerability that can be exploited. Follow [`SECURITY.md`](SECURITY.md).
-- Do not present fixture results, competitor claims, or evaluation targets from the TZ as AeroBIM product measurements.
+- Disagree freely about code, architecture, and evidence. Do not attack people, harass contributors, or share private information.
+- Never post confidential project files, NDA materials, or personal data in issues, pull requests, or discussions.
+- Never publish exploitable security flaws in public issues — follow [`SECURITY.md`](SECURITY.md).
+- Be straight about numbers: do not pass off synthetic fixture runs, third-party benchmarks, or target goals as measured production accuracy.
 
-## Enforcement
+## Reporting issues
 
-Reports go privately to the maintainers listed in [`MAINTAINERS.md`](MAINTAINERS.md), or through [GitHub private vulnerability reporting](https://github.com/KonkovDV/AeroBIM/security/advisories/new) when the matter is a security issue.
-
-The maintainers may edit or close a contribution, or block an account, when this file is ignored. There is no SLA beyond the acknowledgement window in `SECURITY.md`.
+Write privately to the maintainers listed in [`MAINTAINERS.md`](MAINTAINERS.md), or use [GitHub private vulnerability reporting](https://github.com/KonkovDV/AeroBIM/security/advisories/new) for security concerns. Maintainers may close threads or restrict accounts that ignore these rules.

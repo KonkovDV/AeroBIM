@@ -1,10 +1,10 @@
-# =============================================================================
+﻿# =============================================================================
 # AeroBIM -- Universal Demo Setup Script (Windows PowerShell)
 # =============================================================================
 #
 # Использование:
 #   .\deploy\demo\setup-demo.ps1              # авто-выбор
-#   .\deploy\demo\setup-demo.ps1 -Mode cli   # CLI жюри
+#   .\deploy\demo\setup-demo.ps1 -Mode cli   # Headless CLI
 #   .\deploy\demo\setup-demo.ps1 -Mode ui    # UI оболочка
 #   .\deploy\demo\setup-demo.ps1 -Mode docker        # Docker API
 #   .\deploy\demo\setup-demo.ps1 -Mode docker-full   # Docker API + Vite UI
@@ -53,12 +53,23 @@ if ($Mode -eq 'auto') {
 }
 
 # ---------------------------------------------------------------------------
-# Режим A: CLI жюри
+# Режим A: CLI (только Python 3.12)
 # ---------------------------------------------------------------------------
 if ($Mode -eq 'cli') {
-  Info "Mode A: CLI jury demo (Python 3.12 only)"
-  & "$RepoRoot\run-jury.bat"
-  exit $LASTEXITCODE
+  Info "Mode A: Headless CLI demo (Python 3.12 only)"
+  $venv = Join-Path $RepoRoot "backend\.venv\Scripts\python.exe"
+  if (-not (Test-Path $venv)) {
+    py -3.12 -m venv (Join-Path $RepoRoot "backend\.venv")
+  }
+  & $venv -m pip install -q -U pip
+  & $venv -m pip install -q -e "backend\.[dev,raster]"
+  Push-Location (Join-Path $RepoRoot "backend")
+  try {
+    & $venv -m aerobim.tools.run_demo_ifc_acceptance_gate
+    exit $LASTEXITCODE
+  } finally {
+    Pop-Location
+  }
 }
 
 # ---------------------------------------------------------------------------

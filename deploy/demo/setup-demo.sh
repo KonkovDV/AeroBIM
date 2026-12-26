@@ -5,7 +5,7 @@
 #
 # Использование:
 #   ./deploy/demo/setup-demo.sh               # авто-выбор режима
-#   ./deploy/demo/setup-demo.sh cli           # Режим A: CLI жюри (Python only)
+#   ./deploy/demo/setup-demo.sh cli           # Режим A: CLI (Python only)
 #   ./deploy/demo/setup-demo.sh ui            # Режим B: UI оболочка (Python + Node)
 #   ./deploy/demo/setup-demo.sh docker        # Режим C: Docker (API без сборки)
 #   ./deploy/demo/setup-demo.sh docker-full   # Режим C+: Docker API + Vite UI
@@ -53,12 +53,19 @@ if [[ "$MODE" == "auto" ]]; then
 fi
 
 # -----------------------------------------------------------------------
-# Режим A: CLI жюри (только Python 3.12)
+# Режим A: CLI (только Python 3.12)
 # -----------------------------------------------------------------------
 if [[ "$MODE" == "cli" ]]; then
-  info "Mode A: CLI jury demo (Python 3.12, no Node, no Docker)"
+  info "Mode A: Headless CLI demo (Python 3.12, no Node, no Docker)"
   command -v python3.12 &>/dev/null || die "python3.12 not found. Install CPython 3.12."
-  exec "$REPO_ROOT/run-jury.sh"
+  if [[ ! -x backend/.venv/bin/python ]]; then
+    info "Creating backend/.venv with python3.12 ..."
+    python3.12 -m venv backend/.venv
+  fi
+  backend/.venv/bin/python -m pip install -q -U pip
+  backend/.venv/bin/python -m pip install -q -e "backend/.[dev,raster]"
+  cd "$REPO_ROOT/backend"
+  exec .venv/bin/python -m aerobim.tools.run_demo_ifc_acceptance_gate
 fi
 
 # -----------------------------------------------------------------------

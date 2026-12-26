@@ -18,25 +18,25 @@
 
 ---
 
-## Режим A — CLI жюри (Python 3.12 only, без Node, без Docker)
+## Режим A — CLI без браузера (Python 3.12, без Node и Docker)
 
 **Требуется:** Python 3.12, git.
 
 ```bash
 # Linux / macOS
 ./deploy/demo/setup-demo.sh cli
-# или напрямую:
-./run-jury.sh
+# или напрямую из backend/:
+./backend/.venv/bin/python -m aerobim.tools.run_demo_ifc_acceptance_gate
 ```
 
 ```bat
 rem Windows
 deploy\demo\setup-demo.bat cli
-rem или напрямую:
-run-jury.bat
+rem или напрямую из backend\:
+backend\.venv\Scripts\python.exe -m aerobim.tools.run_demo_ifc_acceptance_gate
 ```
 
-Вывод: CLI-протокол фиксации KT#3 (`summary.passed=false` ожидаемо).
+Вывод: JSON-протокол учебной проверки (`summary.passed=false` ожидаемо).
 
 ---
 
@@ -153,7 +153,7 @@ deploy\demo\validate-demo.bat
 
 - `summary.passed=false` на учебном комплекте — **ожидаемо** (посажены дефекты)
 - SKIPPED в capabilities — честный выход за область показа. Результат не подменяется
-- `customer_go = false` — подписи заказчика нет
+- На реальных проектах точность и время обработки не измерены
 - LLM не пишет `summary.passed` никогда
 
 ---

@@ -65,7 +65,7 @@ jobs:
 
       - name: Mint the pin and align both README snippets
         env:
-          AEROBIM_GATES_ATTESTED: test,frontend,supply-chain-audit,sprint-2-1-gates,security-regression,offline-bundle-smoke,openapi-contract
+          AEROBIM_GATES_ATTESTED: test,frontend,supply-chain-audit,security-regression,offline-bundle-smoke,openapi-contract
         run: |
           set -euo pipefail
           python -m aerobim.tools.export_runtime_baseline --help > /tmp/baseline-help.txt
@@ -111,7 +111,7 @@ jobs:
 
       - name: Verify the refreshed pin the same way CI does
         env:
-          AEROBIM_GATES_ATTESTED: test,frontend,supply-chain-audit,sprint-2-1-gates,security-regression,offline-bundle-smoke,openapi-contract
+          AEROBIM_GATES_ATTESTED: test,frontend,supply-chain-audit,security-regression,offline-bundle-smoke,openapi-contract
         run: |
           set -euo pipefail
           CHECK=(--out /tmp/runtime-baseline.ci-generated.json)
@@ -136,5 +136,5 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add "${TRACKED[@]}"
           git commit -m 'chore(evidence): refresh the CI-attested runtime baseline pin' \
-            -m 'Minted inside GitHub Actions after re-running ruff, mypy, pytest, vitest and build. Evidence bookkeeping only: checkpoint, customer_go=false and market_go=false are unchanged.'
+            -m 'Minted inside GitHub Actions after re-running ruff, mypy, pytest, vitest and build.'
           git push origin "HEAD:${GITHUB_REF_NAME}"

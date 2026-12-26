@@ -30,7 +30,7 @@ jobs:
             echo "## Academic benchmark honesty"
             echo ""
             echo "- \`fixture_only: true\` — pack/extraction metrics from repo fixtures are **advisory**, not product QA claims."
-            echo "- Do not treat F1 / accuracy gates in this workflow as customer-corpus evidence (RT-001/002/003 remain open)."
+            echo "- Do not treat F1 / accuracy gates in this workflow as real-project evidence."
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Extraction quality gate
         run: python -m aerobim.tools.evaluate_extraction --min-macro-f1 0.70
