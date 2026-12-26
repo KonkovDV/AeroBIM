@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 import itertools
 import json
 import tempfile
@@ -87,3 +88,22 @@ def test_require_customer_corpus_and_release_attestation_hook() -> None:
         assert isinstance(gate, dict)
         assert gate["status"] == "PASSED"
         assert isinstance(att["agreement_report_sha256"], str)
+
+
+def test_pillow_imagemath_never_imported_in_src() -> None:
+    """VEX guard for GHSA-rr9w-vmjp-9cg9 / CVE-2026-137940 (PIL.ImageMath unreachable)."""
+    src_root = Path(__file__).resolve().parents[1] / "src" / "aerobim"
+    offenders: list[str] = []
+    for path in sorted(src_root.rglob("*.py")):
+        tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                for alias in node.names:
+                    if alias.name == "PIL.ImageMath" or alias.name.startswith("PIL.ImageMath."):
+                        offenders.append(f"{path.name}:{node.lineno}")
+            elif isinstance(node, ast.ImportFrom):
+                if node.module == "PIL.ImageMath":
+                    offenders.append(f"{path.name}:{node.lineno}")
+                elif node.module == "PIL" and any(a.name == "ImageMath" for a in node.names):
+                    offenders.append(f"{path.name}:{node.lineno}")
+    assert offenders == [], f"PIL.ImageMath must not be imported in src/: {offenders}"

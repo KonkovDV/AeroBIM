@@ -36,6 +36,9 @@ class ReleaseAgreementPolicy:
     require_customer_corpus: bool = False
 
 
+_DEFAULT_POLICY: Final = ReleaseAgreementPolicy()
+
+
 @dataclass(frozen=True)
 class ReleaseAgreementGateResult:
     """Outcome of checking an adjudication-agreement artifact against policy."""
@@ -78,7 +81,7 @@ def _strict_int(value: object) -> int | None:
 def evaluate_release_agreement_gate(
     artifact: Mapping[str, object] | None,
     *,
-    policy: ReleaseAgreementPolicy = ReleaseAgreementPolicy(),
+    policy: ReleaseAgreementPolicy = _DEFAULT_POLICY,
     corpus_kind: str = "fixture",
 ) -> ReleaseAgreementGateResult:
     """Evaluate an adjudication-agreement report; fail closed on missing/invalid fields."""
