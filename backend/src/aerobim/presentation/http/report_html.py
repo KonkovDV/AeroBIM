@@ -436,7 +436,7 @@ def _text_evidence_section(annotations: object) -> str:
     if not rows:
         return ""
     return (
-        "<section class='cat' id='kt2-text-evidence'><h2>Text evidence</h2>"
+        "<section class='cat' id='evidence-text'><h2>Text evidence</h2>"
         "<p class='overlay-note'>PDF text-layer extraction. Not trained CV.</p>"
         "<table><thead><tr><th>Sheet</th><th>Source</th><th>Coordinates</th>"
         "<th>Extracted</th><th>Target</th></tr></thead><tbody>"
@@ -448,11 +448,10 @@ def _claim_boundary_banner(release: object) -> str:
     if not isinstance(release, dict) or not release:
         return ""
     return (
-        '<p class="claim-boundary" id="kt2-claim-boundary">'
-        "Fixture demo. Not customer accuracy. Checkpoint GO "
-        "(regulatory_measurement_mvp; customer_go false). Not CV. "
-        "Not a CDE import (structural ZIP / file ingest only). "
-        "VLM/advisory cannot set PASS."
+        '<p class="claim-boundary" id="evidence-claim-boundary">'
+        "Deterministic report output. LLM/OCR advisory layers cannot alter "
+        "summary.passed. Exported BCF is structural XML/ZIP only (CDE import "
+        "is verified separately)."
         "</p>\n"
     )
 
@@ -533,7 +532,7 @@ def _executive_brief_section(data: dict[str, Any], *, locale: str) -> str:
     )
 
 
-def _kt2_release_section(release: object) -> str:
+def _run_identity_section(release: object) -> str:
     if not isinstance(release, dict) or not release:
         return ""
     rows = ""
@@ -559,7 +558,7 @@ def _kt2_release_section(release: object) -> str:
     if not rows:
         return ""
     return (
-        "<section class='cat' id='kt2-release'><h2>Run identity</h2>"
+        "<section class='cat' id='run-identity'><h2>Run identity</h2>"
         f"<table><tbody>{rows}</tbody></table></section>\n"
     )
 
@@ -584,7 +583,7 @@ def _capability_rows(capabilities: object) -> str:
     if not rows:
         return ""
     return (
-        "<section class='cat' id='kt2-capabilities'><h2>Capability honesty</h2>"
+        "<section class='cat' id='evidence-capabilities'><h2>Capability status</h2>"
         "<table><thead><tr><th>Capability</th><th>Status</th><th>Reason</th>"
         "</tr></thead><tbody>"
         f"{rows}</tbody></table></section>\n"
@@ -597,7 +596,7 @@ def _overlay_section(overlay_image_href: str | None) -> str:
         return ""
     href = _esc(overlay_image_href)
     return (
-        "<section class='overlay' id='kt2-overlay'>"
+        "<section class='overlay' id='evidence-overlay'>"
         "<h2>Problem-zone overlay</h2>"
         "<p class='overlay-note'>"
         "Fixture demo. Not customer accuracy. Deterministic bbox on rasterized "
@@ -1031,7 +1030,7 @@ def render_report_html(
     text_evidence_html = _text_evidence_section(data.get("drawing_annotations"))
     capabilities_html = _capability_rows(data.get("capabilities"))
     kt2_release = data.get("kt2_release")
-    kt2_release_html = _kt2_release_section(kt2_release)
+    kt2_release_html = _run_identity_section(kt2_release)
     claim_banner = _claim_boundary_banner(kt2_release)
     issue_rows = [item for item in data.get("issues") or () if isinstance(item, dict)]
     normalized_locale = "en" if str(locale).strip().lower().startswith("en") else "ru"

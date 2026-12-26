@@ -202,7 +202,7 @@ def build_four_direction_contracts() -> list[dict[str, Any]]:
             dependencies=["CadModelIngestor"],
             evidence_refs=[
                 "STUB-ODA-CAD-001",
-                "docs/pilot/FOUR_DIRECTION_GAP_ANALYSIS_2026_07_24.md",
+                "docs/capability-claim-matrix-2026.md",
             ],
         ),
         capability_contract(
@@ -221,7 +221,7 @@ def build_four_direction_contracts() -> list[dict[str, Any]]:
             ),
             dependencies=["CadModelIngestor"],
             evidence_refs=[
-                "docs/tz/NATIVE_AUTODESK_INGEST_BOUNDARY_2026.md",
+                "docs/architecture/NATIVE_AUTODESK_INGEST_BOUNDARY_2026.md",
                 "docs/quality/FORMAT_INGEST_TRIAGE_2026_09.md",
             ],
         ),
@@ -339,7 +339,7 @@ def build_four_direction_contracts() -> list[dict[str, Any]]:
             dependencies=["IfcSpaceInventory"],
             evidence_refs=[
                 "backend/src/aerobim/infrastructure/adapters/ifc_space_inventory.py",
-                "docs/evidence/deep-study-carrier-facts-2026-08.md",
+                "docs/architecture/BCF_EVIDENCE_LADDER_T0_T4_2026_07.md",
             ],
         ),
         capability_contract(

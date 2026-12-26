@@ -108,9 +108,9 @@ class ToolchainChainE2ETests(unittest.TestCase):
         or identity drift between the tools breaks the equality."""
         from aerobim.tools.export_evidence_bundle import export_evidence_bundle
 
-        pack_path = _REPO / "samples" / "benchmarks" / "project-package-techlab-demo.json"
+        pack_path = _REPO / "samples" / "benchmarks" / "project-package-demo.json"
         if not pack_path.is_file():
-            self.skipTest("techlab-demo pack missing")
+            self.skipTest("demo pack missing")
 
         with tempfile.TemporaryDirectory() as tmp:
             bundle_dir = Path(tmp) / "bundle"

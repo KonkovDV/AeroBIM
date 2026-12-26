@@ -291,12 +291,12 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     root = repo_root()
     pdf = args.pdf or (
-        root / "samples" / "demo" / "vertical-slice-2026-08-11" / "techlab-a101-wall-thickness.pdf"
+        root / "samples" / "demo" / "vertical-slice-2026-08-11" / "demo-a101-wall-thickness.pdf"
     )
     if not pdf.is_file():
         print(json.dumps({"status": "NOT_RUN", "reason": f"pdf missing: {pdf}"}))
         return 2
-    payload = run_stamp_comparison(pdf=pdf, sheet_id="TECHLAB-A101")
+    payload = run_stamp_comparison(pdf=pdf, sheet_id="DEMO-A101")
     text = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
     artifacts = args.output or (root / "artifacts" / "vlm-comparison.json")
     evidence = root / "docs" / "evidence" / "vlm-comparison-2026-08.json"

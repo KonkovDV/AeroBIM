@@ -220,7 +220,7 @@ def strip_documentation_xml_ids(xsd_text: str) -> str:
 
 
 def egrz_intake_catalog_snapshot() -> dict[str, Any]:
-    """JSON-safe catalog for rehearsal payloads. Does not load XSD."""
+    """JSON-safe catalog snapshot. Does not load XSD."""
 
     rows = list(SCHEMA_CATALOG)
     return {
@@ -238,6 +238,24 @@ def egrz_intake_catalog_snapshot() -> dict[str, Any]:
         "schemas": rows,
         "claim_boundary": CLAIM_BOUNDARY,
     }
+
+
+def egrz_intake_xml_proxy() -> dict[str, Any]:
+    """ECPE/EGRZ XML intake qualification snapshot (format pre-check, not expertise remarks)."""
+    from aerobim.domain.npa_legal_force import overlay_egrz_intake
+
+    return overlay_egrz_intake(
+        {
+            "claim_level": "egrz_intake_precheck",
+            "closes_rt001": False,
+            "construct": (
+                "Well-formedness, declared root, and XSD 1.1 where XMLSchema11 "
+                "can load the published MinStroy schema. ECPE returns packages "
+                "for XML/format failures before an expert writes remarks."
+            ),
+            **egrz_intake_catalog_snapshot(),
+        }
+    )
 
 
 def collect_egrz_xml_validate_issues(

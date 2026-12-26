@@ -1,8 +1,6 @@
-"""Development-only demo fixture seed so the review shell can be shown live.
+"""Development-only demo fixture seed so the review shell can be explored locally.
 
-Production returns 404. Uses the git vertical-slice pack (IFC + IDS + ТЗ +
-drawing), not customer packs. Checkpoint GO (regulatory_measurement_mvp;
-customer_go false).
+Production returns 404. Uses the bundled fixture pack (IFC + IDS + spec + drawing).
 """
 
 import json

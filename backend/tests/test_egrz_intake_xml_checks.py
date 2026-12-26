@@ -14,6 +14,7 @@ from aerobim.domain.egrz_intake_xml_checks import (
     RULE_XSD,
     collect_egrz_xml_validate_issues,
     egrz_intake_catalog_snapshot,
+    egrz_intake_xml_proxy,
     minstroy_xml_schema_catalog,
     schema_by_kind,
     strip_documentation_xml_ids,
@@ -24,7 +25,6 @@ from aerobim.domain.npa_legal_force import (
     FORCE_NOT_NPA,
     overlay_egrz_intake,
 )
-from aerobim.domain.tz_proxy_constructs import egrz_intake_xml_proxy
 
 REPO = Path(__file__).resolve().parents[2]
 XSD_DIR = REPO / "samples" / "xsd" / "minstroy"

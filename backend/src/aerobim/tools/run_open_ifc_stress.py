@@ -320,7 +320,6 @@ def render_markdown(payload: dict[str, Any]) -> str:
     )
     return "\n".join(
         [
-            '<!-- claims-lint: allow-file reason="Open IFC stress; GNI student models are not product accuracy" -->',
             "---",
             'title: "Open IFC header stress"',
             f"date: {str(payload.get('generated_at') or '')[:10]}",

@@ -96,7 +96,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     repo = _repo_root()
     pdf = args.pdf or (
-        repo / "samples" / "demo" / "vertical-slice-2026-08-11" / "techlab-a101-wall-thickness.pdf"
+        repo / "samples" / "demo" / "vertical-slice-2026-08-11" / "demo-a101-wall-thickness.pdf"
     )
     out_dir = args.out_dir or (repo / "docs" / "evidence" / "drawing-overlay-smoke-2026-08")
     zones = {
@@ -149,7 +149,6 @@ def main(argv: list[str] | None = None) -> int:
         encoding="utf-8",
     )
     (out_dir / "README.md").write_text(
-        '<!-- claims-lint: allow-file reason="Overlay evidence boundary doc" -->\n'
         "---\n"
         'title: "Drawing overlay smoke evidence"\n'
         'date: "2026-08-12"\n'

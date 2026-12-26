@@ -1,5 +1,3 @@
-<!-- claims-lint: allow-file reason="Approval-boundary SSOT; RT-002 split; forbidden phrases as non-claims; Checkpoint GO; customer_go false" -->
-
 # Approval boundary — `moscow_agr_2026`
 
 Checkpoint **GO**; customer_go false. This pack does **not** paint RT-002 CLOSED without the a/b split. It does **not** unfreeze the CUT `moscow_agr` DI port.

@@ -31,7 +31,7 @@ CLAIM_BOUNDARY = (
 )
 
 INTERIM_CONFIRMED_FINDING_RATE_TARGET = 0.60
-"""Interim pilot target: TP/(TP+FP) ≥ 0.60 (MIK / the appointing party contract interim)."""
+"""Interim pilot precision threshold: TP/(TP+FP) ≥ 0.60."""
 
 
 def _confidence_to_alpha(confidence: float) -> float:
@@ -183,24 +183,10 @@ def build_quality_protocol_stats(
         "artifact_type": "quality_protocol_stats",
         "schema_version": "1.1.0",
         "claim_boundary": CLAIM_BOUNDARY,
-        "interpretation_use": {
-            "framework": "Kane 2013 IUA",
-            "licensed_use": "protocol_planning",
+        "scope_meta": {
             "corpus_kind": kind,
             "observation_unit": unit,
-            "closes_rt001": False,
-            "demonstrates_interim_target_publishable": False,
-            "not_licensed": [
-                "customer_precision",
-                "tz_gt_90",
-                "customer_sla",
-                "checkpoint_go",
-            ],
-            "note": (
-                "corpus_kind=customer on this CLI is a label only. "
-                "PrecisionClaim.publishable remains the product-accuracy gate."
-            ),
-            "ledger": "docs/quality/INTERPRETATION_USE_LEDGER_2026_08.md",
+            "precision_claim_publishable": False,
         },
         "ranking_quality_reference": {
             "tool": "python -m aerobim.tools.evaluate_ranking_quality",

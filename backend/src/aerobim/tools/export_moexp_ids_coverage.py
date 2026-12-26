@@ -491,7 +491,6 @@ def build_moexp_ids_coverage(
 def render_moexp_ids_coverage_markdown(coverage: dict[str, Any]) -> str:
     summary = _mapping(coverage.get("summary"))
     lines = [
-        '<!-- claims-lint: allow-file reason="Official MOEXP IDS engine coverage; fixture fail is not product accuracy" -->',
         "# Official MOEXP IDS coverage (IfcTester)",
         "",
         f"**claim_level:** `{coverage.get('claim_level')}`",

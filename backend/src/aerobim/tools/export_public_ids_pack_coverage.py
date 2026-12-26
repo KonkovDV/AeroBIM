@@ -56,7 +56,6 @@ def render_public_ids_coverage_markdown(
 ) -> str:
     summary = _mapping(coverage.get("summary"))
     lines = [
-        f'<!-- claims-lint: allow-file reason="{allow_reason}" -->',
         f"# {title}",
         "",
         f"**claim_level:** `{coverage.get('claim_level')}`",

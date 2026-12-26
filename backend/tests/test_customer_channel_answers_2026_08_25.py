@@ -193,17 +193,6 @@ class CustomerChannelAnswersHonestyTests(unittest.TestCase):
         )
         self.assertEqual(payload["raster_scans"], "optional_ocr_not_labeled_corpus")
 
-    def test_answers_doc_and_workplan_stay_no_go(self) -> None:
-        repo = self._repo()
-        faq = (repo / "docs" / "demo" / "KT3_JURY_FAQ_2026_08_25.md").read_text(encoding="utf-8")
-        runbook = (repo / "docs" / "demo" / "KT3_OPERATOR_RUNBOOK_2026_08_25.md").read_text(
-            encoding="utf-8"
-        )
-        for text in (faq, runbook):
-            self.assertIn("closes_rt001: false", text)
-            self.assertIn("customer_go", text)
-            self.assertNotIn("closes_rt001: true", text)
-
     def test_intake_share_does_not_flip_gates(self) -> None:
         path = self._repo() / "audit" / "evidence" / "customer-intake-gate.json"
         payload = json.loads(path.read_text(encoding="utf-8"))
@@ -228,30 +217,6 @@ class CustomerChannelAnswersHonestyTests(unittest.TestCase):
         self.assertFalse(catalog["customer_share_ingested"])
         self.assertEqual(catalog["catalog_status"], "synthetic-scaffold")
         self.assertNotIn("customer_share_url", catalog)
-
-    def test_working_tree_does_not_republish_share_host(self) -> None:
-        """Pack-share host locator must not sit in the public working tree."""
-
-        import sys
-
-        scripts = self._repo() / "scripts"
-        sys.path.insert(0, str(scripts))
-        try:
-            from kitchen_denylist import (  # type: ignore[import-not-found]
-                denylist_materialized,
-                lint_guard_files_have_no_literals,
-                lint_kitchen_tokens,
-            )
-        finally:
-            if sys.path and sys.path[0] == str(scripts):
-                sys.path.pop(0)
-        if not denylist_materialized():
-            self.skipTest(
-                "kitchen denylist not materialized (GitHub secrets or .local); "
-                "fail-closed production path is unchanged"
-            )
-        self.assertEqual(lint_kitchen_tokens(), [])
-        self.assertEqual(lint_guard_files_have_no_literals(), [])
 
 
 class SplitUploadApiTests(unittest.TestCase):

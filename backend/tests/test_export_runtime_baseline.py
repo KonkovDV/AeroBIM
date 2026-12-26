@@ -291,7 +291,7 @@ class ExportRuntimeBaselineSchemaTests(unittest.TestCase):
             os.environ,
             {
                 "AEROBIM_GATES_ATTESTED": (
-                    "test,frontend,supply-chain-audit,sprint-2-1-gates,"
+                    "test,frontend,supply-chain-audit,"
                     "security-regression,offline-bundle-smoke,openapi-contract"
                 ),
                 "GITHUB_ACTIONS": "false",
@@ -303,7 +303,7 @@ class ExportRuntimeBaselineSchemaTests(unittest.TestCase):
         self.assertEqual(baseline["attestation"]["gates_attested"], [])
 
     def test_hd20_ci01_readme_extras_need_is_not_attested_metric_source(self) -> None:
-        """HD20-CI-01: extras is a need (jury clone) but not a baseline artifact source."""
+        """HD20-CI-01: extras is a need (clean clone) but not a baseline artifact source."""
         workflow = (_REPO / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
         start = workflow.find("\n  baseline-integrity:")
         end = workflow.find("\n  frontend:", start)
@@ -391,7 +391,6 @@ class ExportRuntimeBaselineSchemaTests(unittest.TestCase):
                     "test",
                     "frontend",
                     "supply-chain-audit",
-                    "sprint-2-1-gates",
                     "security-regression",
                     "offline-bundle-smoke",
                     "openapi-contract",
@@ -410,7 +409,7 @@ class ExportRuntimeBaselineSchemaTests(unittest.TestCase):
 
         sha = _git("rev-parse", "HEAD")
         gates_csv = (
-            "test,frontend,supply-chain-audit,sprint-2-1-gates,"
+            "test,frontend,supply-chain-audit,"
             "security-regression,offline-bundle-smoke,openapi-contract"
         )
         vitest_dir = _REPO / "frontend" / "var"
@@ -841,7 +840,7 @@ class BaselineDriftAndReadmeAttackTests(unittest.TestCase):
                     return_value=[],
                 ),
                 patch(
-                    "aerobim.tools.export_runtime_baseline._check_jury_surfaces_pin_echo",
+                    "aerobim.tools.export_runtime_baseline._check_public_surfaces_pin_echo",
                     return_value=[],
                 ),
             ):
@@ -889,7 +888,7 @@ class BaselineDriftAndReadmeAttackTests(unittest.TestCase):
                     return_value=[],
                 ),
                 patch(
-                    "aerobim.tools.export_runtime_baseline._check_jury_surfaces_pin_echo",
+                    "aerobim.tools.export_runtime_baseline._check_public_surfaces_pin_echo",
                     return_value=[],
                 ),
             ):
@@ -897,22 +896,22 @@ class BaselineDriftAndReadmeAttackTests(unittest.TestCase):
             self.assertEqual(errors, [])
 
 
-class JuryPinEchoTests(unittest.TestCase):
-    def test_readme_is_not_a_jury_pin_surface(self) -> None:
-        from aerobim.tools.export_runtime_baseline import _JURY_PIN_SURFACES
+class PublicPinEchoTests(unittest.TestCase):
+    def test_readme_is_not_a_public_pin_surface(self) -> None:
+        from aerobim.tools.export_runtime_baseline import _PUBLIC_PIN_SURFACES
 
-        self.assertNotIn("README.md", _JURY_PIN_SURFACES)
-        self.assertNotIn("README.ru.md", _JURY_PIN_SURFACES)
+        self.assertNotIn("README.md", _PUBLIC_PIN_SURFACES)
+        self.assertNotIn("README.ru.md", _PUBLIC_PIN_SURFACES)
 
-    def test_real_repo_jury_surfaces_do_not_echo_pin_integers(self) -> None:
-        from aerobim.tools.export_runtime_baseline import _check_jury_surfaces_pin_echo
+    def test_real_repo_public_surfaces_do_not_echo_pin_integers(self) -> None:
+        from aerobim.tools.export_runtime_baseline import _check_public_surfaces_pin_echo
 
-        self.assertEqual(_check_jury_surfaces_pin_echo(_REPO), [])
+        self.assertEqual(_check_public_surfaces_pin_echo(_REPO), [])
 
     def test_embedded_pin_count_is_killed(self) -> None:
         from aerobim.tools.export_runtime_baseline import (
-            _JURY_PIN_SURFACES,
-            _check_jury_surfaces_pin_echo,
+            _PUBLIC_PIN_SURFACES,
+            _check_public_surfaces_pin_echo,
         )
 
         with tempfile.TemporaryDirectory() as tmp:
@@ -923,14 +922,14 @@ class JuryPinEchoTests(unittest.TestCase):
                 json.dumps({"backend": {"tests_passed": 99, "tests_collected": 100}}),
                 encoding="utf-8",
             )
-            for rel in _JURY_PIN_SURFACES:
+            for rel in _PUBLIC_PIN_SURFACES:
                 path = repo / rel
                 path.parent.mkdir(parents=True, exist_ok=True)
                 body = "see runtime-baseline-latest.json\n"
-                if rel.endswith("CRITICAL_BLOCKERS.md"):
+                if rel.endswith("pilot-claim-boundary-2026.md"):
                     body += "backend **99** passed on this clone\n"
                 path.write_text(body, encoding="utf-8")
-            errors = _check_jury_surfaces_pin_echo(repo)
+            errors = _check_public_surfaces_pin_echo(repo)
             self.assertTrue(any("embeds pin count" in item for item in errors))
 
 

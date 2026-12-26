@@ -352,7 +352,6 @@ def render_markdown(payload: dict[str, Any]) -> str:
     total = summary.get("scenarios_total")
     no_ids = status_counts.get("NO_IDS_IN_PACK", 0)
     lines = [
-        '<!-- claims-lint: allow-file reason="PNST 909 22-scenario IDS axis; not product accuracy; NO_GO" -->',
         "---",
         'title: "PNST 909 — 22-scenario second coverage axis"',
         f"date: {generated}",

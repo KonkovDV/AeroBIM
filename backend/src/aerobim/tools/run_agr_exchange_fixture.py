@@ -107,7 +107,6 @@ def run_manifest(manifest_path: Path, *, root: Path) -> dict[str, Any]:
 def render_markdown(payload: dict[str, Any]) -> str:
     summary = payload.get("summary") or {}
     lines = [
-        '<!-- claims-lint: allow-file reason="AGR exchange fixture; not moscow_agr profile" -->',
         "---",
         'title: "AGR exchange-shape fixture (class 1)"',
         f"date: {str(payload.get('generated_at') or '')[:10]}",

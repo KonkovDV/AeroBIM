@@ -1,8 +1,7 @@
-"""Clone/laptop preflight. Not product accuracy. Checkpoint GO; customer_go false.
+"""Clone/laptop preflight check for the local AeroBIM environment.
 
-Mirrors a ``flutter doctor`` / ``rustup doctor`` gate: fail closed on a
-broken interpreter or missing jury imports, warn on unattested CPython,
-inherited closed sign-off, Store stub, and review-shell Node/ports.
+Fails closed on a broken interpreter or missing core imports; warns on
+unpinned CPython, inherited closed sign-off profile, Store stub, or busy ports.
 """
 
 from __future__ import annotations
@@ -30,7 +29,7 @@ from aerobim.tools.seed_smoke_report import repo_root
 
 Level = Literal["fatal", "warn", "info"]
 
-_JURY_MODULES = ("aerobim", "ifcopenshell", "ifctester", "pypdfium2")
+_CORE_MODULES = ("aerobim", "ifcopenshell", "ifctester", "pypdfium2")
 _RASTER_MODULES = ("rapidocr", "onnxruntime")
 _FIXTURE_RELATIVE = (
     "samples/ids/walls-multi-entity.ids",
@@ -123,7 +122,7 @@ def check_signoff(env: Mapping[str, str]) -> list[Check]:
                 False,
                 "fatal",
                 f"AEROBIM_SIGNOFF_PROFILE={profile} is a closed contour. "
-                "Unset it on a first clone; the jury CLI uses the development default.",
+                "Unset it on a first clone; the demo CLI uses the development default.",
             )
         )
     else:
@@ -143,13 +142,13 @@ def check_signoff(env: Mapping[str, str]) -> list[Check]:
     return checks
 
 
-def check_jury_imports() -> list[Check]:
+def check_core_imports() -> list[Check]:
     checks: list[Check] = []
-    missing = [name for name in _JURY_MODULES if not _module_present(name)]
+    missing = [name for name in _CORE_MODULES if not _module_present(name)]
     if missing:
         checks.append(
             Check(
-                "jury_imports",
+                "core_imports",
                 False,
                 "fatal",
                 "Missing "
@@ -158,7 +157,7 @@ def check_jury_imports() -> list[Check]:
             )
         )
     else:
-        checks.append(Check("jury_imports", True, "info", "jury imports present"))
+        checks.append(Check("core_imports", True, "info", "core imports present"))
     raster_missing = [name for name in _RASTER_MODULES if not _module_present(name)]
     if raster_missing:
         checks.append(
@@ -168,7 +167,7 @@ def check_jury_imports() -> list[Check]:
                 "warn",
                 "Raster extra missing ("
                 + ", ".join(raster_missing)
-                + "). Jury CLI (cv_sidecar off) can still run; "
+                + "). Demo CLI (cv_sidecar off) can still run; "
                 "run_demo_vertical_slice / OCR need .[raster].",
             )
         )
@@ -236,7 +235,7 @@ def check_windows_hygiene(
                 "windows_long_paths",
                 False,
                 "warn",
-                "LongPathsEnabled=0. Jury CLI is fine from a short path; "
+                "LongPathsEnabled=0. Demo CLI is fine from a short path; "
                 "npm ci for the review shell can fail past MAX_PATH 260.",
             )
         )
@@ -271,7 +270,7 @@ def check_review_shell(
                 "npm",
                 False,
                 "fatal",
-                "Node.js / npm not on PATH. Jury CLI does not need Node. "
+                "Node.js / npm not on PATH. Demo CLI does not need Node. "
                 "Review shell needs Node 22.22.2+ (Windows: npm.cmd).",
             )
         )
@@ -352,7 +351,7 @@ def check_venv_interpreter(*, in_venv: bool) -> Check:
             False,
             "warn",
             "This interpreter is not a venv. Use backend\\.venv\\Scripts\\python.exe "
-            "or double-click run-jury.bat / .\\check-launch.bat from the clone root.",
+            "or run .\\check-launch.bat from the clone root.",
         )
     return Check("venv", True, "info", "running inside a venv")
 
@@ -391,12 +390,12 @@ def check_ifcopenshell_import(*, import_ok: bool | None = None, error: str = "")
             "IfcOpenShell failed to import"
             + (f" ({error})" if error else "")
             + ". On Windows install the Microsoft VC++ 2015-2022 x64 redistributable, "
-            "then retry .\\run-jury.bat.",
+            "then retry .\\check-launch.bat.",
         )
     return Check("ifcopenshell_import", True, "info", "IfcOpenShell imports")
 
 
-def check_loopback_for_jury(ports_busy: Mapping[int, bool]) -> list[Check]:
+def check_loopback_for_cli(ports_busy: Mapping[int, bool]) -> list[Check]:
     if ports_busy.get(8080):
         return [
             Check(
@@ -404,7 +403,7 @@ def check_loopback_for_jury(ports_busy: Mapping[int, bool]) -> list[Check]:
                 False,
                 "warn",
                 "127.0.0.1:8080 is in use (often leftover Docker). "
-                "Jury CLI does not need it. .\\start.bat will fail until it is free.",
+                "Demo CLI does not need it. .\\start.bat will fail until it is free.",
             )
         ]
     return []
@@ -433,7 +432,7 @@ def collect_checks(
     checks: list[Check] = []
     checks.extend(check_python(version_info=version_info, executable=executable))
     checks.extend(check_signoff(env))
-    checks.extend(check_jury_imports())
+    checks.extend(check_core_imports())
     checks.append(check_ifcopenshell_import(import_ok=ifcopenshell_ok, error=ifcopenshell_error))
     checks.append(check_fixture(root))
     checks.append(check_git_tree(root, git_present=git_present))
@@ -463,7 +462,7 @@ def collect_checks(
             )
         )
     else:
-        checks.extend(check_loopback_for_jury(busy))
+        checks.extend(check_loopback_for_cli(busy))
     return checks
 
 
@@ -586,8 +585,6 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     checks = live_checks(review_shell=args.review_shell)
     payload = {
-        "checkpoint": "GO",
-        "customer_go": False,
         "exit": worst_exit(checks),
         "checks": [asdict(item) for item in checks],
     }
@@ -602,7 +599,6 @@ def main(argv: list[str] | None = None) -> int:
                     "exit": payload["exit"],
                     "fatal": [item.id for item in checks if not item.ok and item.level == "fatal"],
                     "warn": [item.id for item in checks if not item.ok and item.level == "warn"],
-                    "customer_go": False,
                 },
                 ensure_ascii=False,
             )

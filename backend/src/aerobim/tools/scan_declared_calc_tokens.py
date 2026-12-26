@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from aerobim.domain.checkpoint import CHECKPOINT
-from aerobim.domain.owner_files_inventory import require_local_only_output
+from aerobim.tools._cli_base import require_local_only_output
 from aerobim.tools.benchmark_project_package import repo_root
 from aerobim.tools.pack_archive_overlap import iter_files
 

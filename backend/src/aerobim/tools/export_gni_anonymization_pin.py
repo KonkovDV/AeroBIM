@@ -99,7 +99,6 @@ def render_markdown(payload: dict[str, Any]) -> str:
     )
     return "\n".join(
         [
-            '<!-- claims-lint: allow-file reason="GNI anonymization script pin; execution SKIPPED" -->',
             "---",
             'title: "GNI anonymization script pin"',
             f"date: {str(payload.get('generated_at') or '')[:10]}",

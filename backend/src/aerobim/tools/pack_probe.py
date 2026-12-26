@@ -29,10 +29,28 @@ from aerobim.core.security.upload_limits import (
     PILOT_STATED_MODEL_BYTES,
 )
 from aerobim.domain.checkpoint import CHECKPOINT
-from aerobim.domain.owner_files_inventory import require_local_only_output
-from aerobim.domain.pack_family_facts import LIRA_NAMED_EXT
+from aerobim.tools._cli_base import require_local_only_output
 from aerobim.tools.benchmark_project_package import repo_root
 from aerobim.tools.pack_archive_overlap import iter_files, rel_posix, win_long
+
+LIRA_NAMED_EXT: frozenset[str] = frozenset(
+    {
+        ".lir",
+        ".~lir",
+        ".~~lir",
+        ".f74",
+        ".f74a",
+        ".f74m",
+        ".f74s",
+        ".ald",
+        ".cfa",
+        ".rib",
+        ".spr",
+        ".slt12",
+        ".hlt12",
+        ".scadmodelcolor",
+    }
+)
 
 CLAIM_BOUNDARY = (
     "Local copy inventory. Names/paths/hashes stay in quarantine. "

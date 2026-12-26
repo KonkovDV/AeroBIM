@@ -155,7 +155,6 @@ def render_markdown(payload: dict[str, Any]) -> str:
     summary = payload.get("summary") or {}
     return "\n".join(
         [
-            '<!-- claims-lint: allow-file reason="City AGR example rehearsal; not PD pack; RT stay OPEN" -->',
             "---",
             'title: "Moscow AGR city examples — local rehearsal"',
             f"date: {str(payload.get('generated_at') or '')[:10]}",

@@ -39,7 +39,7 @@ class StructuredDrawingAnalyzerTests(unittest.TestCase):
     def test_committed_text_and_json_fixtures(self) -> None:
         samples = Path(__file__).resolve().parents[2] / "samples" / "drawings"
         analyzer = StructuredDrawingAnalyzer()
-        text_path = samples / "techlab-annotations.txt"
+        text_path = samples / "demo-annotations.txt"
         json_path = samples / "wall-thickness.json"
         if not text_path.is_file() or not json_path.is_file():
             self.skipTest("committed drawing fixtures missing")

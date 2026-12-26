@@ -70,11 +70,11 @@ class ReportHtmlCoverageTests(unittest.TestCase):
             "issues": [],
         }
         with_img = render_report_html("r1", data, overlay_image_href="overlay-problem-zone.png")
-        self.assertIn("kt2-overlay", with_img)
+        self.assertIn("evidence-overlay", with_img)
         self.assertIn("overlay-problem-zone.png", with_img)
         self.assertIn("Not CV", with_img)
         self.assertIn("Fixture demo", with_img)
-        self.assertNotIn("kt2-claim-boundary", with_img)
+        self.assertNotIn("evidence-claim-boundary", with_img)
         sliced = render_report_html(
             "r1",
             {
@@ -110,18 +110,18 @@ class ReportHtmlCoverageTests(unittest.TestCase):
             },
             overlay_image_href="overlay-problem-zone.png",
         )
-        self.assertIn("kt2-claim-boundary", sliced)
-        self.assertIn("Checkpoint GO", sliced)
+        self.assertIn("evidence-claim-boundary", sliced)
+        self.assertIn("Deterministic report output", sliced)
         self.assertIn("summary.passed=false", sliced)
-        self.assertIn("Not a CDE import", sliced)
-        self.assertIn("kt2-capabilities", sliced)
-        self.assertIn("kt2-text-evidence", sliced)
-        self.assertIn("kt2-release", sliced)
+        self.assertIn("structural XML/ZIP only", sliced)
+        self.assertIn("evidence-capabilities", sliced)
+        self.assertIn("evidence-text", sliced)
+        self.assertIn("run-identity", sliced)
         rejected = render_report_html("r1", data, overlay_image_href="https://evil.example/x.png")
-        self.assertNotIn("kt2-overlay", rejected)
+        self.assertNotIn("evidence-overlay", rejected)
         self.assertNotIn("evil.example", rejected)
         traversal = render_report_html("r1", data, overlay_image_href="../secret.png")
-        self.assertNotIn("kt2-overlay", traversal)
+        self.assertNotIn("evidence-overlay", traversal)
 
     def test_problem_zone_string_coordinates_do_not_crash(self) -> None:
         data = {

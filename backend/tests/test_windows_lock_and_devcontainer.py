@@ -29,7 +29,7 @@ class WindowsLockAndDevContainerTests(unittest.TestCase):
     def test_windows_lock_is_not_the_offline_bundle(self) -> None:
         self.assertNotIn("requirements-win-lock.txt", _BUNDLE_FILES)
 
-    def test_devcontainer_is_contributor_not_jury(self) -> None:
+    def test_devcontainer_is_standalone_contributor_env(self) -> None:
         root = repo_root()
         payload = json.loads(
             (root / ".devcontainer" / "devcontainer.json").read_text(encoding="utf-8")
@@ -43,10 +43,10 @@ class WindowsLockAndDevContainerTests(unittest.TestCase):
         self.assertIn('".[dev,raster]"', setup)
         self.assertNotIn("pdf-agpl", setup)
         self.assertNotIn("export AEROBIM_SIGNOFF", setup)
-        self.assertIn("run_kt3_jury", setup)
+        self.assertIn("run_demo_ifc_acceptance_gate", setup)
         readme = (root / ".devcontainer" / "README.md").read_text(encoding="utf-8")
-        self.assertIn("Not the jury CLI", readme)
-        self.assertIn("customer_go", readme)
+        self.assertIn("Node 22.22.2+", readme)
+        self.assertNotIn("jury", readme.lower())
 
 
 if __name__ == "__main__":

@@ -210,7 +210,6 @@ def render_markdown(payload: dict[str, Any]) -> str:
     live = (payload.get("live_ifctester") or {}).get("case_0101") or {}
     rows = payload.get("pass_filename_schema_mismatches") or []
     lines = [
-        '<!-- claims-lint: allow-file reason="IDS fail-closed evidence; BSI case names are measurements not product claims" -->',
         "---",
         'title: "IDS fail-closed gate (ifcVersion vs FILE_SCHEMA)"',
         f"date: {str(payload.get('generated_at') or '')[:10]}",

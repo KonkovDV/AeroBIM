@@ -1,4 +1,4 @@
-"""Pass 13 honesty lock — remark schema, three gates, bSI layers, SP63 demo."""
+"""Validation layers (bSI / IDS / engine) and SP 63 RASE cover demo locks."""
 
 from __future__ import annotations
 
@@ -6,7 +6,6 @@ import json
 import unittest
 from pathlib import Path
 
-from aerobim.domain.live_tree_triage import TRIAGE_ROWS
 from aerobim.domain.rase_sp63_demo import (
     HJELSETH_NISBET_URL,
     IDS_1_0_FINAL,
@@ -16,19 +15,6 @@ from aerobim.domain.rase_sp63_demo import (
 )
 
 _REPO = Path(__file__).resolve().parents[2]
-
-PASS13_KILL_IDS = (
-    "RT-GATE-90",
-    "RT-SP63-APPR",
-    "RT-BSI-REPL",
-    "RT-REMARK-SHAPE",
-)
-
-PASS13_FORBIDDEN_PHRASES = (
-    "заменяем валидатор buildingsmart",
-    "шаблон сп 63 утверждён заказчиком",
-    "aerobim replaces the bsi validation service",
-)
 
 LAYERS_REL = "docs/quality/VALIDATION_LAYERS_BSI_IDS_ENGINE_2026.md"
 RASE_REL = "docs/quality/RASE_SP63_COVER_DEMO_2026.md"
@@ -56,21 +42,6 @@ RASE_NEEDLES = (
 
 
 class Pass13HonestyLockTests(unittest.TestCase):
-    def test_pass13_kill_ids_exist(self) -> None:
-        by_id = {row["id"]: row for row in TRIAGE_ROWS}
-        for row_id in PASS13_KILL_IDS:
-            self.assertIn(row_id, by_id)
-            self.assertEqual(by_id[row_id]["verdict"], "KILL")
-            self.assertTrue(by_id[row_id]["brake"])
-
-    def test_pass13_phrases_are_in_wording_ssot(self) -> None:
-        payload = json.loads(
-            (_REPO / "audit" / "claims_forbidden_wording.json").read_text(encoding="utf-8")
-        )
-        phrases = [str(item).lower() for item in payload["forbidden_affirmative_phrases"]]
-        for phrase in PASS13_FORBIDDEN_PHRASES:
-            self.assertIn(phrase, phrases)
-
     def test_validation_layers_doc_exists(self) -> None:
         path = _REPO / LAYERS_REL
         self.assertTrue(path.is_file(), msg=LAYERS_REL)

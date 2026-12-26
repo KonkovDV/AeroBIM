@@ -7,6 +7,7 @@ import unittest
 from pathlib import Path
 
 from aerobim.domain.checkpoint import CHECKPOINT
+from aerobim.domain.egrz_intake_xml_checks import egrz_intake_xml_proxy
 from aerobim.domain.npa_legal_force import (
     AGR_EXCHANGE_LEGAL,
     AS_OF,
@@ -25,7 +26,7 @@ from aerobim.domain.npa_legal_force import (
     overlay_egrz_intake,
     overlay_ids_pack,
 )
-from aerobim.domain.tz_proxy_constructs import egrz_intake_xml_proxy, public_jurisdiction_ids_packs
+from aerobim.domain.official_ids_profile import public_jurisdiction_ids_packs
 from aerobim.tools.run_agr_exchange_fixture import run_manifest
 
 REPO = Path(__file__).resolve().parents[2]
@@ -38,7 +39,6 @@ POINTERS = (
 LIVING_DOCS = (
     REPO / "docs" / "regulatory-baseline-2026.md",
     REPO / "docs" / "capability-claim-matrix-2026.md",
-    REPO / "docs" / "partners" / "CUSTOMER_ACCEPTANCE_PROFILE_V0_1_2026_08_15.md",
 )
 
 

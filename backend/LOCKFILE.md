@@ -33,6 +33,6 @@ Windows hashed path (optional, needs PyPI — **not** the closed contour):
 .\.venv\Scripts\python.exe -m pip install -e . --no-deps
 ```
 
-First-clone jury recipe remains `.\.venv\Scripts\python.exe -m pip install -e ".[dev,raster]"` (README [Try it](../README.md#try-it)). Optional `pdf-agpl` is not required for the KT#2 overlay (pypdfium2). Closed contour is Docker image-track, not a wheelhouse and not this Windows lock.
+Standard Windows local install is `.\.venv\Scripts\python.exe -m pip install -e ".[dev,raster]"` (see [Quick start](../README.md#quick-start)). Optional `pdf-agpl` is not required for PDF drawing inspection (pypdfium2). Closed contour is Docker image-track, not a wheelhouse and not this Windows lock.
 
 Residual: the initial `pip==25.2` bootstrap wheel is not hash-verified; runtime/dev dependencies from the lockfiles are.

@@ -14,7 +14,7 @@ _BLOCKED = re.compile(
     re.I,
 )
 # Public docs may legitimately use "red-team" in filenames.
-_ALLOW = re.compile(r"^docs/(quality|red-team|architecture|security|tz)/", re.I)
+_ALLOW = re.compile(r"^docs/(quality|architecture|security)/", re.I)
 
 
 def _git_bin() -> str:

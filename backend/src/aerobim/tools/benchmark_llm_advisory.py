@@ -116,7 +116,7 @@ def run_cases(cases_path: Path) -> dict[str, Any]:
         json.dumps(rows, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     )
     return {
-        "artifact_type": "sprint_2_llm_advisory_comparison",
+        "artifact_type": "llm_advisory_comparison",
         "schema_version": "1.1.0",
         "claim_level": CLAIM_LEVEL,
         "customer_evidence": False,
@@ -140,12 +140,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--cases",
         type=Path,
-        default=_repo_root() / "samples" / "benchmarks" / "llm-advisory" / "sprint-2-1-cases.json",
+        default=_repo_root() / "samples" / "benchmarks" / "llm-advisory" / "advisory-cases.json",
     )
     parser.add_argument(
         "--output",
         type=Path,
-        default=_repo_root() / "artifacts" / "sprint-2" / "llm-comparison.json",
+        default=_repo_root() / "artifacts" / "llm-advisory" / "llm-comparison.json",
     )
     args = parser.parse_args(argv)
     report = run_cases(args.cases.resolve())

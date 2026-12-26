@@ -140,7 +140,7 @@ def _read_llm_advisory_enabled() -> bool:
     return _read_bool("AEROBIM_LLM_LOCAL_ENABLED", False)
 
 
-# End of TechLab KT#3 window (3–21 Sep 2026). Delete LOCAL env alias after this date.
+# Legacy alias window ended 2026-09-21; prefer AEROBIM_LLM_ADVISORY_ENABLED.
 _LLM_LOCAL_ALIAS_REMOVE_AFTER = "2026-09-21"
 
 
@@ -354,7 +354,7 @@ class Settings:
     cross_doc_contradiction_severity: str = "warning"
     """Severity for cross-document contradictions: ``error`` | ``warning`` | ``info``."""
     priority_profile: str = "default"
-    """Reviewer priority profile: ``default`` or ``pilot`` (TechLab fire/cross-doc boost)."""
+    """Reviewer priority profile: ``default`` or ``pilot`` (fire/cross-doc boost)."""
     db_url: str | None = None
     postgres_apply_ddl: bool = True
     """When true (pilot default), PostgresAuditStore runs create_all and the column ALTERs at boot.
