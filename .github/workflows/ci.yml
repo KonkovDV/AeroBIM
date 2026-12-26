@@ -537,7 +537,12 @@ jobs:
       - name: Audit shipped runtime lock (blocking; fully pinned set)
         # --no-deps audits the exact pinned lock without re-resolving (locks are
         # complete transitive sets); --strict fails on any vuln or skipped dep.
-        run: python -m pip_audit -r requirements-lock.txt --no-deps --strict --progress-spinner off
+        # VEX not_affected (vulnerable_code_not_in_execute_path): CVE-2026-137940 affects PIL.ImageMath;
+        # pillow==13.0.0 is latest on PyPI (patched: null as of 2026-12-26); AST test forbids ImageMath in src/.
+        # Remove this flag as soon as Pillow releases >13.0.0 and locks are refreshed.
+        run: >-
+          python -m pip_audit -r requirements-lock.txt --no-deps --strict
+          --ignore-vuln GHSA-rr9w-vmjp-9cg9 --progress-spinner off
       - name: Audit dev/test lock (advisory)
         continue-on-error: true
         run: python -m pip_audit -r requirements-dev-lock.txt --no-deps --progress-spinner off
