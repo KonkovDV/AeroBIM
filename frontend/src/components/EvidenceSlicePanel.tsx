@@ -43,15 +43,15 @@ export function outcomeClass(
   }
 }
 
-export interface VerticalSliceKt2Props {
+export interface EvidenceSlicePanelProps {
   report: ValidationReport;
   issue: ValidationIssue | null;
   /** Sibling overlay PNG from the demo CLI, when the review shell has it. */
   overlaySrc?: string;
 }
 
-/** Letter-size page used by the fixture PDF generator (points). Not a measured customer sheet. */
-export const KT2_OVERLAY_PAGE = { width: 612, height: 792 } as const;
+/** Letter-size page used by the fixture PDF generator (points). Not a real project sheet. */
+export const SLICE_OVERLAY_PAGE = { width: 612, height: 792 } as const;
 
 export function overlayRectStyle(zone: ProblemZone | null | undefined): CSSProperties | null {
   if (
@@ -66,10 +66,10 @@ export function overlayRectStyle(zone: ProblemZone | null | undefined): CSSPrope
     return null;
   }
   return {
-    left: `${(zone.x / KT2_OVERLAY_PAGE.width) * 100}%`,
-    top: `${(zone.y / KT2_OVERLAY_PAGE.height) * 100}%`,
-    width: `${(zone.width / KT2_OVERLAY_PAGE.width) * 100}%`,
-    height: `${(zone.height / KT2_OVERLAY_PAGE.height) * 100}%`,
+    left: `${(zone.x / SLICE_OVERLAY_PAGE.width) * 100}%`,
+    top: `${(zone.y / SLICE_OVERLAY_PAGE.height) * 100}%`,
+    width: `${(zone.width / SLICE_OVERLAY_PAGE.width) * 100}%`,
+    height: `${(zone.height / SLICE_OVERLAY_PAGE.height) * 100}%`,
   };
 }
 
@@ -78,66 +78,66 @@ function fragmentQuote(issue: ValidationIssue | null): string {
   if (fromRemark) {
     return fromRemark;
   }
-  return (issue?.message ?? "").trim() || UI_COPY.kt2NoFragment;
+  return (issue?.message ?? "").trim() || UI_COPY.sliceNoFragment;
 }
 
 function overlayHint(issue: ValidationIssue | null): string {
   const zone = issue?.problem_zone;
   if (!zone || zone.sheet_id == null) {
-    return UI_COPY.kt2NoOverlay;
+    return UI_COPY.sliceNoOverlay;
   }
   const page = String(zone.page_number ?? "?");
   const hasBox =
     zone.x != null && zone.y != null && zone.width != null && zone.height != null;
-  return UI_COPY.kt2SheetPage(zone.sheet_id, page, hasBox ? "" : "");
+  return UI_COPY.sliceSheetPage(zone.sheet_id, page, hasBox ? "" : "");
 }
 
 /**
- * KT#2 one-screen contract: original fragment, finding, evidence link, overlay
- * hint, and package outcome. Fixture demo — not customer accuracy.
+ * One-screen evidence slice: original fragment, finding, evidence link, overlay
+ * hint, and package outcome. Fixture demo — not production accuracy.
  */
-export default function VerticalSliceKt2({
+export default function EvidenceSlicePanel({
   report,
   issue,
   overlaySrc,
-}: VerticalSliceKt2Props) {
+}: EvidenceSlicePanelProps) {
   const outcome = report.summary.outcome;
   const passed = report.summary.passed;
   const looksLikePass = passed === true || outcome === "pass" || outcome === "pass_with_warnings";
   const rectStyle = overlayRectStyle(issue?.problem_zone);
 
   return (
-    <article className="kt2-slice" data-testid="kt2-vertical-slice">
-      <p className="panel-kicker">{UI_COPY.kt2Kicker}</p>
-      <h3>{UI_COPY.kt2Title}</h3>
-      <p className="compact-copy">{UI_COPY.kt2Body}</p>
+    <article className="evidence-slice" data-testid="evidence-slice">
+      <p className="panel-kicker">{UI_COPY.sliceKicker}</p>
+      <h3>{UI_COPY.sliceTitle}</h3>
+      <p className="compact-copy">{UI_COPY.sliceBody}</p>
       <p>
-        <span>{UI_COPY.kt2Outcome}</span>
+        <span>{UI_COPY.sliceOutcome}</span>
         <strong
           className={`outcome-badge ${outcomeClass(outcome, passed)}`}
-          data-testid="kt2-outcome"
+          data-testid="evidence-slice-outcome"
         >
           {formatPackageOutcome(outcome, passed)}
         </strong>
       </p>
       {looksLikePass ? (
         <p className="compact-copy" role="note">
-          {UI_COPY.kt2UnexpectedPass}
+          {UI_COPY.sliceUnexpectedPass}
         </p>
       ) : (
         <p className="compact-copy" role="note">
-          {UI_COPY.kt2NotPass}
+          {UI_COPY.sliceNotPass}
         </p>
       )}
       <dl className="detail-grid">
         <div>
-          <dt>{UI_COPY.kt2Fragment}</dt>
+          <dt>{UI_COPY.sliceFragment}</dt>
           <dd>
-            <blockquote className="kt2-slice-quote">{fragmentQuote(issue)}</blockquote>
+            <blockquote className="evidence-slice-quote">{fragmentQuote(issue)}</blockquote>
           </dd>
         </div>
         <div>
-          <dt>{UI_COPY.kt2Finding}</dt>
+          <dt>{UI_COPY.sliceFinding}</dt>
           <dd>
             <code>{issue?.finding_id?.trim() || "—"}</code>
             {issue?.source_id?.trim() ? (
@@ -150,7 +150,7 @@ export default function VerticalSliceKt2({
           </dd>
         </div>
         <div>
-          <dt>{UI_COPY.kt2Evidence}</dt>
+          <dt>{UI_COPY.sliceEvidence}</dt>
           <dd>
             {(issue?.evidence_refs?.length ?? 0) > 0 ? (
               <ul className="evidence-ref-list">
@@ -166,20 +166,20 @@ export default function VerticalSliceKt2({
           </dd>
         </div>
         <div>
-          <dt>{UI_COPY.kt2Overlay}</dt>
+          <dt>{UI_COPY.sliceOverlay}</dt>
           <dd>
-            <figure className="kt2-overlay" data-testid="kt2-overlay">
+            <figure className="evidence-overlay" data-testid="evidence-overlay">
               {overlaySrc ? (
                 <img
                   src={overlaySrc}
-                  alt={UI_COPY.kt2Alt}
+                  alt={UI_COPY.sliceAlt}
                 />
               ) : rectStyle ? (
-                <div className="kt2-overlay-sheet" data-testid="kt2-overlay-bbox">
-                  <div className="kt2-overlay-rect" style={rectStyle} />
+                <div className="evidence-overlay-sheet" data-testid="evidence-overlay-bbox">
+                  <div className="evidence-overlay-rect" style={rectStyle} />
                 </div>
               ) : null}
-              <figcaption>{overlayHint(issue)} · {UI_COPY.kt2Deterministic}</figcaption>
+              <figcaption>{overlayHint(issue)} · {UI_COPY.sliceDeterministic}</figcaption>
             </figure>
           </dd>
         </div>

@@ -6,16 +6,16 @@
  */
 
 export const RU_COPY = {
-  headerEyebrow: "AeroBIM · оболочка разбора · checkpoint GO; customer_go false",
-  headerTitle: "Комплект: модель ↔ листы ↔ ТЗ ↔ расчёты",
+  headerEyebrow: "AeroBIM · оболочка разбора",
+  headerTitle: "Комплект: модель ↔ листы ↔ требования ↔ расчёты",
   headerLede:
-    "Шов комплекта, не замена 10D/Tangl. UI не пишет summary.passed. Нативные RVT/NWD/DWG — жёсткий отказ. 30:00 — цель ТЗ, не измеренный SLA.",
+    "Проверка связности комплекта. UI не пишет summary.passed. Нативные RVT/NWD/DWG отклоняются до отправки. Время обработки на реальных проектах не измерено.",
   trainingRulesBanner:
-    "Находки на учебном наборе правил (публичный IDS экспертизы). Не подписанный профиль назначающей стороны (RT-002c). Checkpoint GO; customer_go false.",
+    "Находки на учебном наборе правил (публичный IDS экспертизы). Это не подписанный профиль заказчика.",
   capabilityMissing:
-    "Матрица возможностей отсутствует в этом отчёте. Тишина ≠ успех. Checkpoint GO; customer_go false. UI не пишет summary.passed.",
+    "Матрица возможностей отсутствует в этом отчёте. Отсутствие проверки не означает успех. UI не пишет summary.passed.",
   capabilityOkBanner:
-    "FAILED/MISSING на сервере блокируют summary.passed. UI флаг не пишет (ADR-001). Checkpoint GO; customer_go false.",
+    "FAILED/MISSING на сервере блокируют summary.passed. UI флаг не пишет (ADR-001).",
   silenceIsNotSuccess: "Тишина ≠ успех.",
   roleBanner:
     "Демо-режим: роль не проверяется сервером. Переключатель в шапке — макет экрана, не разграничение доступа. GET /v1/auth/bff = 501 (не OIDC). HITL на сервере: expert/reviewer; user/viewer и общий Bearer → 403.",
@@ -191,7 +191,7 @@ export const RU_COPY = {
   uploadKicker: "Загрузка",
   uploadTitle: "Приём файлов",
   uploadHint:
-    "Обмен КТ#3: IFC + PDF/A. Office — заявленные поля. Нативные RVT/NWD/DWG/.lir — жёсткий отказ, не тихий пропуск. Приём модели до 1,5 ГБ на жёстком профиле (диск). Разбор SPF и вьюер — 256 МиБ. Checkpoint GO; customer_go false.",
+    "Обмен: IFC + PDF/A. Office — заявленные поля. Нативные RVT/NWD/DWG/.lir — жёсткий отказ, не тихий пропуск. Приём модели до 1,5 ГБ на жёстком профиле (диск). Разбор SPF и вьюер — 256 МиБ.",
   uploadSizeHonesty:
     "Одна отправка с прогрессом и отменой. Докачка с места обрыва не реализована. Вьюер не разбирает 1,5 ГБ. На профиле разработки приём модели по умолчанию тоже 256 МиБ, пока не задан лимит заказчика.",
   dropHint: "Перетащите IFC/PDF/Office или выберите файл. Нативные RVT/NWD/DWG на сервер не уходят.",
@@ -352,7 +352,7 @@ export const RU_COPY = {
   diffKicker: "Версии",
   diffTitle: "Сравнение версий комплекта",
   diffNote:
-    "Дельта находок между двумя сохранёнными отчётами. «Не воспроизведено» ≠ исправлено — проверка могла не запуститься снова. «Вернувшиеся» требуют три ревизии; этот экран сравнивает две. Не пишет summary.passed. Checkpoint GO; customer_go false.",
+    "Дельта находок между двумя сохранёнными отчётами. «Не воспроизведено» ≠ исправлено — проверка могла не запуститься снова. «Вернувшиеся» требуют три ревизии; этот экран сравнивает две. Не пишет summary.passed.",
   diffNeedTwo: "Нужны два сохранённых отчёта. Загрузите и прогоните комплект дважды.",
   diffBaseline: "Базовый отчёт",
   diffHead: "Сравниваемый отчёт",
@@ -403,7 +403,7 @@ export const RU_COPY = {
   blockersAuthPending: "Промышленный вход ещё не подключён.",
   blockersBcfPending: "Выгрузка замечаний в среду заказчика не подтверждена.",
   blockersFooter:
-    "Отметка в таблице не закрывает RT-001, RT-002 и RT-003 и не означает точность продукта. Импорт в среду заказчика и промышленный вход не доказаны.",
+    "Отметка в таблице не закрывает внешние проверки точности, согласование профиля и федеративные инженерные сети. Импорт в среду заказчика и промышленный вход не доказаны.",
   blockerRt001Open: "ОТКРЫТ: нет размеченного русского пакета ПД и двух независимых экспертов",
   blockerRt002Open: "ОТКРЫТ: нет подписанного назначающей стороной профиля приёмки",
   blockerRt003Open: "ОТКРЫТ: федеративные коллизии инженерных сетей не подтверждены",
@@ -423,22 +423,22 @@ export const RU_COPY = {
   capNoDivergences: "Расхождений по этому отчёту не записано.",
   capEngineVs: (engine: string, advisory: string) => `движок ${engine} против ИИ ${advisory}`,
   capResolutionEngineWins: "принят результат автоматической проверки",
-  kt2Kicker: "Цепочка доказательства",
-  kt2Title: "От фрагмента к решению",
-  kt2Body:
+  sliceKicker: "Цепочка доказательства",
+  sliceTitle: "От фрагмента к решению",
+  sliceBody:
     "Связь фрагмента, замечания и зоны на листе. Это не обученное распознавание чертежа и не точность на данных заказчика. Выгрузка BCF принимает файл; импорт в среду заказчика не подтверждён.",
-  kt2Outcome: "Исход пакета",
-  kt2UnexpectedPass: "На учебном комплекте такой исход считают ошибкой проверки.",
-  kt2NotPass: "Итог комплекта не «пройдено».",
-  kt2Fragment: "Исходный фрагмент",
-  kt2Finding: "Находка",
-  kt2Evidence: "Доказательство",
-  kt2Overlay: "Наложение",
-  kt2NoFragment: "Фрагмент не выбран.",
-  kt2NoOverlay: "Для этой находки нет наложения на лист.",
-  kt2SheetPage: (sheet: string, page: string, box: string) => `Лист ${sheet} · стр. ${page}${box}`,
-  kt2Deterministic: "координаты из сохранённого отчёта, не распознавание изображения",
-  kt2Alt: "Наложение зоны на лист по координатам из отчёта",
+  sliceOutcome: "Исход пакета",
+  sliceUnexpectedPass: "На учебном комплекте такой исход считают ошибкой проверки.",
+  sliceNotPass: "Итог комплекта не «пройдено».",
+  sliceFragment: "Исходный фрагмент",
+  sliceFinding: "Находка",
+  sliceEvidence: "Доказательство",
+  sliceOverlay: "Наложение",
+  sliceNoFragment: "Фрагмент не выбран.",
+  sliceNoOverlay: "Для этой находки нет наложения на лист.",
+  sliceSheetPage: (sheet: string, page: string, box: string) => `Лист ${sheet} · стр. ${page}${box}`,
+  sliceDeterministic: "координаты из сохранённого отчёта, не распознавание изображения",
+  sliceAlt: "Наложение зоны на лист по координатам из отчёта",
   outcomePass: "PASS — нарушений не найдено (проверки выполнены)",
   outcomePassWarnings: "PASS_WITH_WARNINGS — есть предупреждения",
   outcomeReview: "REVIEW_REQUIRED — требуется эксперт",
@@ -502,22 +502,22 @@ export const RU_COPY = {
   demoSeeding: "Готовим фикстуру…",
   demoSeeded: (n: number, _checkpoint: string) =>
     `${n} замечаний. Учебный комплект, не комплект заказчика.`,
-  rehearsalOneClick:
-    "Один экран: находки, пункт ИТЗ, этаж или «нет в индексе», лист и 3D, BCF на этой полосе. Вкладка «Экспорт» не нужна. Не SLA.",
-  tzCoverageKicker: "Покрытие ТЗ",
-  tzCoverageTitle: "Пункт → функция → доказательство",
-  tzCoverageBody:
+  quickStartHint:
+    "Один экран: находки, пункт нормы, этаж или «нет в индексе», лист и модель, выгрузка BCF на этой полосе.",
+  workplaceCoverageKicker: "Покрытие функций",
+  workplaceCoverageTitle: "Функция → раздел → статус",
+  workplaceCoverageBody:
     "Какие разделы рабочего места уже есть в оболочке. Это не поставка заказчику, не закрытие приёмки и не нативный RVT.",
-  tzColId: "Раздел",
-  tzColPoint: "Пункт ТЗ",
-  tzColFn: "Функция",
-  tzColEvidence: "Что видно в оболочке",
-  tzColGit: "В оболочке",
-  tzGitPartial: "частично",
-  tzGitMissing: "нет",
-  tzEightScreens: "Разделы рабочего места",
-  tzColScreen: "Экран",
-  tzColNote: "Заметка",
+  workplaceColId: "Раздел",
+  workplaceColPoint: "Область",
+  workplaceColFn: "Функция",
+  workplaceColEvidence: "Что видно в оболочке",
+  workplaceColStatus: "В оболочке",
+  workplaceStatusPartial: "частично",
+  workplaceStatusMissing: "нет",
+  workplaceEightScreens: "Разделы рабочего места",
+  workplaceColScreen: "Экран",
+  workplaceColNote: "Заметка",
   covTitle: "Карта покрытия проверок",
   covLoading: "Загрузка…",
   covUnavailable: (detail: string) => `${detail} — «нет карты» ≠ «всё проверено».`,

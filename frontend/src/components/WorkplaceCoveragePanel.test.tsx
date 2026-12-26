@@ -1,17 +1,17 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { UI_COPY } from "../lib/ui-copy";
-import TzWorkplaceCoveragePanel from "./TzWorkplaceCoveragePanel";
+import WorkplaceCoveragePanel from "./WorkplaceCoveragePanel";
 
-describe("TzWorkplaceCoveragePanel", () => {
+describe("WorkplaceCoveragePanel", () => {
   it("lists all eight IA screens without claiming delivery", () => {
-    render(<TzWorkplaceCoveragePanel />);
-    expect(screen.getByTestId("tz-workplace-coverage")).toBeTruthy();
+    render(<WorkplaceCoveragePanel />);
+    expect(screen.getByTestId("workplace-coverage")).toBeTruthy();
     expect(screen.getByTestId("SCR-DIFF")).toBeTruthy();
-    expect(screen.getAllByText(UI_COPY.tzGitPartial).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(UI_COPY.workplaceStatusPartial).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/«не воспроизведено» ≠ исправлено/).length).toBeGreaterThan(0);
     expect(screen.getByText(/не поставка/i)).toBeTruthy();
-    expect(screen.getByTestId("tz-requirement-map")).toBeTruthy();
-    expect(screen.getByTestId("TZ-BLOCKERS")).toBeTruthy();
+    expect(screen.getByTestId("workplace-capability-map")).toBeTruthy();
+    expect(screen.getByTestId("CAP-BLOCKERS")).toBeTruthy();
   });
 });

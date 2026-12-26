@@ -1,10 +1,14 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import VerticalSliceKt2, { formatPackageOutcome, outcomeClass, overlayRectStyle } from "./VerticalSliceKt2";
+import EvidenceSlicePanel, {
+  formatPackageOutcome,
+  outcomeClass,
+  overlayRectStyle,
+} from "./EvidenceSlicePanel";
 import type { ValidationIssue, ValidationReport } from "../lib/types";
 import { UI_COPY } from "../lib/ui-copy";
 
-/** KT#2 demo contract: stamp/title finding is visible with evidence + fail-closed verdict. */
+/** Demo evidence contract: drawing finding is visible with provenance and fail-closed verdict. */
 const stampFinding: ValidationIssue = {
   rule_id: "AEROBIM-DRAWING-THICKNESS",
   severity: "error",
@@ -34,7 +38,7 @@ const stampFinding: ValidationIssue = {
   },
   finding_id: "fid-slice-wall-01",
   source_id: "sheet:A-101",
-  evidence_refs: ["pdf:techlab-a101-wall-thickness#page1"],
+  evidence_refs: ["pdf:demo-a101-wall-thickness#page1"],
   evidence_modality: "drawing",
   confidence: null,
   norm_source: null,
@@ -67,20 +71,20 @@ function buildReport(outcome: ValidationReport["summary"]["outcome"] = "failed")
   };
 }
 
-describe("KT#2 vertical-slice UI contract", () => {
+describe("EvidenceSlicePanel UI contract", () => {
   it("shows fragment quote, finding id, evidence ref, overlay, and a non-pass verdict", () => {
-    render(<VerticalSliceKt2 report={buildReport("failed")} issue={stampFinding} />);
-    expect(screen.getByTestId("kt2-vertical-slice")).toBeTruthy();
+    render(<EvidenceSlicePanel report={buildReport("failed")} issue={stampFinding} />);
+    expect(screen.getByTestId("evidence-slice")).toBeTruthy();
     expect(screen.getByText("fid-slice-wall-01")).toBeTruthy();
     expect(screen.getByText("sheet:A-101")).toBeTruthy();
     expect(screen.getByText(/импорт в среду заказчика не подтверждён/i)).toBeTruthy();
-    expect(screen.getByText("pdf:techlab-a101-wall-thickness#page1")).toBeTruthy();
+    expect(screen.getByText("pdf:demo-a101-wall-thickness#page1")).toBeTruthy();
     expect(screen.getByText(/Quote: WALL-01 thickness 150 mm/)).toBeTruthy();
     expect(screen.getByText(/Лист A-101/)).toBeTruthy();
-    expect(screen.getByTestId("kt2-overlay")).toBeTruthy();
-    expect(screen.getByTestId("kt2-overlay-bbox")).toBeTruthy();
+    expect(screen.getByTestId("evidence-overlay")).toBeTruthy();
+    expect(screen.getByTestId("evidence-overlay-bbox")).toBeTruthy();
     expect(screen.getByText(/координаты из сохранённого отчёта/i)).toBeTruthy();
-    const badge = screen.getByTestId("kt2-outcome");
+    const badge = screen.getByTestId("evidence-slice-outcome");
     expect(badge.textContent).toBe(UI_COPY.outcomeFailed);
     expect(badge.className).toContain("outcome-fail");
     expect(badge.className).not.toContain("outcome-pass");
@@ -100,8 +104,6 @@ describe("KT#2 vertical-slice UI contract", () => {
     expect(formatPackageOutcome(undefined, true)).not.toMatch(/Published/i);
   });
 
-  // Tree-wide assignment scan: src/summary-passed-source-scan.test.ts (ADR-001 UI assignment guard).
-
   it("places the bbox from problem_zone on the fixture letter page", () => {
     const style = overlayRectStyle(stampFinding.problem_zone);
     expect(style).not.toBeNull();
@@ -113,7 +115,7 @@ describe("KT#2 vertical-slice UI contract", () => {
 
   it("renders an overlay image when the CLI PNG href is provided", () => {
     render(
-      <VerticalSliceKt2
+      <EvidenceSlicePanel
         report={buildReport("failed")}
         issue={stampFinding}
         overlaySrc="overlay-problem-zone.png"
@@ -121,6 +123,6 @@ describe("KT#2 vertical-slice UI contract", () => {
     );
     const img = screen.getByRole("img", { name: /Наложение зоны/i });
     expect(img.getAttribute("src")).toBe("overlay-problem-zone.png");
-    expect(screen.queryByTestId("kt2-overlay-bbox")).toBeNull();
+    expect(screen.queryByTestId("evidence-overlay-bbox")).toBeNull();
   });
 });

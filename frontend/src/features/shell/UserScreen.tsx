@@ -1,7 +1,7 @@
 import BlockerHonestyPanel from "../honesty/BlockerHonestyPanel";
 import CoverageMapPanel from "../../components/CoverageMapPanel";
 import ReviewKpiPanel from "../../components/ReviewKpiPanel";
-import TzWorkplaceCoveragePanel from "../../components/TzWorkplaceCoveragePanel";
+import WorkplaceCoveragePanel from "../../components/WorkplaceCoveragePanel";
 import type { WorkspaceView } from "../../components/WorkspaceNav";
 import type { ValidationReport } from "../../lib/types";
 import { UI_COPY } from "../../lib/ui-copy";
@@ -13,7 +13,7 @@ type UserScreenProps = {
   onNavigateToFindings: () => void;
 };
 
-/** Экран «Эффект»: сначала «что не проверялось», затем блокеры, карта ТЗ, KPI. Только чтение. */
+/** Экран «Эффект»: сначала «что не проверялось», затем ограничения, карта функций и KPI. Только чтение. */
 export default function UserScreen({
   selectedReportId,
   selectedReport,
@@ -31,7 +31,7 @@ export default function UserScreen({
         <p className="panel-empty">{UI_COPY.selectReport}</p>
       )}
       <BlockerHonestyPanel />
-      <TzWorkplaceCoveragePanel onOpenScreen={onOpenScreen} />
+      <WorkplaceCoveragePanel onOpenScreen={onOpenScreen} />
       <ReviewKpiPanel reportId={selectedReportId} />
     </div>
   );

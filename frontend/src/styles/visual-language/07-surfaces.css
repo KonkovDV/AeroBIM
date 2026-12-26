@@ -412,14 +412,14 @@
 
 .viewer-selection-card,
 .viewer-element-props,
-.kt2-slice-quote {
+.evidence-slice-quote {
   padding: var(--vl-space-3) var(--vl-space-4);
   border-top: 1px solid var(--vl-line);
   font-size: var(--vl-text-xs);
   color: var(--vl-text-secondary);
 }
 
-.kt2-slice-quote {
+.evidence-slice-quote {
   border-left: 3px solid var(--vl-accent-line);
   border-top: 0;
   background: var(--vl-accent-soft);

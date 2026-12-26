@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { WorkspaceView } from "../components/WorkspaceNav";
-import { scrollExpertWorkplaceIntoView, scrollFindingListIntoView } from "../lib/rehearsal-land";
+import { scrollExpertWorkplaceIntoView, scrollFindingListIntoView } from "../lib/workspace-scroll";
 
 export type WorkspaceLanding = {
   /** После следующего перехода на «Ревью» приземлиться на рабочее место эксперта. */

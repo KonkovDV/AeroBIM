@@ -81,7 +81,7 @@ describe("UI3 P0.1: русификация — страж латиницы", () 
     expect(RU_COPY.runTimer("01:23")).toContain("SLA не заявляем");
     expect(RU_COPY.runTimerIdle).toContain("SLA не заявляем");
     expect(RU_COPY.runTimer("01:23")).not.toMatch(/до\s*30\s*мин/);
-    expect(EVIDENCE_COPY.runTimer("01:23")).toContain("Цель ТЗ записана как 30:00");
+    expect(EVIDENCE_COPY.runTimer("01:23")).toContain("не измерено");
     expect(EVIDENCE_COPY.runTimer("01:23")).toContain("SLA не заявляем");
     expect(EVIDENCE_COPY.runTimerIdle).toContain("SLA не заявляем");
     expect(EVIDENCE_COPY.runTimer("01:23")).not.toMatch(/до\s*30\s*мин/);

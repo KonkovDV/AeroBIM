@@ -1,7 +1,7 @@
 /**
- * Shared helpers for the expert-workplace rehearsal scripts.
+ * Shared helpers for the expert-workplace browser smoke scripts.
  *
- * Local Vite-dev stack only. Not the KT#3 jury CLI (`run_kt3_jury`).
+ * Local Vite-dev stack only. Not the headless CLI (`run_demo_ifc_acceptance_gate`).
  * Not a customer pack, not SSO, not product accuracy.
  */
 import { readFile } from "node:fs/promises";
@@ -429,11 +429,11 @@ export async function assertHonestyOnExpertScreen(page, { expectDemo = true } = 
     throw new Error(`role banner missing honesty needle, got: ${roleText}`);
   }
 
-  const rehearsal = page.getByTestId("rehearsal-one-click");
-  await rehearsal.waitFor({ state: "visible" });
-  const rehearsalText = (await rehearsal.textContent()) ?? "";
-  if (!rehearsalText.includes(COPY.rehearsalNeedle)) {
-    throw new Error("rehearsal one-click copy missing");
+  const quickStart = page.getByTestId("quick-start-hint");
+  await quickStart.waitFor({ state: "visible" });
+  const quickStartText = (await quickStart.textContent()) ?? "";
+  if (!quickStartText.includes(COPY.rehearsalNeedle)) {
+    throw new Error("quick-start hint copy missing");
   }
 
   const exportBar = page.getByTestId("export-actions");

@@ -953,9 +953,9 @@ describe("App", () => {
     fireEvent.click(screen.getByRole("button", { name: "Эффект" }));
     expect(screen.getByRole("main").getAttribute("id")).toBe("work-area");
     const coverage = screen.getByTestId("coverage-map");
-    const tzMap = screen.getByTestId("tz-workplace-coverage");
+    const tzMap = screen.getByTestId("workplace-coverage");
     expect(coverage.compareDocumentPosition(tzMap) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(screen.getByTestId("tz-workplace-coverage")).toBeTruthy();
+    expect(screen.getByTestId("workplace-coverage")).toBeTruthy();
     expect(screen.getByTestId("review-kpi-panel")).toBeTruthy();
     expect(screen.getByTestId("blocker-honesty-panel")).toBeTruthy();
     expect(screen.getByTestId("SCR-DIFF")).toBeTruthy();
@@ -1310,7 +1310,7 @@ describe("App", () => {
       content_type: null,
     });
     submitAnalyzeProjectPackageMock.mockResolvedValue({
-      job_id: "job-kt3",
+      job_id: "job-demo",
       status: "succeeded",
       report_id: packed.report_id,
     });
@@ -1327,7 +1327,7 @@ describe("App", () => {
     expect(await screen.findByTestId("analyze-run-panel")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Запустить анализ" }));
     expect(await screen.findByTestId("expert-workplace")).toBeTruthy();
-    expect(screen.getByTestId("rehearsal-one-click")).toBeTruthy();
+    expect(screen.getByTestId("quick-start-hint")).toBeTruthy();
     expect(screen.getByTestId("remark-card")).toBeTruthy();
     expect(screen.getByTestId("export-actions")).toBeTruthy();
     expect(screen.getByRole("button", { name: "BCF" })).toBeTruthy();
