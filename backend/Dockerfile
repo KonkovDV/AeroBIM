@@ -1,5 +1,5 @@
 # ---------- build ----------
-FROM python:3.12-slim@sha256:57cd7c3a7a273101a6485ba99423ee568157882804b1124b4dd04266317710de AS builder
+FROM python:3.15-slim@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a AS builder
 WORKDIR /build
 COPY pyproject.toml requirements-lock.txt ./
 COPY src/ src/
@@ -13,7 +13,7 @@ RUN printf '%s\n' \
     && pip install --no-cache-dir --prefix=/install --no-deps .
 
 # ---------- production ----------
-FROM python:3.12-slim@sha256:57cd7c3a7a273101a6485ba99423ee568157882804b1124b4dd04266317710de
+FROM python:3.15-slim@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a
 LABEL org.opencontainers.image.source="https://github.com/KonkovDV/AeroBIM"
 LABEL org.opencontainers.image.description="AeroBIM API and isolated IFC analyze worker"
 LABEL org.opencontainers.image.licenses="MIT AND LGPL-3.0-or-later AND Apache-2.0 AND BSD-3-Clause"
