@@ -98,12 +98,27 @@ export default function IfcViewerPanel({
 
   const reportId = report?.report_id ?? null;
 
+  const ifcSchemaStatus = report?.capabilities?.ifc_schema?.status ?? null;
+  const ifcValidationReason = report?.capabilities?.ifc_validation?.reason ?? "";
+
   useEffect(() => {
     const controller = controllerRef.current;
     if (!controllerReady || controller === null) {
       return;
     }
     if (reportId === null) {
+      controller.clearModel();
+      setViewerStatus("idle");
+      setViewerError(null);
+      setViewerCapBlocked(false);
+      setStoreys([]);
+      setStoreyFilter("");
+      setElementProps(null);
+      return;
+    }
+    const isDocumentOnly =
+      ifcSchemaStatus === "skipped" && ifcValidationReason.includes("ifc_path omitted");
+    if (isDocumentOnly) {
       controller.clearModel();
       setViewerStatus("idle");
       setViewerError(null);
@@ -162,7 +177,7 @@ export default function IfcViewerPanel({
       cancelled = true;
       abort.abort();
     };
-  }, [controllerReady, reportId]);
+  }, [controllerReady, reportId, ifcSchemaStatus, ifcValidationReason]);
 
   useEffect(() => {
     applySelection();

@@ -267,7 +267,8 @@ class PackageDocumentReader:
     ) -> PackageDocument:
         path = source.path
         if path is None or source.text.strip():
-            name = path.name if path is not None else ""
+            # Never fabricate read=True for an uninspected disk file when inline text shadowed it.
+            name = "" if source.text.strip() else (path.name if path is not None else "")
             pasted = DocumentReading(role=role, name=name, read=True)
             return PackageDocument(
                 role=role, source=source, reading=pasted if source.text.strip() else None
@@ -283,6 +284,8 @@ class PackageDocumentReader:
             return self._placed_office(role, source, path)
         if suffix not in _PLAIN_TEXT_SUFFIXES:
             return _unread(role, source, path, f"формат {suffix} программа не читает")
+        if path.stat().st_size > 25 * 1024 * 1024:
+            return _unread(role, source, path, "файл слишком большой")
         try:
             text = decode_text_bytes(path.read_bytes())
         except ValueError:
@@ -368,7 +371,8 @@ class PackageDocumentReader:
         try:
             return _Taken(list(self._requirement_extractor.extract(source)), [])
         except ValueError:
-            if not source.text.strip() or has_broken_rule_row(source.text):
+            is_markdown = source.path is not None and source.path.suffix.lower() == ".md"
+            if not source.text.strip() or (not is_markdown and has_broken_rule_row(source.text)):
                 raise
         rule_text, prose = split_requirement_text(source.text)
         rules = self._rules(replace(source, text=rule_text))
@@ -472,10 +476,14 @@ def _unparsed(text: str, requirements: Iterable[ParsedRequirement]) -> tuple[str
     nothing is claimed about its coverage.
     """
 
-    quoted = Counter((requirement.evidence_text or "").strip() for requirement in requirements)
-    if not quoted.keys() <= {line.strip() for line in text.splitlines()}:
+    lines = {line.strip() for line in text.splitlines()}
+    raw_quoted = Counter((requirement.evidence_text or "").strip() for requirement in requirements)
+    if "" in raw_quoted:
         return ()
-    return unparsed_requirements(text, quoted)
+    matched = Counter({key: count for key, count in raw_quoted.items() if key in lines})
+    if raw_quoted and not matched:
+        return ()
+    return unparsed_requirements(text, matched)
 
 
 def _requirement_sentences(text: str) -> str:

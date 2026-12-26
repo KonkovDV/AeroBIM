@@ -75,25 +75,52 @@ def render_report_pdf_bytes(
 ) -> bytes:
     """Build a PDF; page 1 starts with the executive brief, then the coverage map."""
 
+    from aerobim.presentation.http.report_front import front_page
+
     normalized = "en" if str(locale).strip().lower().startswith("en") else "ru"
     summary: dict[str, Any] = data.get("summary") or {}
     status, _status_class = summary_headline(summary)
+    passed_token = str(bool(summary.get("passed"))).lower()
+    front = front_page(data, locale=normalized)
     labels = layer_labels(normalized)
     tz_labels = tz_section_labels(normalized)
     story: list[Any] = [
         _p(f"AeroBIM Validation Report {report_id}", 12),
-        _p(f"Outcome: {status}"),
+        _p(f"Outcome: {status} (summary.passed={passed_token})"),
+        _p(f"{front.verdict}. {front.lead}", 10),
         _p(
             f"Issues: {summary.get('issue_count', 0)} "
             f"(errors={summary.get('error_count', 0)}, warnings={summary.get('warning_count', 0)})"
         ),
-        Spacer(1, 4 * mm),
-        *_executive_brief_pdf_blocks(data, locale=normalized),
-        Spacer(1, 4 * mm),
-        _p("=== CHECK COVERAGE MAP (page 1) ===", 11),
-        _p("'no findings' != 'not checked'. Verdict-neutral observability."),
-        Spacer(1, 2 * mm),
+        Spacer(1, 3 * mm),
     ]
+    if front.rows:
+        story.append(_p(front.words.mismatches, 10))
+        for idx, row in enumerate(front.rows[:100], start=1):
+            extra = f" — {row.element}" if row.element else ""
+            story.append(_p(f"{idx}. [{row.severity}] {row.essence}{extra}"))
+        if len(front.rows) > 100:
+            story.append(_p(f"... (+{len(front.rows) - 100})"))
+        story.append(Spacer(1, 3 * mm))
+    if front.for_a_person:
+        story.append(_p(front.words.for_a_person, 10))
+        for line in front.for_a_person:
+            story.append(_p(f"- {line}"))
+        story.append(Spacer(1, 3 * mm))
+    if front.not_run:
+        story.append(_p(front.words.not_run, 10))
+        for line in front.not_run:
+            story.append(_p(f"- {line}"))
+        story.append(Spacer(1, 3 * mm))
+    story.extend(
+        [
+            *_executive_brief_pdf_blocks(data, locale=normalized),
+            Spacer(1, 4 * mm),
+            _p("=== CHECK COVERAGE MAP (page 1) ===", 11),
+            _p("'no findings' != 'not checked'. Verdict-neutral observability."),
+            Spacer(1, 2 * mm),
+        ]
+    )
     coverage_lines = coverage_lines_for_export(data.get("coverage") or {})
     if not coverage_lines:
         story.append(_p("(no coverage data)"))

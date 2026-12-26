@@ -88,13 +88,15 @@ def marked_elements(model: Any, kinds: Iterable[ElementKind]) -> tuple[ModelElem
 def _unit_scale(model: Any, unit: str) -> float:
     """Factor to metres or square metres. An unknown unit is an error, not a one."""
 
+    import math
+
     from ifcopenshell.util.unit import calculate_unit_scale
 
     try:
         scale = float(calculate_unit_scale(model, unit))
     except Exception as exc:
         raise RuntimeError(f"{unit} scale NOT_VERIFIED") from exc
-    if scale <= 0:
+    if not math.isfinite(scale) or scale <= 0:
         raise RuntimeError(f"{unit} scale NOT_VERIFIED")
     return scale
 
@@ -240,12 +242,19 @@ def _quantity(
 
 
 def _number(value: object) -> float | None:
+    import math
+
     if isinstance(value, str):
         try:
             value = float(value.strip().replace(",", "."))
         except ValueError:
             return None
-    if isinstance(value, bool) or not isinstance(value, int | float) or value <= 0:
+    if (
+        isinstance(value, bool)
+        or not isinstance(value, int | float)
+        or not math.isfinite(float(value))
+        or value <= 0
+    ):
         return None
     return float(value)
 

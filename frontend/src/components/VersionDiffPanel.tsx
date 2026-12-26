@@ -151,7 +151,9 @@ export default function VersionDiffPanel({ reports }: VersionDiffPanelProps) {
             >
               {sorted.map((row) => (
                 <option key={`b-${row.report_id}`} value={row.report_id}>
-                  {row.created_at} · {row.report_id.slice(0, 8)}
+                  {[row.project_name || "Без проекта", row.discipline || "", row.created_at.slice(0, 10), row.report_id.slice(0, 8)]
+                    .filter(Boolean)
+                    .join(" · ")}
                 </option>
               ))}
             </select>
@@ -165,7 +167,9 @@ export default function VersionDiffPanel({ reports }: VersionDiffPanelProps) {
             >
               {sorted.map((row) => (
                 <option key={`h-${row.report_id}`} value={row.report_id}>
-                  {row.created_at} · {row.report_id.slice(0, 8)}
+                  {[row.project_name || "Без проекта", row.discipline || "", row.created_at.slice(0, 10), row.report_id.slice(0, 8)]
+                    .filter(Boolean)
+                    .join(" · ")}
                 </option>
               ))}
             </select>
@@ -180,7 +184,6 @@ export default function VersionDiffPanel({ reports }: VersionDiffPanelProps) {
       ) : null}
       {diff && loadedPair === `${effectiveBaseline}:${effectiveHead}` ? (
         <>
-          <p className="compact-copy">{diff.note}</p>
           <div className="summary-grid">
             <article className="summary-tile">
               <span>{UI_COPY.diffNew}</span>
@@ -203,6 +206,8 @@ export default function VersionDiffPanel({ reports }: VersionDiffPanelProps) {
           <Bucket title={UI_COPY.diffGoneNote} keys={diff.no_longer_reported} testId="diff-no-longer-reported" />
           <Bucket title={UI_COPY.diffStill} keys={diff.still_reported} testId="diff-still-reported" />
           <SeverityBucket changes={diff.severity_changed ?? []} />
+          <Bucket title="Элементы только в базовой версии" keys={diff.elements_only_in_old ?? []} testId="diff-elements-old" />
+          <Bucket title="Элементы только в новой версии" keys={diff.elements_only_in_new ?? []} testId="diff-elements-new" />
         </>
       ) : null}
     </section>

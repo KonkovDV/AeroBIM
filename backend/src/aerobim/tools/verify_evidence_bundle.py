@@ -41,16 +41,32 @@ def _load_json(path: Path, errors: list[str]) -> dict[str, Any] | None:
     return payload
 
 
+def _safe_bundle_child(bundle_dir: Path, name: str) -> Path | None:
+    from aerobim.core.security.path_jail import PathJailError, reject_symlinks
+
+    cleaned = str(name)
+    if not cleaned or "\x00" in cleaned or "\\" in cleaned or cleaned.startswith("/"):
+        return None
+    base = bundle_dir.resolve()
+    try:
+        candidate = (base / cleaned).resolve()
+        candidate.relative_to(base)
+        reject_symlinks(base / cleaned, base=base)
+    except (PathJailError, ValueError, OSError):
+        return None
+    return candidate
+
+
 def verify_evidence_bundle(bundle_dir: Path) -> dict[str, Any]:
     """Verify bundle integrity + manifest/artifact consistency.
 
     ``ok`` only when every declared artifact exists, every declared digest
-    recomputes, and cross-checks hold. Never fakes a pass: any unreadable or
-    missing piece is a finding.
+    recomputes, no unlisted files are present, and cross-checks hold.
     """
 
     errors: list[str] = []
-    manifest_path = bundle_dir / "manifest.json"
+    bundle_root = bundle_dir.resolve()
+    manifest_path = bundle_root / "manifest.json"
     if not manifest_path.is_file():
         return {
             "artifact_type": "aerobim_evidence_bundle_verification",
@@ -72,7 +88,11 @@ def verify_evidence_bundle(bundle_dir: Path) -> dict[str, Any]:
         if not declared_names:
             errors.append("manifest.artifacts missing or empty")
         for name in declared_names:
-            if not (bundle_dir / name).is_file():
+            target = _safe_bundle_child(bundle_root, name)
+            if target is None:
+                errors.append(f"unsafe declared artifact path: {name!r}")
+                continue
+            if not target.is_file():
                 errors.append(f"declared artifact missing: {name}")
 
         output_hashes = manifest.get("output_file_sha256")
@@ -84,7 +104,10 @@ def verify_evidence_bundle(bundle_dir: Path) -> dict[str, Any]:
             if name != "manifest.json" and name not in output_hashes:
                 errors.append(f"artifact has no digest entry: {name}")
         for name, declared in output_hashes.items():
-            target = bundle_dir / str(name)
+            target = _safe_bundle_child(bundle_root, str(name))
+            if target is None:
+                errors.append(f"unsafe digest path: {name!r}")
+                continue
             if not target.is_file():
                 errors.append(f"digest entry for absent file: {name}")
                 continue
@@ -93,9 +116,14 @@ def verify_evidence_bundle(bundle_dir: Path) -> dict[str, Any]:
             if recomputed != str(declared).strip().lower():
                 errors.append(f"digest mismatch: {name}")
 
+        allowed_files = {"manifest.json", *declared_names, *(str(k) for k in output_hashes)}
+        for child in sorted(bundle_root.iterdir()):
+            if child.name not in allowed_files:
+                errors.append(f"unlisted file in bundle directory: {child.name}")
+
         # Dual-truth cross-checks against the hashed artifacts (RTATOM-G04 class).
         report = None
-        report_path = bundle_dir / "report.json"
+        report_path = bundle_root / "report.json"
         if report_path.is_file():
             report = _load_json(report_path, errors)
         if report is not None:
@@ -105,7 +133,7 @@ def verify_evidence_bundle(bundle_dir: Path) -> dict[str, Any]:
             if int(summary.get("issue_count") or 0) != int(manifest.get("issue_count") or 0):
                 errors.append("report.json issue_count != manifest.issue_count")
 
-        findings_path = bundle_dir / "findings.json"
+        findings_path = bundle_root / "findings.json"
         if findings_path.is_file():
             try:
                 findings = json.loads(findings_path.read_text(encoding="utf-8"))
@@ -117,7 +145,7 @@ def verify_evidence_bundle(bundle_dir: Path) -> dict[str, Any]:
             ):
                 errors.append("findings.json length != manifest.issue_count")
 
-        html_path = bundle_dir / "report.html"
+        html_path = bundle_root / "report.html"
         if html_path.is_file():
             html_text = html_path.read_text(encoding="utf-8")
             expected = (
@@ -130,7 +158,7 @@ def verify_evidence_bundle(bundle_dir: Path) -> dict[str, Any]:
                     "report.html Shared-gate status does not match manifest.summary_passed"
                 )
 
-        run_manifest_path = bundle_dir / "run_manifest.json"
+        run_manifest_path = bundle_root / "run_manifest.json"
         if run_manifest_path.is_file():
             run_manifest = _load_json(run_manifest_path, errors)
             if run_manifest is not None:
@@ -139,7 +167,21 @@ def verify_evidence_bundle(bundle_dir: Path) -> dict[str, Any]:
                 if declared_hash != actual_hash:
                     errors.append("reproducibility_hash differs between manifest and run_manifest")
 
-        sarif_path = bundle_dir / "findings.sarif.json"
+        chain_path = bundle_root / "package_source_hash_chain.json"
+        if chain_path.is_file():
+            chain_doc = _load_json(chain_path, errors)
+            if chain_doc is not None:
+                declared_chain = (manifest.get("package_source_hash_chain") or {}).get(
+                    "chain_sha256"
+                )
+                if declared_chain and str(chain_doc.get("chain_sha256") or "") != str(
+                    declared_chain
+                ):
+                    errors.append(
+                        "package_source_hash_chain.json chain_sha256 differs from manifest"
+                    )
+
+        sarif_path = bundle_root / "findings.sarif.json"
         if sarif_path.is_file():
             sarif_doc = _load_json(sarif_path, errors)
             if sarif_doc is not None:
@@ -148,7 +190,7 @@ def verify_evidence_bundle(bundle_dir: Path) -> dict[str, Any]:
                         f"findings.sarif.json unexpected version: {sarif_doc.get('version')!r}"
                     )
                 runs = sarif_doc.get("runs")
-                run_repro = None
+                run_props: dict[str, Any] = {}
                 if isinstance(runs, list) and runs and isinstance(runs[0], dict):
                     invocations = runs[0].get("invocations")
                     if (
@@ -158,12 +200,25 @@ def verify_evidence_bundle(bundle_dir: Path) -> dict[str, Any]:
                     ):
                         props = invocations[0].get("properties")
                         if isinstance(props, dict):
-                            run_repro = props.get("reproducibility_hash")
-                if str(run_repro or "") != str(manifest.get("reproducibility_hash") or ""):
+                            run_props = props
+                if str(run_props.get("reproducibility_hash") or "") != str(
+                    manifest.get("reproducibility_hash") or ""
+                ):
                     errors.append("findings.sarif.json reproducibility_hash differs from manifest")
+                report_outcome = (
+                    (report.get("summary") or {}).get("outcome")
+                    if isinstance(report, dict)
+                    else None
+                )
+                if (
+                    "summary_outcome" in run_props
+                    and report_outcome
+                    and str(run_props.get("summary_outcome") or "") != str(report_outcome)
+                ):
+                    errors.append("findings.sarif.json summary_outcome differs from report.json")
 
     in_toto_verified = False
-    intoto_path = bundle_dir / "attestation.intoto.json"
+    intoto_path = bundle_root / "attestation.intoto.json"
     declared_intoto = (
         isinstance(manifest, dict)
         and isinstance(manifest.get("artifacts"), dict)
@@ -174,12 +229,27 @@ def verify_evidence_bundle(bundle_dir: Path) -> dict[str, Any]:
         if intoto_doc is not None and manifest is not None:
             ok_intoto, intoto_errors = verify_in_toto_evidence_statement(
                 intoto_doc,
-                bundle_dir=bundle_dir,
+                bundle_dir=bundle_root,
                 expected_reproducibility_hash=str(manifest.get("reproducibility_hash") or ""),
                 expected_derived_outcome=str(manifest.get("derived_outcome") or ""),
             )
             in_toto_verified = ok_intoto
             errors.extend(intoto_errors)
+            subjects = intoto_doc.get("subject")
+            subject_names = {
+                str(item.get("name") or "")
+                for item in (subjects if isinstance(subjects, list) else [])
+                if isinstance(item, dict)
+            }
+            expected_subjects = {
+                str(name)
+                for name in (manifest.get("output_file_sha256") or {})
+                if str(name) != "attestation.intoto.json"
+            }
+            missing_subjects = sorted(expected_subjects - subject_names)
+            if missing_subjects:
+                in_toto_verified = False
+                errors.append(f"in-toto attestation omits hashed bundle files: {missing_subjects}")
 
     return {
         "artifact_type": "aerobim_evidence_bundle_verification",

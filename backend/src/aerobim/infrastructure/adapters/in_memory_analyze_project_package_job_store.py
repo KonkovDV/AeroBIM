@@ -99,16 +99,30 @@ class InMemoryAnalyzeProjectPackageJobStore:
     def _persist_snapshot(self) -> None:
         if self._snapshot_path is None:
             return
+        import os
+        import tempfile
+
         self._snapshot_path.parent.mkdir(parents=True, exist_ok=True)
         payload: list[dict[str, object]] = []
         for job in self._jobs.values():
             serialized = asdict(job)
             serialized["status"] = job.status.value
             payload.append(serialized)
-        self._snapshot_path.write_text(
-            json.dumps(payload, ensure_ascii=False, indent=2),
-            encoding="utf-8",
+        encoded = json.dumps(payload, ensure_ascii=False, indent=2)
+        fd, tmp_name = tempfile.mkstemp(
+            dir=str(self._snapshot_path.parent),
+            prefix=f".{self._snapshot_path.name}.",
+            suffix=".tmp",
         )
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as handle:
+                handle.write(encoded)
+                handle.flush()
+                os.fsync(handle.fileno())
+            os.replace(tmp_name, self._snapshot_path)
+        except Exception:
+            Path(tmp_name).unlink(missing_ok=True)
+            raise
 
     def create(
         self,

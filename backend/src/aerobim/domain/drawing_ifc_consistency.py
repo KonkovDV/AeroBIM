@@ -465,7 +465,7 @@ def compare_drawing_length_to_ifc(
                 drawing_source=drawing_source,
                 ifc_revision=ifc_revision,
                 extra_evidence=(
-                    f"ifc_path:{ifc_path}" if ifc_path is not None else "ifc_path:unknown",
+                    f"ifc:{ifc_path.name}" if ifc_path is not None else "ifc:unknown",
                     f"ifc_sha256:{ifc_sha256 or 'unknown'}",
                     f"drawing_value_si_m:{parsed.si_value}",
                     f"ifc_value_si_m:{observation.value.si_value}",

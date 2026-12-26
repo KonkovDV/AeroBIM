@@ -239,7 +239,6 @@ def _tool_error(message: str) -> dict[str, Any]:
     }
     return {
         "content": [{"type": "text", "text": json.dumps(payload, ensure_ascii=False)}],
-        "structuredContent": payload,
         "isError": True,
     }
 
@@ -259,12 +258,14 @@ class ReadOnlyMcpDispatcher:
         ]
         | None = None,
         bound_tenant_id: str | None = None,
+        enforce_object_acl: bool = False,
     ) -> None:
         self._list_reports = list_reports
         self._load_report = load_report
         self._load_review_events = load_review_events
         self._run_takeoff = run_takeoff
         self._bound_tenant_id = normalize_tenant_id(bound_tenant_id)
+        self._enforce_object_acl = bool(enforce_object_acl or self._bound_tenant_id)
         self._principal = AuthPrincipal(
             tenant_id=self._bound_tenant_id,
             subject="mcp-readonly",
@@ -275,14 +276,16 @@ class ReadOnlyMcpDispatcher:
     def _authorized_report(self, report_id: str) -> ValidationReport:
         report = self._load_report(report_id)
         if report is None:
-            raise LookupError(f"report not found: {report_id}")
+            raise LookupError("report not found")
+        if self._enforce_object_acl and not self._bound_tenant_id:
+            raise LookupError("report not found")
         allowed = principal_may_access_tenant_id(
-            enforce_object_acl=bool(self._bound_tenant_id),
+            enforce_object_acl=self._enforce_object_acl,
             principal=self._principal,
             tenant_id=report.tenant_id,
         )
         if not allowed:
-            raise PermissionError(f"report access denied: {report_id}")
+            raise LookupError("report not found")
         return report
 
     def _events(self, report_id: str) -> Sequence[ReviewEvent]:
@@ -392,8 +395,10 @@ class ReadOnlyMcpDispatcher:
         try:
             report_id = _validate_report_id(parts[0])
             report = self._authorized_report(report_id)
-        except (ValueError, LookupError, PermissionError) as exc:
-            return _jsonrpc_error(request_id, -32004, str(exc))
+        except ValueError as exc:
+            return _jsonrpc_error(request_id, -32602, str(exc))
+        except (LookupError, PermissionError):
+            return _jsonrpc_error(request_id, -32002, "resource not found")
 
         if len(parts) == 2 and parts[1] == "sarif":
             manifest = build_run_manifest(report, request_id=report.request_id)
@@ -448,12 +453,13 @@ class ReadOnlyMcpDispatcher:
             },
             "reproducibility_hash": manifest.reproducibility_hash,
             "capabilities": _capability_snapshot(report),
+            "run_passport": getattr(report, "run_passport", None),
         }
 
     def _handle_tools_call(self, request_id: object, params: Mapping[str, Any]) -> dict[str, Any]:
         name = str(params.get("name") or "").strip()
         if name not in _TOOL_NAMES:
-            return _jsonrpc_result(request_id, _tool_error(f"unknown or disallowed tool: {name!r}"))
+            return _jsonrpc_error(request_id, -32602, f"unknown or disallowed tool: {name!r}")
         raw_args = params.get("arguments")
         args: Mapping[str, Any] = raw_args if isinstance(raw_args, Mapping) else {}
         try:
@@ -538,9 +544,17 @@ class ReadOnlyMcpDispatcher:
                         "origin": origin,
                         "category": issue.category.value,
                         "message": issue.message,
+                        "source_id": issue.source_id,
+                        "target_ref": issue.target_ref,
                         "element_guid": issue.element_guid,
+                        "element_name": getattr(issue, "element_name", None),
                         "ifc_entity": issue.ifc_entity,
                         "storey_name": issue.storey_name,
+                        "property_set": issue.property_set,
+                        "property_name": issue.property_name,
+                        "expected_value": issue.expected_value,
+                        "observed_value": issue.observed_value,
+                        "unit": issue.unit,
                         "evidence_refs": list(issue.evidence_refs),
                     }
                 )
@@ -597,6 +611,9 @@ class ReadOnlyMcpDispatcher:
         raise ValueError(f"unsupported tool: {name!r}")
 
 
+_MAX_HEADER_LINES = 32
+
+
 def read_jsonrpc_message(stream: BinaryIO) -> tuple[dict[str, Any], bool] | None:
     """Read one JSON-RPC message supporting both Content-Length and NDJSON framing.
 
@@ -604,21 +621,37 @@ def read_jsonrpc_message(stream: BinaryIO) -> tuple[dict[str, Any], bool] | None
     """
 
     while True:
-        line = stream.readline()
+        line = stream.readline(_MAX_MESSAGE_BYTES + 1)
         if not line:
             return None
+        if len(line) > _MAX_MESSAGE_BYTES:
+            raise ValueError("JSON-RPC header/line exceeds size limit")
         stripped = line.strip()
         if not stripped:
             continue
-        if stripped.lower().startswith(b"content-length:"):
-            length_str = stripped.split(b":", 1)[1].strip()
-            content_length = int(length_str)
+        low = stripped.lower()
+        if low.startswith((b"content-length:", b"content-type:")):
+            headers: dict[bytes, bytes] = {}
+            header_line: bytes = stripped
+            for _ in range(_MAX_HEADER_LINES):
+                if b":" in header_line:
+                    key, val = header_line.split(b":", 1)
+                    headers[key.strip().lower()] = val.strip()
+                nxt = stream.readline(4096)
+                if not nxt:
+                    break
+                if len(nxt) >= 4096 and not nxt.endswith(b"\n"):
+                    raise ValueError("header line exceeds limit")
+                if nxt in {b"\r\n", b"\n"}:
+                    break
+                header_line = nxt.strip()
+            else:
+                raise ValueError("too many JSON-RPC framing headers")
+            if b"content-length" not in headers:
+                raise ValueError("missing Content-Length header")
+            content_length = int(headers[b"content-length"])
             if content_length < 0 or content_length > _MAX_MESSAGE_BYTES:
                 raise ValueError(f"invalid Content-Length: {content_length}")
-            while True:
-                header_line = stream.readline()
-                if not header_line or header_line in {b"\r\n", b"\n"}:
-                    break
             body = stream.read(content_length)
             if len(body) != content_length:
                 raise ValueError("truncated Content-Length JSON-RPC message")
@@ -626,8 +659,6 @@ def read_jsonrpc_message(stream: BinaryIO) -> tuple[dict[str, Any], bool] | None
             if not isinstance(parsed, dict):
                 raise ValueError("JSON-RPC message must be an object")
             return (parsed, True)
-        if len(line) > _MAX_MESSAGE_BYTES:
-            raise ValueError("NDJSON JSON-RPC message exceeds size limit")
         parsed = json.loads(stripped.decode("utf-8"))
         if not isinstance(parsed, dict):
             raise ValueError("JSON-RPC message must be an object")

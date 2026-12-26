@@ -593,6 +593,8 @@ def open_ifc_model(ifc_path: Path, *, pin: bool = False) -> Any:
         with _lock:
             cached = _memory.get(key)
             if cached is not None:
+                if pin:
+                    cached.refs += 1
                 _memory.move_to_end(key)
                 _touch_marker(resolved, hit=True)
                 _stats["hits"] += 1

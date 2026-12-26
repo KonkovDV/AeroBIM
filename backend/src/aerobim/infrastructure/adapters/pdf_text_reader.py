@@ -25,13 +25,17 @@ class IsolatedPdfTextReader:
             RuntimeError("PDF text could not be read") for _path in paths
         ]
         pending: list[tuple[int, Path]] = []
+        slots_by_path: dict[Path, list[int]] = {}
         for index, path in enumerate(paths):
             resolved = path.resolve()
             if not resolved.is_file():
                 results[index] = FileNotFoundError(path)
             elif resolved.stat().st_size > _MAX_PDF_BYTES:
                 results[index] = ValueError("PDF is larger than 64 MB")
+            elif resolved in slots_by_path:
+                slots_by_path[resolved].append(index)
             else:
+                slots_by_path[resolved] = [index]
                 pending.append((index, resolved))
         if not pending:
             return results
@@ -43,21 +47,26 @@ class IsolatedPdfTextReader:
             try:
                 run_isolated_argv(
                     [*argv, "--output", str(output)],
-                    timeout_s=_TIMEOUT_PER_FILE_S * len(pending),
+                    timeout_s=min(300.0, _TIMEOUT_PER_FILE_S * len(pending)),
                     timeout_message="PDF text reader timed out",
                 )
             except TimeoutError as exc:
-                for index, _path in pending:
-                    results[index] = exc
+                for _index, path in pending:
+                    for slot_idx in slots_by_path[path]:
+                        results[slot_idx] = exc
             for record in _records(output):
                 slot = record.get("index")
                 if not isinstance(slot, int) or not 0 <= slot < len(pending):
                     continue
+                target_path = pending[slot][1]
                 rows = record.get("cells")
                 if isinstance(rows, list):
-                    results[pending[slot][0]] = tuple(_cell(row) for row in rows)
+                    parsed_cells = tuple(_cell(row) for row in rows)
+                    for slot_idx in slots_by_path[target_path]:
+                        results[slot_idx] = parsed_cells
                 elif record.get("error") == "password":
-                    results[pending[slot][0]] = PermissionError("PDF is protected by a password")
+                    for slot_idx in slots_by_path[target_path]:
+                        results[slot_idx] = PermissionError("PDF is protected by a password")
         return results
 
 

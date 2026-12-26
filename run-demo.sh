@@ -3,6 +3,11 @@
 # Свой проект:   ./run-demo.sh "папка с файлами"
 set -euo pipefail
 
+update=0
+if [[ "${1:-}" == "--update" ]]; then
+  update=1
+  shift
+fi
 folder="${1:-}"
 [[ -z "$folder" ]] || folder="$(cd "$folder" && pwd)"
 cd "$(dirname "$0")/backend"
@@ -21,9 +26,11 @@ if ! $python -c "import sys; raise SystemExit(sys.version_info[:2] != (3, 12))";
   exit 1
 fi
 
-echo "Ставлю библиотеки. В первый раз это занимает несколько минут."
-$python -m pip install -q -U pip
-$python -m pip install -q -e ".[raster]"
+if [[ $update -eq 1 ]] || ! $python -c "import aerobim" >/dev/null 2>&1; then
+  echo "Ставлю библиотеки. В первый раз это занимает несколько минут."
+  $python -m pip install -q -U pip
+  $python -m pip install -q -e ".[raster]"
+fi
 $python -m aerobim.tools.check_local_launch
 
 if [[ -n "$folder" ]]; then

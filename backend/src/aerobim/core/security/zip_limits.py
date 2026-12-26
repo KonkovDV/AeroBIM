@@ -14,6 +14,8 @@ DEFAULT_MAX_UNCOMPRESSED_BYTES = 512 * 1024 * 1024
 DEFAULT_MAX_MEMBER_BYTES = 256 * 1024 * 1024
 DEFAULT_MAX_COMPRESSION_RATIO = 100.0
 DEFAULT_MAX_ARCHIVE_FILE_BYTES = 512 * 1024 * 1024
+DEFAULT_MAX_OFFICE_ARCHIVE_BYTES = 25 * 1024 * 1024
+DEFAULT_MAX_OFFICE_ZIP_MEMBERS = 512
 
 
 class ZipBombError(ValueError):
@@ -253,14 +255,42 @@ def verify_zip_inflate_bytes(
         raise ZipBombError(f"Invalid ZIP archive: {exc}") from exc
 
 
+def guard_office_archive(
+    path: Path,
+    *,
+    max_file_bytes: int = DEFAULT_MAX_OFFICE_ARCHIVE_BYTES,
+    max_members: int = DEFAULT_MAX_OFFICE_ZIP_MEMBERS,
+    max_member_bytes: int = DEFAULT_MAX_MEMBER_BYTES,
+    max_total_bytes: int = DEFAULT_MAX_UNCOMPRESSED_BYTES,
+) -> ZipInspection:
+    """Validate an OOXML/ODF archive file size, central directory, and inflate stream."""
+
+    inspection = inspect_zip_path(
+        path,
+        max_members=max_members,
+        max_member_bytes=max_member_bytes,
+        max_uncompressed_bytes=max_total_bytes,
+        max_archive_file_bytes=max_file_bytes,
+    )
+    verify_zip_inflate(
+        path,
+        max_member_bytes=max_member_bytes,
+        max_total_bytes=max_total_bytes,
+    )
+    return inspection
+
+
 __all__ = [
     "DEFAULT_MAX_ARCHIVE_FILE_BYTES",
     "DEFAULT_MAX_COMPRESSION_RATIO",
     "DEFAULT_MAX_MEMBER_BYTES",
     "DEFAULT_MAX_MEMBERS",
+    "DEFAULT_MAX_OFFICE_ARCHIVE_BYTES",
+    "DEFAULT_MAX_OFFICE_ZIP_MEMBERS",
     "DEFAULT_MAX_UNCOMPRESSED_BYTES",
     "ZipBombError",
     "ZipInspection",
+    "guard_office_archive",
     "inspect_zip_bytes",
     "inspect_zip_path",
     "read_zip_member_capped",

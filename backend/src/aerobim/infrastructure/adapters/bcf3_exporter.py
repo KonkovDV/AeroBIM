@@ -130,14 +130,19 @@ def export_bcf3(
         topics = _collect_topics(report, review_events=review_events)
         if topics:
             zf.writestr("extensions.xml", _extensions_xml(topics))
+        seen_dirs: set[str] = set()
         for topic in topics:
             topic_dir = bcf_topic_zip_dir(topic.topic_guid)
+            if topic_dir in seen_dirs:
+                continue
+            seen_dirs.add(topic_dir)
             zf.writestr(f"{topic_dir}/", "")
             zf.writestr(f"{topic_dir}/markup.bcf", _build_markup3(topic))
-            zf.writestr(
-                f"{topic_dir}/viewpoint.bcfv",
-                _build_viewpoint3(topic),
-            )
+            if topic.selected_guids:
+                zf.writestr(
+                    f"{topic_dir}/viewpoint.bcfv",
+                    _build_viewpoint3(topic),
+                )
 
     return buf.getvalue()
 
@@ -197,7 +202,19 @@ def _collect_topics(
             for link in (issue.element_guid, issue.target_ref, *(issue.evidence_refs or ()))
             if link
         )
-        selected_guids: tuple[str, ...] = (issue.element_guid,) if issue.element_guid else ()
+        from aerobim.domain.advisory_origin import resolve_issue_origin
+        from aerobim.domain.ifc_globalid import is_valid_ifc_global_id
+
+        guid_candidates: list[str] = []
+        if issue.element_guid and issue.element_guid.strip():
+            guid_candidates.append(issue.element_guid.strip())
+        for ref in issue.evidence_refs or ():
+            if not isinstance(ref, str):
+                continue
+            candidate = ref.removeprefix("ifc:guid:").strip() if ref.startswith("ifc:guid:") else ""
+            if candidate and is_valid_ifc_global_id(candidate) and candidate not in guid_candidates:
+                guid_candidates.append(candidate)
+        selected_guids: tuple[str, ...] = tuple(guid_candidates)
         rule_upper = (issue.rule_id or "").upper()
         is_mep = rule_upper.startswith("AEROBIM-MEP-")
         is_template_or_unverified = (
@@ -219,7 +236,7 @@ def _collect_topics(
                 ref
                 for ref in (issue.evidence_refs or ())
                 if isinstance(ref, str)
-                and len(ref) == 22
+                and is_valid_ifc_global_id(ref)
                 and not ref.startswith(("mep:", "claim_boundary:"))
             )
             if mep_guids:
@@ -231,11 +248,12 @@ def _collect_topics(
             if review_events
             else (issue.message or "")
         )
+        resolved_origin = resolve_issue_origin(issue)
         extras = [
             line
             for line in (
                 f"finding_id={issue.finding_id}" if issue.finding_id else None,
-                f"origin={issue.origin}" if issue.origin else None,
+                f"origin={resolved_origin}",
             )
             if line
         ]
@@ -284,6 +302,15 @@ def _should_export(issue: ValidationIssue) -> bool:
         return True
     if issue.severity != Severity.WARNING:
         return False
+    if rule_id in {
+        "AEROBIM-MARK-COUNT",
+        "AEROBIM-MARK-AMBIGUOUS",
+        "AEROBIM-MARK-NOT-CHECKED",
+        "AEROBIM-DOC-UNREAD",
+        "AEROBIM-DOC-PARTIAL",
+        "AEROBIM-CLAUSE-NOT-CHECKED",
+    }:
+        return True
     return issue.category == FindingCategory.CROSS_DOCUMENT and rule_id.startswith("OPENREBAR-")
 
 
@@ -326,10 +353,13 @@ def _build_markup3(topic: _Bcf3TopicPayload) -> str:
     """Build BCF 3.0 markup.bcf XML per official markup.xsd (release_3_0)."""
     root = Element("Markup")
 
-    # Header/Files/File wrappers; File children are elements (Filename/Date).
+    # Header/Files/File wrappers; include Filename so viewers know the source artifact.
     header = SubElement(root, "Header")
     files = SubElement(header, "Files")
     file_node = SubElement(files, "File", IsExternal="true")
+    SubElement(file_node, "Filename").text = (
+        topic.reference_links[0][:255] if topic.reference_links else "package"
+    )
     SubElement(file_node, "Date").text = topic.creation_date
 
     topic_node = SubElement(
@@ -339,36 +369,43 @@ def _build_markup3(topic: _Bcf3TopicPayload) -> str:
         TopicType=topic.topic_type,
         TopicStatus=topic.topic_status,
     )
-    if topic.reference_links:
+    non_blank_links = [link for link in topic.reference_links if link and link.strip()]
+    if non_blank_links:
         reference_links = SubElement(topic_node, "ReferenceLinks")
-        for link in topic.reference_links:
+        for link in non_blank_links:
             SubElement(reference_links, "ReferenceLink").text = link
-    SubElement(topic_node, "Title").text = topic.title
-    if topic.priority:
-        SubElement(topic_node, "Priority").text = topic.priority
+    title_text = (topic.title or "Validation Issue").strip() or "Validation Issue"
+    SubElement(topic_node, "Title").text = title_text
+    if topic.priority and topic.priority.strip():
+        SubElement(topic_node, "Priority").text = topic.priority.strip()
     if topic.topic_index is not None:
         SubElement(topic_node, "Index").text = str(topic.topic_index)
-    if topic.labels:
+    non_blank_labels = [label for label in topic.labels if label and label.strip()]
+    if non_blank_labels:
         labels_node = SubElement(topic_node, "Labels")
-        for label in topic.labels:
-            SubElement(labels_node, "Label").text = label
+        for label in non_blank_labels:
+            SubElement(labels_node, "Label").text = label.strip()
     SubElement(topic_node, "CreationDate").text = topic.creation_date
     SubElement(topic_node, "CreationAuthor").text = topic.creation_author
     SubElement(topic_node, "ModifiedDate").text = topic.modified_date or topic.creation_date
     SubElement(topic_node, "ModifiedAuthor").text = topic.modified_author or topic.creation_author
-    SubElement(topic_node, "Description").text = topic.description
+    if topic.description and topic.description.strip():
+        SubElement(topic_node, "Description").text = topic.description
 
     # BCF 3.0: Comments and Viewpoints are children of Topic (moved in 3.0).
     comments_node = SubElement(topic_node, "Comments")
     for comment in topic.comments:
+        if not comment.text or not comment.text.strip():
+            continue
         comment_el = SubElement(comments_node, "Comment", Guid=comment.guid)
         SubElement(comment_el, "Date").text = comment.date
         SubElement(comment_el, "Author").text = comment.author
         SubElement(comment_el, "Comment").text = comment.text
-    viewpoints = SubElement(topic_node, "Viewpoints")
-    vp = SubElement(viewpoints, "ViewPoint", Guid=topic.viewpoint_guid)
-    SubElement(vp, "Viewpoint").text = "viewpoint.bcfv"
-    SubElement(vp, "Index").text = "0"
+    if topic.selected_guids:
+        viewpoints = SubElement(topic_node, "Viewpoints")
+        vp = SubElement(viewpoints, "ViewPoint", Guid=topic.viewpoint_guid)
+        SubElement(vp, "Viewpoint").text = "viewpoint.bcfv"
+        SubElement(vp, "Index").text = "0"
 
     return _to_xml_str(root)
 
@@ -395,7 +432,8 @@ def _build_viewpoint3(topic: _Bcf3TopicPayload) -> str:
     camera = SubElement(root, "OrthogonalCamera")
     _vector(camera, "CameraViewPoint", 10.0, 10.0, 10.0)
     _vector(camera, "CameraDirection", -0.577350269, -0.577350269, -0.577350269)
-    _vector(camera, "CameraUpVector", 0.0, 0.0, 1.0)
+    # Orthogonal to (-1,-1,-1)/sqrt(3): (-1,-1,2)/sqrt(6).
+    _vector(camera, "CameraUpVector", -0.40824829, -0.40824829, 0.81649658)
     SubElement(camera, "ViewToWorldScale").text = "10.0"
     SubElement(camera, "AspectRatio").text = "1.7777777777777777"
 

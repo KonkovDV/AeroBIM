@@ -73,10 +73,18 @@ def build_attestation(
         }
     else:
         agreement_report_sha256 = _sha256(agreement_report_path)
-        raw_agreement = json.loads(agreement_report_path.read_text(encoding="utf-8"))
-        artifact = raw_agreement if isinstance(raw_agreement, dict) else None
-        gate_result = evaluate_release_agreement_gate(artifact)
-        agreement_gate = gate_result.to_dict()
+        try:
+            raw_agreement = json.loads(agreement_report_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            agreement_gate = {
+                "status": "BLOCKED",
+                "allowed": False,
+                "reasons": [f"agreement report unreadable: {exc}"],
+            }
+        else:
+            artifact = raw_agreement if isinstance(raw_agreement, dict) else None
+            gate_result = evaluate_release_agreement_gate(artifact)
+            agreement_gate = gate_result.to_dict()
 
     payload: dict[str, object] = {
         "artifact_type": "aerobim_release_attestation",

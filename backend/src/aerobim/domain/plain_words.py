@@ -201,7 +201,22 @@ def field_words(
 
 def unit_words(unit: str | None) -> str:
     token = normalize_unit_token(unit)
-    return _UNITS.get(token.casefold().replace("·", "*"), token)
+    exact_map = {
+        "mPa": "мПа",
+        "мПа": "мПа",
+        "MPa": "МПа",
+        "МПа": "МПа",
+        "mN": "мН",
+        "мН": "мН",
+        "MN": "МН",
+        "МН": "МН",
+    }
+    if token in exact_map:
+        return exact_map[token]
+    folded = token.casefold().replace("·", "*")
+    if folded in {"mpa", "mn"}:
+        return token
+    return _UNITS.get(folded, token)
 
 
 def plain_value(value: str | None, unit: str | None = None) -> str:

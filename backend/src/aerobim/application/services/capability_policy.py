@@ -73,6 +73,8 @@ PASS_BLOCKING_FAILED_FIELDS: tuple[str, ...] = (
     # WP-05: FAILED package_completeness (missing mandatory section / pairing)
     # blocks pass; default SKIPPED stays non-blocking (soft opt-in).
     "package_completeness",
+    # PR #240: FAILED office_ingest must block pass and bind reproducibility hash.
+    "office_ingest",
 )
 
 # Older imports use the private name.

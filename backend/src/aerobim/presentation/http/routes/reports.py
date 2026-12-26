@@ -120,9 +120,10 @@ def build_reports_router(ctx: ApiContext) -> APIRouter:
         ctx.validate_report_id(report_id)
         report = ctx.load_authorized_report(report_id, principal)
         review_store = ctx.container.resolve(Tokens.REVIEW_EVENT_STORE)
+        stored_events = review_store.list_for_report(report_id)
         # The gate reads the stored state, not the client's previous_state claim.
         current_state = latest_hitl_state(
-            review_store.list_for_report(report_id),
+            stored_events,
             payload.finding_id,
             payload.issue_rule_id,
         )
@@ -134,6 +135,27 @@ def build_reports_router(ctx: ApiContext) -> APIRouter:
             current_state=current_state,
         ):
             raise HTTPException(status_code=403, detail=public_hitl_forbidden_detail())
+        if payload.event_type in {"accepted", "waived"}:
+            target_issue = next(
+                (
+                    item
+                    for item in report.issues
+                    if (payload.finding_id and item.finding_id == payload.finding_id)
+                    or (
+                        not payload.finding_id
+                        and payload.issue_rule_id
+                        and item.rule_id == payload.issue_rule_id
+                    )
+                ),
+                None,
+            )
+            if target_issue is not None and (
+                str(getattr(target_issue, "observation_status", "") or "").upper() == "NOT_VERIFIED"
+            ):
+                raise HTTPException(
+                    status_code=400,
+                    detail="Findings in NOT_VERIFIED state cannot be closed (accepted/waived).",
+                )
         try:
             assert_review_target_in_report(
                 report,
@@ -146,6 +168,16 @@ def build_reports_router(ctx: ApiContext) -> APIRouter:
         actor = review_actor_from_principal(principal)
         idem = (payload.idempotency_key or "").strip()
         if not idem:
+            matching_count = sum(
+                1
+                for ev in stored_events
+                if (payload.finding_id and ev.finding_id == payload.finding_id)
+                or (
+                    not payload.finding_id
+                    and payload.issue_rule_id
+                    and ev.issue_rule_id == payload.issue_rule_id
+                )
+            )
             idem_seed = "|".join(
                 [
                     report_id,
@@ -155,6 +187,7 @@ def build_reports_router(ctx: ApiContext) -> APIRouter:
                     actor or "",
                     payload.note or "",
                     (payload.previous_state or "").strip(),
+                    str(matching_count),
                 ]
             )
             idem = "api:" + hashlib.sha256(idem_seed.encode("utf-8")).hexdigest()[:40]

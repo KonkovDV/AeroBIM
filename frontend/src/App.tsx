@@ -107,7 +107,7 @@ export default function App() {
         />
       ) : null}
 
-      {workspaceView === "diff" ? <VersionDiffPanel reports={reportsState.filteredReports} /> : null}
+      {workspaceView === "diff" ? <VersionDiffPanel reports={reportsState.reports} /> : null}
 
       {workspaceView === "user" ? (
         <UserScreen

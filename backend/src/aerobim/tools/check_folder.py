@@ -53,6 +53,10 @@ _DOCUMENT_NAME = re.compile(
     r"(?:^|[^а-яёa-z])(?:тз|итз|техзад|техническ|задани|треб|специф|ведомост|экспликац|расч|записк)",
     re.IGNORECASE,
 )
+_CALC_NAME = re.compile(
+    r"(?:^|[^а-яёa-z])(?:расч[её]т|лира|lira|scad|скад|calc|load)",
+    re.IGNORECASE,
+)
 
 
 class FolderError(ValueError):
@@ -64,6 +68,7 @@ class Folder:
     path: Path
     model: Path | None = None
     rules: Path | None = None
+    calculation: Path | None = None
     sheets: tuple[Path, ...] = ()
     documents: tuple[Path, ...] = ()
     skipped: tuple[tuple[str, str], ...] = ()
@@ -71,15 +76,28 @@ class Folder:
 
 
 def read_folder(path: Path) -> Folder:
+    from aerobim.core.security.path_jail import PathJailError, reject_symlinks
+
     if not path.is_dir():
         raise FolderError(f"Папки «{path}» нет.")
-    files = sorted(
-        item
-        for item in path.rglob("*")
-        if item.is_file()
-        and not any(part.startswith((".", "~$")) for part in item.relative_to(path).parts)
-    )
-    kinds: dict[str, list[Path]] = {"model": [], "rules": [], "sheet": [], "document": []}
+    base = path.resolve()
+    files: list[Path] = []
+    for item in sorted(base.rglob("*")):
+        try:
+            reject_symlinks(item, base=base)
+        except PathJailError as exc:
+            raise FolderError(f"В папке обнаружена символическая ссылка: {item.name}") from exc
+        if item.is_file() and not any(
+            part.startswith((".", "~$")) for part in item.relative_to(base).parts
+        ):
+            files.append(item)
+    kinds: dict[str, list[Path]] = {
+        "model": [],
+        "rules": [],
+        "sheet": [],
+        "document": [],
+        "calculation": [],
+    }
     skipped = []
     for file in files:
         suffix = file.suffix.lower()
@@ -89,6 +107,8 @@ def read_folder(path: Path) -> Folder:
             kinds["rules"].append(file)
         elif suffix in _IMAGES or (suffix == ".pdf" and not _DOCUMENT_NAME.search(file.stem)):
             kinds["sheet"].append(file)
+        elif suffix in {".xlsx", ".xlsm", ".csv"} and _CALC_NAME.search(file.stem):
+            kinds["calculation"].append(file)
         elif suffix in _TEXTS or suffix == ".pdf":
             kinds["document"].append(file)
         else:
@@ -99,12 +119,15 @@ def read_folder(path: Path) -> Folder:
             raise FolderError(f"В папке несколько {what}: {names}. Оставьте один файл.")
     if not any(kinds.values()):
         raise FolderError(f"В папке «{path}» нет файлов, которые программа умеет читать.")
+    calculation = next(iter(kinds["calculation"]), None)
+    extra_calcs = kinds["calculation"][1:]
     return Folder(
         path=path,
         model=next(iter(kinds["model"]), None),
         rules=next(iter(kinds["rules"]), None),
+        calculation=calculation,
         sheets=tuple(kinds["sheet"]),
-        documents=tuple(kinds["document"]),
+        documents=tuple([*kinds["document"], *extra_calcs]),
         skipped=tuple(skipped),
     )
 
@@ -134,6 +157,15 @@ def package_request(folder: Folder) -> ValidationRequest:
         ifc_path=folder.model,
         ids_path=folder.rules,
         requirement_source=RequirementSource(),
+        calculation_source=(
+            RequirementSource(
+                path=folder.calculation,
+                source_kind=SourceKind.CALCULATION,
+                source_id=folder.calculation.name,
+            )
+            if folder.calculation is not None
+            else None
+        ),
         other_documents=tuple(
             RequirementSource(
                 path=path,
@@ -148,14 +180,36 @@ def package_request(folder: Folder) -> ValidationRequest:
     )
 
 
+def _redact_roots(value: Any, roots: tuple[str, ...]) -> Any:
+    if isinstance(value, str):
+        normalized = value.replace("\\", "/")
+        for root in roots:
+            prefix = root.rstrip("/") + "/"
+            if normalized.startswith(prefix):
+                return normalized[len(prefix) :]
+            if prefix in normalized:
+                normalized = normalized.replace(prefix, "")
+        return normalized
+    if isinstance(value, dict):
+        return {k: _redact_roots(v, roots) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_redact_roots(v, roots) for v in value]
+    return value
+
+
 def report_data(report: ValidationReport, folder: Folder) -> dict[str, Any]:
     """Отчёт в том виде, в каком его печатают HTML и PDF. Пути на диске в него не попадают."""
 
-    text = json.dumps(asdict(report), ensure_ascii=False, default=str)
-    for root in {str(folder.path), str(folder.path.resolve())}:
-        text = text.replace(json.dumps(root, ensure_ascii=False)[1:-1].rstrip("/\\") + "/", "")
-        text = text.replace(json.dumps(f"{root}\\", ensure_ascii=False)[1:-1], "")
-    return dict(json.loads(text))
+    raw = json.loads(json.dumps(asdict(report), ensure_ascii=False, default=str))
+    roots = tuple(
+        sorted(
+            {str(folder.path).replace("\\", "/"), str(folder.path.resolve()).replace("\\", "/")},
+            key=len,
+            reverse=True,
+        )
+    )
+    redacted = _redact_roots(raw, roots)
+    return dict(redacted) if isinstance(redacted, dict) else {}
 
 
 def write_reports(
@@ -165,6 +219,9 @@ def write_reports(
     *,
     pdf: bool = False,
     sarif: bool = False,
+    bcf: str | None = None,
+    emit_json: bool = False,
+    ito: bool = False,
 ) -> list[Path]:
     from aerobim.presentation.http.report_html import render_report_html
 
@@ -178,6 +235,14 @@ def write_reports(
         printed = target.with_suffix(".pdf")
         printed.write_bytes(render_report_pdf_bytes(report.report_id, data))
         written.append(printed)
+    if emit_json:
+        json_path = target.with_suffix(".json")
+        json_path.write_text(
+            json.dumps(data, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+            newline="\n",
+        )
+        written.append(json_path)
     if sarif:
         from aerobim.domain.run_manifest import build_run_manifest
         from aerobim.domain.sarif_export import render_sarif_json
@@ -190,6 +255,25 @@ def write_reports(
             newline="\n",
         )
         written.append(sarif_path)
+    if bcf in {"2.1", "3.0"}:
+        bcf_path = target.with_suffix(".bcf")
+        if bcf == "3.0":
+            from aerobim.infrastructure.adapters.bcf3_exporter import export_bcf3
+
+            bcf_path.write_bytes(export_bcf3(report))
+        else:
+            from aerobim.infrastructure.adapters.bcf_report_exporter import export_bcf
+
+            bcf_path.write_bytes(export_bcf(report))
+        written.append(bcf_path)
+    if ito and folder.model is not None:
+        from aerobim.domain.information_takeoff import render_ito_csv
+        from aerobim.tools.export_information_takeoff import run_ifc_information_takeoff
+
+        ito_path = target.with_suffix(".ito.csv")
+        ito_result = run_ifc_information_takeoff(folder.model)
+        ito_path.write_text(render_ito_csv(ito_result, utf8_bom=True), encoding="utf-8")
+        written.append(ito_path)
     return written
 
 
@@ -222,7 +306,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--out", type=Path, default=None, help="куда записать отчёт HTML")
     parser.add_argument("--name", default=None, help="человекочитаемое имя комплекта в отчёте")
     parser.add_argument("--pdf", action="store_true", help="записать ещё и PDF")
+    parser.add_argument("--json", action="store_true", help="записать ещё и JSON отчёт")
     parser.add_argument("--sarif", action="store_true", help="записать ещё и SARIF 2.1.0 JSON")
+    parser.add_argument("--bcf", choices=("2.1", "3.0"), default=None, help="записать BCF 2.1/3.0")
+    parser.add_argument("--ito", action="store_true", help="записать ведомость объёмов ITO CSV")
     parser.add_argument("--open", action="store_true", help="сразу открыть отчёт в браузере")
     parser.add_argument(
         "--strict", action="store_true", help="код возврата 1, если комплект не прошёл проверку"
@@ -233,15 +320,29 @@ def main(argv: Sequence[str] | None = None) -> int:
     except FolderError as problem:
         sys.stderr.write(f"{problem}\n")
         return 2
-    report = check(folder, name=args.name)
+    try:
+        report = check(folder, name=args.name)
+    except (OSError, RuntimeError, ValueError) as problem:
+        sys.stderr.write(f"Не удалось проверить папку: {problem}\n")
+        return 2
     default = folder.path.resolve().with_name(f"{folder.path.resolve().name}. Отчёт AeroBIM.html")
-    written = write_reports(report, folder, args.out or default, pdf=args.pdf, sarif=args.sarif)
+    written = write_reports(
+        report,
+        folder,
+        args.out or default,
+        pdf=args.pdf,
+        sarif=args.sarif,
+        bcf=args.bcf,
+        emit_json=args.json,
+        ito=args.ito,
+    )
     sys.stdout.write(describe(report, folder) + "\n")
     for path in written:
         sys.stdout.write(f"Отчёт: {path}\n")
     if args.open:
         show(written[0])
-    return 1 if args.strict and not report.summary.passed else 0
+    failed_strict = not report.summary.passed or bool(folder.skipped)
+    return 1 if args.strict and failed_strict else 0
 
 
 if __name__ == "__main__":

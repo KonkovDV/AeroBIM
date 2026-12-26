@@ -85,8 +85,10 @@ def _about_the_same(clause: RequirementClause, fact: TableFact) -> bool:
 
 
 def _verdict(clause: RequirementClause, fact: TableFact) -> Verdict:
+    from aerobim.domain.quantity import within_epsilon
+
     plain = clause.operator is ComparisonOperator.EQUALS and clause.number is not None
-    if plain and abs(fact.value - (clause.number or 0.0)) <= tolerance_of(fact):
+    if plain and within_epsilon(fact.value, clause.number or 0.0, tolerance_of(fact)):
         return Verdict.MEETS
     return number_verdict(fact.value, clause)
 

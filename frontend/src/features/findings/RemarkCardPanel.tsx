@@ -261,13 +261,23 @@ export default function RemarkCardPanel({
               <p className="compact-copy">{UI_COPY.noEvents}</p>
             ) : (
               <ol className="kpi-list">
-                {history.map((event) => (
-                  <li key={event.event_id}>
-                    <code>{hitlEventTypeLabel(event.event_type)}</code>
-                    {event.created_at ? ` · ${event.created_at}` : ""}
-                    {event.actor ? ` · ${event.actor}` : ""}
-                  </li>
-                ))}
+                {history.map((event) => {
+                  const stamp = event.created_at
+                    ? new Date(event.created_at).toLocaleString("ru-RU", {
+                        dateStyle: "short",
+                        timeStyle: "short",
+                      })
+                    : "";
+                  const validStamp = stamp && stamp !== "Invalid Date" ? stamp : event.created_at;
+                  return (
+                    <li key={event.event_id}>
+                      <code>{hitlEventTypeLabel(event.event_type)}</code>
+                      {validStamp ? ` · ${validStamp}` : ""}
+                      {event.actor ? ` · ${event.actor}` : ""}
+                      {event.note?.trim() ? ` — ${event.note.trim()}` : ""}
+                    </li>
+                  );
+                })}
               </ol>
             )}
           </div>

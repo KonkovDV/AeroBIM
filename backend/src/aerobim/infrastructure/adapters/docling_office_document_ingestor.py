@@ -23,6 +23,9 @@ _OFFICE_SUFFIXES = _NATIVE_DOCX | _NATIVE_XLSX | _LEGACY_BINARY | _DOCLING_SUFFI
 _MAX_OFFICE_BYTES = 25 * 1024 * 1024
 _MAX_ZIP_MEMBERS = 512
 _MAX_CELLS = 200_000
+_MAX_DOCX_PARAGRAPHS = 50_000
+_MAX_DOCX_TABLES = 2_000
+_MAX_WORKSHEET_XML_BYTES = 64 * 1024 * 1024
 _FORMULA_WITHOUT_VALUE = re.compile(rb"<f\b[^>]*(?:/>|>[^<]*</f>)\s*(?:<v\s*/>|<v></v>|</c>)")
 _LEGACY_FAIL_MESSAGE = (
     "Legacy binary Office format not supported; convert to OOXML (.docx/.xlsx/.pptx). "
@@ -64,22 +67,21 @@ class OfficeDocumentIngestor:
             return self._ingest_docx(path)
         if suffix in _NATIVE_XLSX:
             return self._ingest_xlsx(path)
-        if suffix == ".pptx":
+        if suffix in {".pptx", ".odt", ".ods"}:
             self._guard_zip_bomb(path)
         return self._ingest_via_docling(path, suffix)
 
     def _guard_zip_bomb(self, path: Path) -> None:
-        if path.suffix.lower() not in {".docx", ".xlsx", ".xlsm", ".pptx"}:
+        if path.suffix.lower() not in {".docx", ".xlsx", ".xlsm", ".pptx", ".odt", ".ods"}:
             return
-        from aerobim.core.security.zip_limits import (
-            ZipBombError,
-            inspect_zip_path,
-            verify_zip_inflate,
-        )
+        from aerobim.core.security.zip_limits import ZipBombError, guard_office_archive
 
         try:
-            inspect_zip_path(path, max_members=_MAX_ZIP_MEMBERS)
-            verify_zip_inflate(path)
+            guard_office_archive(
+                path,
+                max_file_bytes=_MAX_OFFICE_BYTES,
+                max_members=_MAX_ZIP_MEMBERS,
+            )
         except ZipBombError as exc:
             raise ValueError(str(exc)) from exc
 
@@ -93,22 +95,31 @@ class OfficeDocumentIngestor:
                 "python-docx is required for .docx ingest (core dependency)"
             ) from exc
         lines: list[str] = []
-        paragraphs = tables = 0
+        paragraphs = tables = cells = 0
         # The order of the document keeps the title of a table right above it.
         for item in Document(str(path)).iter_inner_content():
             if isinstance(item, Table):
                 tables += 1
-                lines.extend(self._docx_table(item, tables))
+                if tables > _MAX_DOCX_TABLES:
+                    raise ValueError(f"DOCX exceeds {_MAX_DOCX_TABLES} tables")
+                table_lines, table_cells = self._docx_table(item, tables)
+                cells += table_cells
+                if cells > _MAX_CELLS:
+                    raise ValueError(f"DOCX exceeds {_MAX_CELLS} filled cells")
+                lines.extend(table_lines)
                 continue
             paragraphs += 1
+            if paragraphs > _MAX_DOCX_PARAGRAPHS:
+                raise ValueError(f"DOCX exceeds {_MAX_DOCX_PARAGRAPHS} paragraphs")
             if text := item.text.strip():
                 lines.extend((f"# provenance: paragraph:{paragraphs}", text))
         return "\n".join(lines).strip()
 
     @staticmethod
-    def _docx_table(table: Table, number: int) -> list[str]:
+    def _docx_table(table: Table, number: int) -> tuple[list[str], int]:
         lines: list[str] = []
         seen: set[object] = set()
+        filled = 0
         for row_idx, row in enumerate(table.rows, start=1):
             for col_idx, cell in enumerate(row.cells, start=1):
                 # A merged cell is listed once per grid position it covers.
@@ -116,8 +127,11 @@ class OfficeDocumentIngestor:
                     continue
                 seen.add(cell._tc)
                 if text := cell.text.strip():
+                    filled += 1
+                    if filled > _MAX_CELLS:
+                        raise ValueError(f"DOCX exceeds {_MAX_CELLS} filled cells")
                     lines.extend((f"# provenance: table:{number}!R{row_idx}C{col_idx}", text))
-        return lines
+        return lines, filled
 
     def _ingest_xlsx(self, path: Path) -> str:
         self._guard_zip_bomb(path)
@@ -161,9 +175,17 @@ class OfficeDocumentIngestor:
     def _formulas_without_value(path: Path) -> int:
         """Exporters write formulas and leave the value for Excel to compute."""
 
+        from aerobim.core.security.zip_limits import read_zip_member_capped
+
         with zipfile.ZipFile(path) as archive:
             return sum(
-                len(_FORMULA_WITHOUT_VALUE.findall(archive.read(name)))
+                len(
+                    _FORMULA_WITHOUT_VALUE.findall(
+                        read_zip_member_capped(
+                            archive, name, max_member_bytes=_MAX_WORKSHEET_XML_BYTES
+                        )
+                    )
+                )
                 for name in archive.namelist()
                 if name.startswith("xl/worksheets/") and name.endswith(".xml")
             )

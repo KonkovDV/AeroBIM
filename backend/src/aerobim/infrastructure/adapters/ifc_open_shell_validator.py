@@ -66,7 +66,7 @@ _UNIT_TO_SI_FACTOR: dict[str, tuple[str, float]] = {
 
 # IFC keeps the thermal transmittance U. Project texts demand the resistance R = 1/U.
 _TRANSMITTANCE = "thermaltransmittance"
-_RESISTANCE_UNIT = re.compile(r"^\(?(?:m|м)(?:2|²)[·*⋅.x×]?°?(?:k|к|c|с)\)?/(?:w|вт)$")
+_RESISTANCE_UNIT = re.compile(r"^\(?(?:m|м)(?:2|²)[·•*∙⋅.xх×]?°?(?:k|к|c|с)\)?/(?:w|вт)$")
 
 
 def _states_resistance(requirement: ParsedRequirement) -> bool:
@@ -101,7 +101,8 @@ class IfcOpenShellValidator:
         except Exception:
             return None
         try:
-            return open_ifc_session(ifc_path).spatial_index
+            with open_ifc_session(ifc_path) as session:
+                return session.spatial_index
         except Exception:
             return None
 
@@ -557,8 +558,12 @@ class IfcOpenShellValidator:
         return labels_equivalent(str(observed_value), expected)
 
     def _resistance(self, transmittance: Any) -> Any:
+        import math
+
         number = self._to_float(transmittance)
-        return round(1.0 / number, 3) if number else transmittance
+        if number is None or not math.isfinite(number) or number <= 0:
+            return transmittance
+        return round(1.0 / number, 3)
 
     def _to_float(self, value: Any) -> float | None:
         if value is None or isinstance(value, bool):

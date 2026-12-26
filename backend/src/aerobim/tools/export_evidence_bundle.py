@@ -94,10 +94,21 @@ def _collect_source_paths(pack_path: Path, repo: Path) -> list[Path]:
         "ids_path",
         "technical_spec_path",
         "calculation_path",
+        "pd_section_path",
+        "rd_section_path",
+        "reinforcement_report_path",
+        "signature_envelope_path",
+        "package_inventory_path",
     ):
         raw = request.get(key)
         if raw:
             paths.append((repo / str(raw)).resolve())
+    for list_key in ("document_paths", "norm_rule_pack_paths"):
+        raw_list = request.get(list_key) or []
+        if isinstance(raw_list, list):
+            for entry in raw_list:
+                if entry:
+                    paths.append((repo / str(entry)).resolve())
     drawings = request.get("drawings") or []
     if isinstance(drawings, list):
         for item in drawings:

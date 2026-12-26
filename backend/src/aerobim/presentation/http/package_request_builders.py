@@ -132,6 +132,36 @@ def resolve_openrebar_provenance_inputs(
     return reinforcement_report_path, reinforcement_source_digest
 
 
+def _build_other_documents(
+    payload: AnalyzeProjectPackageRequest,
+    *,
+    resolve_path: ResolvePath,
+    principal: AuthPrincipal | None,
+) -> tuple[RequirementSource, ...]:
+    """Assign host-independent, order-independent logical document ids from filenames."""
+
+    seen_counts: dict[str, int] = {}
+    docs: list[RequirementSource] = []
+    for raw_path in payload.document_paths:
+        resolved = resolve_path(raw_path, principal=principal)
+        base_name = resolved.name or "document"
+        count = seen_counts.get(base_name, 0) + 1
+        seen_counts[base_name] = count
+        logical_id = base_name if count == 1 else f"{base_name}#{count}"
+        docs.append(
+            RequirementSource(
+                text="",
+                path=resolved,
+                source_kind=SourceKind.TECHNICAL_SPECIFICATION,
+                revision=payload.revision,
+                stage=payload.stage,
+                doc_status=payload.doc_status,
+                source_id=logical_id,
+            )
+        )
+    return tuple(docs)
+
+
 def build_project_package_request(
     payload: AnalyzeProjectPackageRequest,
     *,
@@ -213,19 +243,10 @@ def build_project_package_request(
         )
         if payload.calculation_text or payload.calculation_path
         else None,
-        other_documents=tuple(
-            build_requirement_source(
-                "",
-                path,
-                SourceKind.TECHNICAL_SPECIFICATION,
-                resolve_path=resolve_path,
-                revision=payload.revision,
-                stage=payload.stage,
-                doc_status=payload.doc_status,
-                source_id=f"document-{number}",
-                principal=principal,
-            )
-            for number, path in enumerate(payload.document_paths, start=1)
+        other_documents=_build_other_documents(
+            payload,
+            resolve_path=resolve_path,
+            principal=principal,
         ),
         drawing_sources=tuple(
             DrawingSource(

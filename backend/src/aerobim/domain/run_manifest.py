@@ -50,6 +50,7 @@ _CAPABILITY_FIELDS = (
     "extraction_integrity",
     "qualified_signature",
     "package_completeness",
+    "office_ingest",
 )
 
 
@@ -80,6 +81,7 @@ def engine_signature(report: _ReportLike) -> tuple[tuple[str, ...], ...]:
                 str(getattr(issue, "rule_id", "") or ""),
                 severity_value,
                 category_value,
+                str(getattr(issue, "source_id", "") or ""),
                 str(getattr(issue, "target_ref", "") or ""),
                 str(getattr(issue, "element_guid", "") or ""),
                 str(getattr(issue, "property_set", "") or ""),

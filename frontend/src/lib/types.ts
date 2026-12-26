@@ -206,6 +206,8 @@ export interface ReportCapabilities {
   llm_advisory?: CapabilityStatus;
   extraction_integrity?: CapabilityStatus;
   qualified_signature?: CapabilityStatus;
+  quantity?: CapabilityStatus;
+  office_ingest?: CapabilityStatus;
 }
 
 export interface DivergenceRecord {

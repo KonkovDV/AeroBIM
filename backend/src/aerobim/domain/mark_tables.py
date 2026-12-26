@@ -166,15 +166,17 @@ _COUNTED_KINDS = frozenset({ElementKind.DOOR, ElementKind.WINDOW})
 # With these words the thickness is not that of a wall or a slab, and the area
 # is not that of a room.
 _OTHER_THICKNESS = re.compile(
-    r"\bлист|профил|металл|труб|воздуховод|арматур|полотн|двер|окон|проем|стекл|утеплит|изоляц"
-    r"|отделк|\bпол(?:а|ов|ы)?\b|кровл|защитн"
+    r"профил|металл|труб|воздуховод|арматур|полотн|двер|окон|проем|стекл|изоляц"
+    r"|отделк|\bпол(?:а|ов|ы)?\b|кровл"
 )
 _OTHER_AREA = re.compile(
     r"отделк|\bпол(?:а|ов|ы)?\b|потол|\bстен|перегород|проем|двер|окон|покрыти|фасад"
 )
 
 _UNIT = re.compile(r"(?<![^\W\d_])(мм|см|м|mm|cm|m)(?![^\W_])")
-_NUMBER = re.compile(r"^[≈~]?\s*(\d[\d .,]*?)\s*(мм|см|м2|кв\. ?м|м|mm|cm|m2|m|шт)?\.?\*?$")
+_NUMBER = re.compile(
+    r"^[≈~]?\s*(\d(?:[\d.,]| (?=\d))*)\s*(мм|см|м2|кв\. ?м|м|mm|cm|m2|m|шт)?\.?\*?$"
+)
 _BARE_UNIT = re.compile(r"^[(\[,]?\s*(?:мм|см|м2|кв\. ?м|м|шт)\.?\s*[)\]]?$")
 _LENGTH_UNITS = {"мм": 0.001, "mm": 0.001, "см": 0.01, "cm": 0.01, "м": 1.0, "m": 1.0}
 _NO_VALUE = frozenset({"", "-", "–", "—"})
@@ -410,7 +412,7 @@ def _is_about_elements(header: _Header, kinds: frozenset[ElementKind], title: st
     if header.quantity is TableQuantity.COUNT:
         return not kinds or bool(kinds & _COUNTED_KINDS)
     if header.quantity is TableQuantity.AREA:
-        return ElementKind.ROOM in kinds and not _OTHER_AREA.search(f"{title} {header.names}")
+        return ElementKind.ROOM in kinds and not _OTHER_AREA.search(f"{title} {header.value.text}")
     if kinds and not kinds & _THICK_KINDS:
         return False
     return not _OTHER_THICKNESS.search(f"{title} {own}")
@@ -579,7 +581,11 @@ def _fact(
         return None
     scale = 1.0
     if quantity is TableQuantity.THICKNESS:
-        scale = _LENGTH_UNITS.get(unit) or _LENGTH_UNITS[table_unit]
+        if unit and unit not in _LENGTH_UNITS:
+            return None
+        scale = _LENGTH_UNITS[unit] if unit else _LENGTH_UNITS[table_unit]
+    elif quantity is TableQuantity.COUNT and unit and unit != "шт":
+        return None
     return TableFact(
         mark=line.mark,
         quantity=quantity,

@@ -298,12 +298,19 @@ class _Reader:
         self.joined = False
 
     def _subject(self, name: str) -> None:
-        kind, traits, room = ElementKind.ROOM, list(self.traits), ""
+        carried_traits = (
+            list(self.traits)
+            if self.traits or not (self.open_subject and self.joined and self.subjects)
+            else list(self.subjects[0].traits)
+        )
+        kind, traits, room = ElementKind.ROOM, carried_traits, ""
         if name == "k_partition":
             kind = ElementKind.WALL
-            traits.append(Trait.PARTITION)
+            if Trait.PARTITION not in traits:
+                traits.append(Trait.PARTITION)
         elif name == "k_living":
-            traits.append(Trait.LIVING)
+            if Trait.LIVING not in traits:
+                traits.append(Trait.LIVING)
         elif name[:2] == "k_":
             kind = ElementKind(name[2:])
         elif name == "ceiling":
@@ -312,7 +319,9 @@ class _Reader:
         else:
             room = name[5:]
         if any(kind not in _TRAIT_KINDS[trait] for trait in traits):
-            raise _Unclear(name)
+            if self.traits:
+                raise _Unclear(name)
+            traits = [trait for trait in traits if kind in _TRAIT_KINDS[trait]]
         subject = ClauseSubject(frozenset({kind}), frozenset(traits), room)
         if self.open_subject and subject == self.subjects[-1]:
             # «Wall IfcWall» names one thing twice.
@@ -382,6 +391,20 @@ class _Reader:
     def _value(self, token: _Token) -> None:
         if token.name == "concrete" and self.quantity is not ClauseQuantity.CONCRETE_CLASS:
             # «В10» without the word «бетон» is a mark.
+            self._mark(token.text)
+            return
+        if (
+            token.name == "fire"
+            and self.quantity is not ClauseQuantity.FIRE_RATING
+            and parse_fire_rating(token.text) is None
+        ):
+            self._mark(token.text)
+            return
+        if (
+            token.name == "fire"
+            and self.quantity in {ClauseQuantity.AREA, ClauseQuantity.HEIGHT, ClauseQuantity.WIDTH}
+            and len(token.text.replace("-", "").replace(" ", "")) <= 4
+        ):
             self._mark(token.text)
             return
         quantity, number, rating = self._measure(token)
@@ -597,7 +620,7 @@ def requirement_of(
         operator=clause.operator,
         expected_value=value,
         unit=unit,
-        source=str(source.path) if source.path else source.source_kind.value,
+        source=source.source_id or (source.path.name if source.path else source.source_kind.value),
         source_kind=source.source_kind,
         evidence_text=clause.text,
         quantity=parse_quantity(float(value), unit) if unit else None,

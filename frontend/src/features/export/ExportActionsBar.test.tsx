@@ -179,6 +179,7 @@ describe("ExportActionsBar", () => {
     await waitFor(() => {
       expect(downloadExportMock).toHaveBeenCalledWith("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "bundle", {
         bcfVersion: undefined,
+        includeSarif: true,
       });
     });
   });

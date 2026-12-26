@@ -360,15 +360,27 @@ class DeterministicValidationOrchestrator:
         schema_issues.extend(schema_remote_issues)
         schema_issues_t = tuple(schema_issues)
         ids_audit_issues = tuple(self._host._ids_runner().collect_ids_audit_issues(request))
-        ids_issues = tuple(self._host._ids_runner().collect_ids_issues(request))
+        has_ids_audit_blocker = any(
+            item.rule_id == "AEROBIM-IDS-AUDIT" and item.severity is Severity.ERROR
+            for item in ids_audit_issues
+        )
+        ids_issues = (
+            ()
+            if has_ids_audit_blocker
+            else tuple(self._host._ids_runner().collect_ids_issues(request))
+        )
         ids_ms = max(0, int((perf_counter() - t0) * 1000))
         t1 = perf_counter()
         clauses = clauses_of(ingested.documents)
         in_words = {item.requirement.rule_id for item in clauses}
         # The property rules know no words such as «несущие», so sentences have their own check.
         rules = tuple(item for item in requirements if item.rule_id not in in_words)
+        # Always run IFC GlobalId + unit-scale validation when property rules or
+        # narrative clauses are present; IDS-only packs leave validation to IfcTester.
         ifc_issues = (
-            tuple(self._host._ifc_validator.validate(request.ifc_path, rules)) if rules else ()
+            tuple(self._host._ifc_validator.validate(request.ifc_path, rules))
+            if (rules or clauses)
+            else ()
         )
         ifc_ms = max(0, int((perf_counter() - t1) * 1000))
         t2 = perf_counter()
@@ -564,7 +576,10 @@ class DeterministicValidationOrchestrator:
             annotations=ingested.drawing_annotations,
         )
         mark_issues, _capability = MarkConsistencyService().evaluate(
-            ifc_path=None, documents=ingested.documents
+            ifc_path=None,
+            documents=ingested.documents,
+            annotations=ingested.drawing_annotations,
+            drawing_sources=request.drawing_sources,
         )
         mark_issues = (*clause_issues, *mark_issues)
         engine_issues = tuple(

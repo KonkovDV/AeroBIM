@@ -105,7 +105,7 @@ def test_sarif_structure_sanitizes_paths_and_isolates_advisory() -> None:
     assert {"ifcElement", "ifcClass", "ifcBuildingStorey", "ifcGridAxis"}.issubset(logical_kinds)
 
     adv = by_rule["AGENT-NOTE-001"]
-    assert adv["level"] == "note"
+    assert adv["level"] == "none"
     assert adv["kind"] == "informational"
     assert adv["properties"]["origin"] == "advisory"
 
@@ -139,6 +139,7 @@ def test_sarif_marks_rejected_findings_with_suppression_and_excludes_advisory() 
     rule_ids = [item["ruleId"] for item in sarif["runs"][0]["results"]]
     assert "AGENT-NOTE-001" not in rule_ids
     det_res = next(item for item in sarif["runs"][0]["results"] if item["ruleId"] == "REQ-FIRE-001")
+    assert det_res["suppressions"][0]["kind"] == "external"
     assert det_res["suppressions"][0]["status"] == "accepted"
 
 

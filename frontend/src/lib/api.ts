@@ -126,6 +126,15 @@ async function failedResponseError(response: Response): Promise<Error> {
       ),
     );
   }
+  if (response.status === 413) {
+    return new ApiHttpError(413, "Файл больше предела, который принимает сервер (413).");
+  }
+  if (response.status === 422) {
+    return new ApiHttpError(422, "Некорректные параметры запроса или файл (422).");
+  }
+  if (response.status === 429) {
+    return new ApiHttpError(429, "Превышен предел запросов (429). Повторите позже.");
+  }
   if (response.status === 503) {
     return new ApiHttpError(
       503,
@@ -293,7 +302,7 @@ export async function fetchAuthSession(): Promise<AuthBffSession | null> {
   }
 }
 
-export type ExportFormat = "json" | "html" | "bcf" | "pdf" | "sarif" | "bundle";
+export type ExportFormat = "json" | "html" | "bcf" | "pdf" | "sarif" | "ito" | "bundle";
 
 const EXPORT_FILE_SUFFIX: Record<ExportFormat, string> = {
   json: ".json",
@@ -301,17 +310,24 @@ const EXPORT_FILE_SUFFIX: Record<ExportFormat, string> = {
   bcf: ".bcfzip",
   pdf: ".pdf",
   sarif: ".sarif.json",
+  ito: "-ito.csv",
   bundle: "-bundle.zip",
 };
 
 export function buildExportUrl(
   reportId: string,
   format: ExportFormat,
-  options?: { bcfVersion?: "2.1" | "3.0" },
+  options?: { bcfVersion?: "2.1" | "3.0"; includeSarif?: boolean },
 ): string {
   const url = `${apiBaseUrl}/v1/reports/${reportId}/export/${format}`;
   if (format === "bcf" && options?.bcfVersion) {
     return `${url}?version=${options.bcfVersion}`;
+  }
+  if (format === "ito") {
+    return `${url}?format=csv&bom=true`;
+  }
+  if (format === "bundle" && options?.includeSarif) {
+    return `${url}?include_sarif=true`;
   }
   return url;
 }
@@ -473,7 +489,7 @@ export async function saveResponseDownload(response: Response, filename: string)
 export async function downloadExport(
   reportId: string,
   format: ExportFormat,
-  options?: { bcfVersion?: "2.1" | "3.0" },
+  options?: { bcfVersion?: "2.1" | "3.0"; includeSarif?: boolean },
 ): Promise<void> {
   const response = await fetch(buildExportUrl(reportId, format, options), {
     headers: authHeaders({ Accept: "*/*" }),
@@ -583,7 +599,8 @@ export async function postReviewEvent(
     body: JSON.stringify(body),
   });
   if (!response.ok) {
-    throw new Error(
+    throw new ApiHttpError(
+      response.status,
       await withResponseDetail(
         response,
         `Событие ревью завершилось ошибкой ${response.status}: ${response.statusText}`,

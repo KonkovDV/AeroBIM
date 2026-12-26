@@ -14,7 +14,7 @@ from aerobim.domain.models import ComparisonOperator
 
 # R: bearing capacity, E: integrity, I: insulation, W: radiation, S: smoke.
 _FIRE_RATING = re.compile(r"(?<![A-Z0-9])(R?E?I?W?S?)[ -]?(\d{2,3})(?![\d.,]*\d)")
-_CUBE_CLASS = re.compile(r"(?<![A-Z0-9-])B ?(\d{1,3}(?:[.,]\d)?)(?![\d/])")
+_CUBE_CLASS = re.compile(r"(?<![A-Z0-9-])B ?(\d{1,3}(?:[.,]\d)?)(?!\d)")
 _CYLINDER_CLASS = re.compile(r"(?<![A-Z0-9-])L?C ?\d{1,3}/(\d{1,3})(?!\d)")
 # B500 is a class of reinforcement, not of concrete.
 _STRONGEST_CONCRETE = 150.0
@@ -35,7 +35,10 @@ class FireRating:
 
 
 def _plain(text: str) -> str:
-    return " ".join(fold_homoglyphs(text.upper()).replace("–", "-").split())
+    normalized = (
+        fold_homoglyphs(text.upper()).replace("–", "-").replace("—", "-").replace("\u2011", "-")
+    )
+    return " ".join(normalized.split())
 
 
 def parse_fire_rating(text: str) -> FireRating | None:

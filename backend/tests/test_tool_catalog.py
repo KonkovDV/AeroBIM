@@ -23,7 +23,7 @@ class ToolCatalogTests(unittest.TestCase):
         self.assertTrue(groups["evaluate"])
         self.assertTrue(groups["export"])
         active = __import__("aerobim.tools.tool_catalog", fromlist=["active_tools"]).active_tools()
-        self.assertLessEqual(len(active), 40)
+        self.assertLessEqual(len(active), 46)
         self.assertIn("validate_dwg_toolchain", active)
         self.assertIn("run_demo_vertical_slice", active)
         self.assertIn("run_demo_ifc_acceptance_gate", active)
