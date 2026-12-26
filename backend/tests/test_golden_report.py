@@ -30,9 +30,9 @@ from aerobim.tools.benchmark_project_package import load_benchmark_pack, repo_ro
 # about wall ГОС-002 is no longer applied to every wall, so three false errors and the false
 # contradiction REI60 / REI90 are gone. A wall without a rating, a room and a mark that the
 # model does not have are named as not compared. Previous pin bf19908c…a98e26.
-# 2026-12-26 (deep audit): added office_ingest to capability_digest and source_id to
-# engine_signature. Previous pin 5d291e2e…20e4fe.
-GOLDEN_BASELINE_REPRO_HASH = "4251eaa9c4be062198fcec22557b8216b71d6c03f3e226dbc4b75d7508628b66"
+# 2026-12-26 (deep audit): added office_ingest to capability_digest and canonical
+# host-independent source_id to engine_signature. Previous pin 5d291e2e…20e4fe.
+GOLDEN_BASELINE_REPRO_HASH = "93edb05d94e1e60cd133f3245412d1ca07b2bdb03575da01e2b456e819cce139"
 
 
 class GoldenReportTests(unittest.TestCase):

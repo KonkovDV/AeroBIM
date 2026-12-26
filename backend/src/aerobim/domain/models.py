@@ -495,6 +495,26 @@ class ValidationIssue:
     """deterministic | probabilistic — advisory origin is probabilistic."""
 
 
+def _logical_source_id(raw: str | None) -> str | None:
+    """Strip host filesystem prefixes so findings hash identically across OSes."""
+
+    if raw is None:
+        return None
+    text = raw.strip()
+    if not text:
+        return text
+    if "\\" in text or "/" in text:
+        from pathlib import PurePosixPath, PureWindowsPath
+
+        name = (
+            PureWindowsPath(text).name
+            if "\\" in text or (len(text) >= 2 and text[1] == ":")
+            else PurePosixPath(text).name
+        )
+        return name.strip() or text
+    return text
+
+
 def issue_from_requirement(
     requirement: ParsedRequirement,
     *,
@@ -529,7 +549,7 @@ def issue_from_requirement(
         unit=unit if unit is not None else requirement.unit,
         element_guid=element_guid,
         problem_zone=problem_zone,
-        source_id=requirement.source,
+        source_id=_logical_source_id(requirement.source),
         evidence_modality=requirement.evidence_modality,
         confidence=requirement.confidence,
         norm_source=requirement.norm_source,

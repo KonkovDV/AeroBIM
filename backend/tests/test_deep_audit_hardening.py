@@ -286,3 +286,34 @@ def test_sarif_multi_doc_uri_and_no_infra_import() -> None:
     ]
     assert uri.endswith(".xlsx")
     assert " " not in uri
+
+
+def test_reproducibility_hash_matches_across_windows_and_linux_source_paths() -> None:
+    from aerobim.domain.run_manifest import compute_report_reproducibility_hash
+
+    def _report_with_source(source: str) -> ValidationReport:
+        issue = ValidationIssue(
+            rule_id="REQ-AREA-001",
+            severity=Severity.ERROR,
+            message="No elements found for entity IFCSPACE",
+            category=FindingCategory.IFC_VALIDATION,
+            source_id=source,
+            target_ref="ROOM-101",
+        )
+        return ValidationReport(
+            report_id="e" * 32,
+            request_id="req-os-parity",
+            ifc_path=Path("model.ifc"),
+            created_at="2026-12-26T00:00:00+00:00",
+            requirements=(),
+            issues=(issue,),
+            summary=ValidationSummary(1, 1, 1, 0, False),
+        )
+
+    win_hash = compute_report_reproducibility_hash(
+        _report_with_source(r"C:\AeroBIM\samples\rules.txt")
+    )
+    linux_hash = compute_report_reproducibility_hash(
+        _report_with_source("/home/runner/work/AeroBIM/samples/rules.txt")
+    )
+    assert win_hash == linux_hash
