@@ -10,6 +10,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 # Install contract (RT-POST-09 / RTATOM A2.5):
 #   python -m pip install --upgrade "pip==25.2"
 #   pip install --require-hashes -r requirements-dev-lock.txt
@@ -23,11 +27,14 @@ permissions:
 jobs:
   lint:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: backend
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: "3.12"
@@ -141,6 +148,7 @@ jobs:
 
   docs-links:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: backend
@@ -148,6 +156,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: "3.12"
@@ -161,11 +170,14 @@ jobs:
 
   typecheck:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: backend
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: "3.12"
@@ -180,11 +192,14 @@ jobs:
     # Clean clone: README extras only (no pdf-agpl lock, no optional secrets).
     # Must stay 0-failed so documented `pip install -e ".[dev,raster]"` matches CI.
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     defaults:
       run:
         working-directory: backend
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: "3.12"
@@ -197,11 +212,14 @@ jobs:
 
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: backend
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: "3.12"
@@ -280,9 +298,23 @@ jobs:
           python -m aerobim.tools.benchmark_llm_advisory \
             --cases ../samples/benchmarks/llm-advisory/advisory-cases.json \
             --output ../artifacts/llm-advisory/llm-comparison.json
+      - name: Verify SARIF/in-toto evidence bundle and deterministic ITO smoke
+        run: |
+          mkdir -p ../artifacts/evidence-smoke ../artifacts/ito-smoke
+          python -m aerobim.tools.export_evidence_bundle \
+            --pack ../samples/benchmarks/project-package-demo.json \
+            --output ../artifacts/evidence-smoke/demo \
+            --storage-dir ../artifacts/evidence-smoke/storage
+          python -m aerobim.tools.verify_evidence_bundle \
+            --bundle ../artifacts/evidence-smoke/demo
+          python -m aerobim.tools.export_information_takeoff \
+            --ifc ../samples/ifc/wall-pset-qto-pass.ifc \
+            --format csv \
+            --out ../artifacts/ito-smoke/wall-takeoff.csv
 
   baseline-integrity:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     # HD20-CI-01: pytest-readme-extras must pass (clean clone / README extras)
     # before this job runs, but it is not in AEROBIM_GATES_ATTESTED below.
     # Attested names are the jobs whose artifacts mint the baseline
@@ -303,6 +335,8 @@ jobs:
         working-directory: backend
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: "3.12"
@@ -448,12 +482,15 @@ jobs:
 
   frontend:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: frontend
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -462,6 +499,8 @@ jobs:
         run: test "$(node --version)" = "v$(cat ../.nvmrc)"
       # engine-strict=true (frontend/.npmrc): npm ci fails if any dependency rejects the floor.
       - run: npm ci
+      - name: Lint UI strings (no stray Latin in Russian copy)
+        run: npm run lint
       - name: Vitest with JSON artifact (WP-A3)
         run: |
           mkdir -p var
@@ -479,6 +518,7 @@ jobs:
 
   supply-chain-audit:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: backend
@@ -488,6 +528,7 @@ jobs:
           # Signature window is last inspect_depth commits; default shallow PR
           # checkout is depth=1 and silently collapses the ratio to 1/1 (N-56 dry-run).
           fetch-depth: 80
+          persist-credentials: false
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: "3.12"
@@ -518,12 +559,15 @@ jobs:
 
   benchmark-smoke:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     needs: test
     defaults:
       run:
         working-directory: backend
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: "3.12"
@@ -642,12 +686,15 @@ jobs:
 
   fixture-sla-smoke:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     needs: test
     defaults:
       run:
         working-directory: backend
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: "3.12"
@@ -675,12 +722,15 @@ jobs:
 
   extraction-quality:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     needs: test
     defaults:
       run:
         working-directory: backend
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: "3.12"
@@ -703,12 +753,15 @@ jobs:
 
   openapi-contract:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     needs: test
     defaults:
       run:
         working-directory: backend
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: "3.12"
@@ -757,12 +810,15 @@ jobs:
     # label -- the steps below are identical (build has network; the proof is
     # docker load from tar + --network none runtime).
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     needs: test
     defaults:
       run:
         working-directory: backend
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: "3.12"
@@ -799,11 +855,14 @@ jobs:
   # Security regression battery (engineering). Not a production multi-tenant certification.
   security-regression:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: backend
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: "3.12"

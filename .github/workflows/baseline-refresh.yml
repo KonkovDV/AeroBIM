@@ -1,6 +1,8 @@
-name: Baseline refresh (manual)
+name: Baseline refresh
 
 on:
+  schedule:
+    - cron: "23 4 * * 1"
   workflow_dispatch:
     inputs:
       reason:
@@ -32,7 +34,7 @@ jobs:
           python-version: '3.12'
 
       - name: Set up Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
 
@@ -49,8 +51,8 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p var/reports
-          python -m ruff format --check src tests
-          python -m ruff check src tests
+          python -m ruff format --check src tests scripts
+          python -m ruff check src tests scripts
           python -m mypy src/aerobim --strict --ignore-missing-imports
           python -m pytest tests -q --junitxml=var/reports/pytest-junit.xml
 
@@ -60,6 +62,7 @@ jobs:
           set -euo pipefail
           mkdir -p var
           npm ci
+          npm run lint
           npx vitest run --reporter=json --outputFile=var/vitest-results.json
           npm run build
 

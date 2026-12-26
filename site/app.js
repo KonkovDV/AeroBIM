@@ -282,8 +282,14 @@ POST /v1/analyze/project-package
 POST /v1/analyze/project-package/submit
 GET  /v1/reports/{id}/coverage
 GET  /v1/reports/{id}/revision-diff
-GET  /v1/reports/{id}/export/{json,html,pdf,bcf,bundle}
+GET  /v1/reports/{id}/export/{json,html,pdf,sarif,bcf,bundle}
 POST /v1/reports/{id}/review-events`,
+    tools: `# Run from AeroBIM/backend inside .venv
+python -m aerobim.tools.export_sarif --report-id <id> --out findings.sarif.json
+python -m aerobim.tools.export_information_takeoff --ifc ../samples/ifc/wall-pset-qto-pass.ifc --format csv
+python -m aerobim.tools.mcp_server --storage-dir var/reports --tenant-id acme
+python -m aerobim.tools.check_release_agreement_gate --agreement-json agreement.json
+python -m aerobim.tools.verify_evidence_bundle --bundle ../artifacts/evidence-bundle/demo`,
   };
 
   const qs = (sel) => document.querySelector(sel);

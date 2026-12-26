@@ -1,0 +1,37 @@
+changelog:
+  exclude:
+    labels:
+      - evidence-pin
+      - duplicate
+      - invalid
+      - wontfix
+    authors:
+      - dependabot[bot]
+      - github-actions[bot]
+  categories:
+    - title: Breaking Changes
+      labels:
+        - breaking-change
+    - title: Interoperability & Features
+      labels:
+        - enhancement
+        - openbim
+        - backend
+        - frontend
+    - title: Verification & Security
+      labels:
+        - security
+        - ci
+    - title: Bug Fixes
+      labels:
+        - bug
+    - title: Documentation
+      labels:
+        - documentation
+    - title: Dependencies
+      labels:
+        - dependencies
+        - github-actions
+    - title: Other Changes
+      labels:
+        - "*"

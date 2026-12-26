@@ -22,3 +22,10 @@ body:
     attributes:
       label: BIM context
       description: Relevant IFC entities, IDS rules, drawings, or review workflows.
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Data safety confirmation
+      options:
+        - label: No confidential project files, secrets, or proprietary native CAD/BIM binaries (.rvt, .nwd, .dwg, .lir) are attached.
+          required: true
