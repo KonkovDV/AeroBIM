@@ -25,7 +25,7 @@ export default function PackScreens({
   onNavigate,
   runPolling,
 }: PackScreensProps) {
-  const { packDraft, draftApplyNote, pendingRole, applyUpload, chooseRole } = pack;
+  const { packDraft, draftApplyNote, applyUpload, removeFile, uploads } = pack;
 
   if (workspaceView === "upload") {
     return (
@@ -33,11 +33,9 @@ export default function PackScreens({
         <PackUploadPanel
           draftApplyNote={draftApplyNote}
           packDraft={packDraft}
-          pendingRole={pendingRole}
-          onChooseRole={chooseRole}
-          onUploadedPath={(path, filename) => {
-            applyUpload(path, filename);
-          }}
+          uploads={uploads}
+          onChooseRole={(file, role) => applyUpload(file.path, file.filename, role)}
+          onRemoveFile={(file) => removeFile(file.path)}
           onContinueToRun={() => onNavigate("run")}
         />
       </div>
@@ -49,6 +47,7 @@ export default function PackScreens({
       <AnalyzeRunPanel
         ifcPath={packDraft.ifcPath}
         packDraft={packDraft}
+        uploading={uploads.current !== null}
         onReportReady={onReportReady}
         onNeedUpload={() => onNavigate("upload")}
         onContinueToExpert={() => onNavigate("review")}

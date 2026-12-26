@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
+from aerobim.domain.building_grades import compare_fire_ratings
 from aerobim.domain.ifc_globalid import is_valid_ifc_global_id
 from aerobim.domain.label_identity import labels_equivalent
 from aerobim.domain.models import (
@@ -61,6 +63,18 @@ _UNIT_TO_SI_FACTOR: dict[str, tuple[str, float]] = {
     "m³": ("VOLUMEUNIT", 1.0),
     "м³": ("VOLUMEUNIT", 1.0),
 }
+
+# IFC keeps the thermal transmittance U. Project texts demand the resistance R = 1/U.
+_TRANSMITTANCE = "thermaltransmittance"
+_RESISTANCE_UNIT = re.compile(r"^\(?(?:m|м)(?:2|²)[·*⋅.x×]?°?(?:k|к|c|с)\)?/(?:w|вт)$")
+
+
+def _states_resistance(requirement: ParsedRequirement) -> bool:
+    unit = (requirement.unit or "").casefold().replace(" ", "")
+    return (requirement.property_name or "").casefold() == _TRANSMITTANCE and bool(
+        _RESISTANCE_UNIT.match(unit)
+    )
+
 
 # HD16-IFC-03: unknown unit tokens stay raw; emit this phrase once per requirement.
 UNRECOGNIZED_UNIT_RAW_COMPARE = "unit not recognized; raw comparison"
@@ -231,6 +245,7 @@ class IfcOpenShellValidator:
             if (
                 requirement.operator is not ComparisonOperator.EXISTS
                 and requirement_unit_is_unregistered(requirement.unit)
+                and not _states_resistance(requirement)
             ):
                 issues.append(
                     issue_from_requirement(
@@ -262,6 +277,8 @@ class IfcOpenShellValidator:
 
                 if requirement.operator is ComparisonOperator.EXISTS:
                     continue
+                if _states_resistance(requirement):
+                    observed_value = self._resistance(observed_value)
                 if self._matches_requirement(observed_value, requirement, unit_scales):
                     continue
                 mismatch_count += 1
@@ -521,6 +538,13 @@ class IfcOpenShellValidator:
                 return less_or_equal_within(obs_si, exp_si, eps)
             return within_epsilon(obs_si, exp_si, eps)
 
+        if (requirement.property_name or "").casefold() == "firerating":
+            rated = compare_fire_ratings(
+                str(observed_value), requirement.expected_value, requirement.operator
+            )
+            if rated is not None:
+                return rated
+
         # Mixed parse (numeric expected vs unparsable observed, or the reverse)
         # is a mismatch — not a silent string pass. Both-unparsable keeps
         # alphanumeric EQUALS (e.g. FireRating REI60).
@@ -531,6 +555,10 @@ class IfcOpenShellValidator:
         if expected is None:
             return False
         return labels_equivalent(str(observed_value), expected)
+
+    def _resistance(self, transmittance: Any) -> Any:
+        number = self._to_float(transmittance)
+        return round(1.0 / number, 3) if number else transmittance
 
     def _to_float(self, value: Any) -> float | None:
         if value is None or isinstance(value, bool):

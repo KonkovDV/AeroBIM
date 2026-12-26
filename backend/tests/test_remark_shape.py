@@ -62,7 +62,7 @@ class RemarkShapeSchemaTests(unittest.TestCase):
             "essence": "Площадь меньше ожидаемой",
             "clause_cite": UNBOUND_CLAUSE_RU,
             "clause_bound": False,
-            "location": {"line": "этаж: нет в пространственном индексе"},
+            "location": {"line": "этаж: не указан в модели"},
             "detail": "ожидание 25",
         }
         self.assertEqual(validate_remark_shape(payload), [])

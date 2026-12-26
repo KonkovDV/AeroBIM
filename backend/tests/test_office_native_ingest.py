@@ -5,9 +5,8 @@ from __future__ import annotations
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import MagicMock
 
-from aerobim.application.services.package_ingestion import PackageIngestionService
+from aerobim.application.services.document_reading import PackageDocumentReader
 from aerobim.domain.models import (
     CapabilityState,
     RequirementSource,
@@ -85,8 +84,8 @@ class OfficeNativeIngestTests(unittest.TestCase):
         except ModuleNotFoundError:
             self.skipTest("openpyxl not installed")
 
-        service = PackageIngestionService(
-            drawing_analyzer=MagicMock(),
+        reader = PackageDocumentReader(
+            requirement_extractor=StructuredRequirementExtractor(),
             narrative_rule_synthesizer=NarrativeRuleSynthesizer(),
             office_document_ingestor=OfficeDocumentIngestor(),
         )
@@ -102,12 +101,13 @@ class OfficeNativeIngestTests(unittest.TestCase):
                 ifc_path=Path(tmp) / "m.ifc",
                 requirement_source=RequirementSource(path=path),
             )
-            hydrated, cap = service.maybe_hydrate_office_requirement_source(request)
+            package = reader.read(request)
+        cap = package.capability
         self.assertIsNotNone(cap)
         assert cap is not None
         self.assertEqual(cap.status, CapabilityState.OK)
         self.assertIn("office_ingest:xlsx", cap.reason or "")
-        self.assertIn("120.5", hydrated.requirement_source.text)
+        self.assertIn("120.5", package.request.requirement_source.text)
 
     def test_cross_doc_pipe_row_extracted_from_xlsx(self) -> None:
         try:

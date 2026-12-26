@@ -97,6 +97,7 @@ _EXTENSION_KINDS: dict[str, frozenset[str]] = {
     ".csv": frozenset({"text"}),
     ".docx": frozenset({"zip"}),
     ".xlsx": frozenset({"zip"}),
+    ".xlsm": frozenset({"zip"}),
     ".pptx": frozenset({"zip"}),
     ".zip": frozenset({"zip"}),
 }
@@ -118,6 +119,7 @@ _UNKNOWN_KIND_HARD_REJECT = frozenset(
         ".ifczip",
         ".docx",
         ".xlsx",
+        ".xlsm",
         ".pptx",
         ".zip",
     }

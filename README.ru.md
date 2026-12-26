@@ -4,7 +4,7 @@
 
 # AeroBIM
 
-[English version](README.md) · [Интерактивный обзор (GitHub Pages)](https://konkovdv.github.io/AeroBIM/?lang=ru) · [Changelog](CHANGELOG.md)
+[English version](README.md) · [Интерактивный обзор (GitHub Pages)](https://konkovdv.github.io/AeroBIM/?lang=ru) · [Презентация](https://konkovdv.github.io/AeroBIM/deck/) · [Живой отчёт](https://konkovdv.github.io/AeroBIM/demo/house-with-errors.html) · [Changelog](CHANGELOG.md)
 
 [![CI](https://img.shields.io/github/actions/workflow/status/KonkovDV/AeroBIM/ci.yml?branch=main&event=push&label=CI)](https://github.com/KonkovDV/AeroBIM/actions/workflows/ci.yml?query=branch%3Amain)
 [![CodeQL](https://img.shields.io/github/actions/workflow/status/KonkovDV/AeroBIM/codeql.yml?branch=main&label=CodeQL)](https://github.com/KonkovDV/AeroBIM/actions/workflows/codeql.yml?query=branch%3Amain)
@@ -17,7 +17,7 @@
 
 **AeroBIM** ищет расхождения на стыках строительного проектного комплекта до того, как файлы уйдут на стройку. По отдельности документы нередко выглядят исправными — модель открывается, лист читается, ведомость сходится сама с собой. Ошибка всплывает при сверке: требование ждёт `REI60`, а стена в IFC несёт `REI30`; площадь на листе расходится с `IfcSpace`; марка стали или шифр меняются между версиями.
 
-Программа выполняет детерминированные проверки, связывает каждую находку с источником (`finding_id`, `source_id`, `evidence_refs`, GUID, этаж/ось или зона листа) и передаёт карточку человеку. На выходе — HTML, JSON, OASIS SARIF 2.1.0, черновик PDF, детерминированная ведомость объёмов ITO (JSON/CSV) и структурный архив BCF 2.1 / 3.0 с подсветкой элементов по критичности.
+Программа выполняет детерминированные проверки по IFC, IDS 1.0, текстовому слою PDF, ведомостям Word/Excel/CSV и объявленным расчётным таблицам, связывает каждую находку с источником (`finding_id`, `source_id`, `evidence_refs`, GUID, этаж/ось или зона листа) и открывает отчёт понятной первой страницей перед техническим журналом. На выходе — HTML, JSON, OASIS SARIF 2.1.0, черновик PDF, детерминированная ведомость объёмов ITO (JSON/CSV) и структурный архив BCF 2.1 / 3.0 с подсветкой элементов по критичности.
 
 ## Место в контуре проектирования
 
@@ -103,7 +103,9 @@ python -m aerobim.tools.run_demo_ifc_acceptance_gate
 - **Объявленные расчётные таблицы.** `calculation_table_compare.py` цитирует только полную тройку `element_id × section_id × parameter_id`. При неполной или разной тройке выставляется `NOT_VERIFIED`; `MATCH` сверяет напечатанные значения и не заменяет решатель МКЭ.
 - **Последовательный мониторинг.** `e_process_simulation.py` сравнивает смеси Вовка–Ванга, степенные калибраторы и усечённый aGRAPA с наивным правилом `p < α`.
 - **Контракт обмена (`1.0.0`) и квитанция `in-toto`.** `exchange_contract.py` не выпускает находку без `finding_id` и `evidence_refs`. Для отказа, ложного срабатывания и уточнения нужна заметка; поле `writes_summary_passed` всегда `false`. Пакеты доказательств содержат `findings.sarif.json` и неподписанную квитанцию `in-toto Statement v1` (`attestation.intoto.json`).
+- **Проверка своей папки и учебного дома из 6 файлов (без Redis и Docker):** `./run-demo.sh` (Linux/macOS), `.\run-demo.bat` (Windows) или `python -m aerobim.tools.check_folder "путь/к/папке" --pdf --sarif --open`. Готовые отчёты: [`house-with-errors.html`](docs/demo/house-with-errors.html) (7 найденных расхождений и 1 пункт для человека) и [`house-correct.html`](docs/demo/house-correct.html).
 - **CI/CD, MCP, ITO и контроль сдвига.** `export_sarif` выгружает замечания для code-scanning систем. `mcp_server` отдаёт восемь инструментов строго на чтение по JSON-RPC 2.0 (stdio) с изоляцией арендаторов. `export_information_takeoff` считает матрицу объёмов в `Decimal` и заполненность свойств. `conformal_abstention.py` выводит долю пустых множеств и сравнение с базовым гейтом новизны, а `release_agreement_gate.py` закрывает ворота κ/α/AC₁. Подробнее — [`docs/architecture/sota-2026-interoperability-and-assurance.md`](docs/architecture/sota-2026-interoperability-and-assurance.md).
+- **Обычный комплект проектировщика (декабрь 2026).** Читает `.docx`, `.xlsx`, `.csv`, PDF и до 64 дополнительных документов (`document_paths`) в одном прогоне; сверяет толщины, площади и количество по марке; сравнивает пределы огнестойкости и сопротивление теплопередаче по смыслу (`REI 90` удовлетворяет `REI 60`); собирает абзацы PDF; сверяет пункты техзадания и перечисляет непонятые вместо тихого пропуска; пишет суть замечаний простыми русскими словами (`report_front.py`); и запускает пакетную загрузку со страницы локально без Redis.
 
 ## Честная граница возможностей
 
@@ -145,7 +147,7 @@ python -m aerobim.tools.run_demo_ifc_acceptance_gate
 
 ## Архитектура
 
-Бэкенд связывает **48 Protocol ports**, **77 adapter modules** и **63 DI tokens** внутри `bootstrap_container()` (сверяется с [`docs/evidence/runtime-baseline-latest.json`](docs/evidence/runtime-baseline-latest.json)). Зависимости направлены внутрь по пяти слоям:
+Бэкенд связывает **51 Protocol ports**, **83 adapter modules** и **67 DI tokens** внутри `bootstrap_container()` (сверяется с [`docs/evidence/runtime-baseline-latest.json`](docs/evidence/runtime-baseline-latest.json)). Зависимости направлены внутрь по пяти слоям:
 
 ```text
 core/            DI-контейнер, токены и конфигурация

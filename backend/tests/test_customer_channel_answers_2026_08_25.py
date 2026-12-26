@@ -132,8 +132,8 @@ class RemarkShapeTests(unittest.TestCase):
         self.assertIn("пункт нормы не привязан", ru.body)
         self.assertIn("Локация:", ru.body)
         self.assertIn("GUID guid-1", ru.body)
-        self.assertIn("этаж: нет в пространственном индексе", ru.body)
-        self.assertIn("ось: нет в пространственном индексе", ru.body)
+        self.assertIn("этаж: не указан в модели", ru.body)
+        self.assertIn("ось: не указана в модели", ru.body)
         self.assertIn("не менее", ru.body)
 
         bound = ValidationIssue(

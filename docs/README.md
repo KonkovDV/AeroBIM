@@ -23,6 +23,8 @@ tags: [aerobim, documentation, openbim, architecture]
 | [`architecture/ADR-005-customer-data-handling-2026.md`](architecture/ADR-005-customer-data-handling-2026.md) | Правила работы с закрытыми данными и запрет публикации в git |
 | [`architecture/NATIVE_AUTODESK_INGEST_BOUNDARY_2026.md`](architecture/NATIVE_AUTODESK_INGEST_BOUNDARY_2026.md) | Почему нативные RVT, NWD и DWG отклоняются без тихого пропуска |
 | [`architecture/sota-2026-interoperability-and-assurance.md`](architecture/sota-2026-interoperability-and-assurance.md) | SARIF 2.1.0, read-only MCP, ITO, конформное воздержание, ворота согласия и `in-toto` |
+| [`presentation/AeroBIM-2026-Overview.md`](presentation/AeroBIM-2026-Overview.md) | Заметки докладчика и ссылка на интерактивную RU/EN презентацию (`site/deck/`) |
+| [`demo/house-with-errors.html`](demo/house-with-errors.html) | Живой отчёт по учебному дому с 7 расхождениями и 1 пунктом для человека |
 | [`extraction-integrity-2026.md`](extraction-integrity-2026.md) | Разбор текстового слоя PDF через PDFium, дочерний процесс и правила скрытого текста |
 | [`calculation-evidence-boundary-2026.md`](calculation-evidence-boundary-2026.md) | Сверка объявленных расчётных таблиц (`element_id × section_id × parameter_id`) |
 | [`ifc-compatibility-matrix.md`](ifc-compatibility-matrix.md) | Поддержка IFC 2x3, IFC4 ADD2 и IFC4x3 ADD2 |

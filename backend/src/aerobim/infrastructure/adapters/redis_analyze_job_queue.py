@@ -62,6 +62,13 @@ class RedisAnalyzeJobQueue:
         return Path(str(value)) if value not in (None, "") else None
 
     @classmethod
+    def _document(cls, raw: dict[str, Any]) -> RequirementSource:
+        source = dict(raw)
+        source["path"] = cls._path(source.get("path"))
+        source["source_kind"] = SourceKind(source.get("source_kind", SourceKind.STRUCTURED_TEXT))
+        return RequirementSource(**source)
+
+    @classmethod
     def decode_request(cls, raw: str) -> ValidationRequest:
         decoded: object = json.loads(raw)
         if not isinstance(decoded, dict):
@@ -70,20 +77,10 @@ class RedisAnalyzeJobQueue:
         requirement_raw = item.pop("requirement_source")
         if not isinstance(requirement_raw, dict):
             raise ValueError("requirement_source must be a JSON object")
-        requirement = dict(requirement_raw)
-        requirement["path"] = cls._path(requirement.get("path"))
-        requirement["source_kind"] = SourceKind(
-            requirement.get("source_kind", SourceKind.STRUCTURED_TEXT)
-        )
         for name in ("technical_spec_source", "calculation_source"):
-            source = item.get(name)
-            if source is not None:
-                source = dict(source)
-                source["path"] = cls._path(source.get("path"))
-                source["source_kind"] = SourceKind(
-                    source.get("source_kind", SourceKind.STRUCTURED_TEXT)
-                )
-                item[name] = RequirementSource(**source)
+            if item.get(name) is not None:
+                item[name] = cls._document(item[name])
+        item["other_documents"] = tuple(map(cls._document, item.get("other_documents") or ()))
         drawings = []
         for source in item.get("drawing_sources") or ():
             source = dict(source)
@@ -104,7 +101,7 @@ class RedisAnalyzeJobQueue:
             Path(str(value)) for value in item.get("norm_rule_pack_paths") or ()
         )
         item["required_signer_roles"] = tuple(item.get("required_signer_roles") or ())
-        item["requirement_source"] = RequirementSource(**requirement)
+        item["requirement_source"] = cls._document(requirement_raw)
         return ValidationRequest(**item)
 
     def enqueue(self, job_id: str, request: ValidationRequest) -> bool:

@@ -116,7 +116,11 @@ class IfcOpenShellValidatorCachingTests(unittest.TestCase):
             ),
         ]
 
-        with tempfile.NamedTemporaryFile(suffix=".ifc") as tmp_file, modules_patch:
+        with (
+            tempfile.NamedTemporaryFile(suffix=".ifc", delete_on_close=False) as tmp_file,
+            modules_patch,
+        ):
+            tmp_file.close()
             issues = IfcOpenShellValidator().validate(Path(tmp_file.name), requirements)
 
         self.assertEqual(issues, [])
@@ -167,7 +171,11 @@ class IfcOpenShellValidatorCachingTests(unittest.TestCase):
         ]
         validator = _CountingTargetRefValidator()
 
-        with tempfile.NamedTemporaryFile(suffix=".ifc") as tmp_file, modules_patch:
+        with (
+            tempfile.NamedTemporaryFile(suffix=".ifc", delete_on_close=False) as tmp_file,
+            modules_patch,
+        ):
+            tmp_file.close()
             issues = validator.validate(Path(tmp_file.name), requirements)
 
         self.assertEqual(issues, [])
@@ -235,7 +243,8 @@ class IfcOpenShellValidatorUnitNormalizationTests(unittest.TestCase):
                 unit="m",
             ),
         ]
-        with tempfile.NamedTemporaryFile(suffix=".ifc") as f, modules_patch:
+        with tempfile.NamedTemporaryFile(suffix=".ifc", delete_on_close=False) as f, modules_patch:
+            f.close()
             issues = IfcOpenShellValidator().validate(Path(f.name), requirements)
 
         self.assertEqual(issues, [], "200 mm = 0.2 m should pass <= 0.25 m")
@@ -268,7 +277,8 @@ class IfcOpenShellValidatorUnitNormalizationTests(unittest.TestCase):
                 unit="m2",
             ),
         ]
-        with tempfile.NamedTemporaryFile(suffix=".ifc") as f, modules_patch:
+        with tempfile.NamedTemporaryFile(suffix=".ifc", delete_on_close=False) as f, modules_patch:
+            f.close()
             issues = IfcOpenShellValidator().validate(Path(f.name), requirements)
 
         self.assertEqual(len(issues), 1, "25 m² < 30 m² should produce a failure")
@@ -291,7 +301,8 @@ class IfcOpenShellValidatorUnitNormalizationTests(unittest.TestCase):
                 expected_value="REI60",
             ),
         ]
-        with tempfile.NamedTemporaryFile(suffix=".ifc") as f, modules_patch:
+        with tempfile.NamedTemporaryFile(suffix=".ifc", delete_on_close=False) as f, modules_patch:
+            f.close()
             issues = IfcOpenShellValidator().validate(Path(f.name), requirements)
 
         self.assertEqual(issues, [])
@@ -320,7 +331,8 @@ class IfcOpenShellValidatorUnitNormalizationTests(unittest.TestCase):
                 unit="m",
             ),
         ]
-        with tempfile.NamedTemporaryFile(suffix=".ifc") as f, modules_patch:
+        with tempfile.NamedTemporaryFile(suffix=".ifc", delete_on_close=False) as f, modules_patch:
+            f.close()
             issues = IfcOpenShellValidator().validate(Path(f.name), requirements)
 
         self.assertEqual(len(issues), 1)
@@ -426,7 +438,8 @@ class UnrecognizedUnitRawCompareTests(unittest.TestCase):
                 unit="м2/мес",
             ),
         ]
-        with tempfile.NamedTemporaryFile(suffix=".ifc") as f, modules_patch:
+        with tempfile.NamedTemporaryFile(suffix=".ifc", delete_on_close=False) as f, modules_patch:
+            f.close()
             issues = IfcOpenShellValidator().validate(Path(f.name), requirements)
 
         warnings = [issue for issue in issues if issue.severity is Severity.WARNING]
@@ -454,7 +467,8 @@ class UnrecognizedUnitRawCompareTests(unittest.TestCase):
                 unit="м2/мес",
             ),
         ]
-        with tempfile.NamedTemporaryFile(suffix=".ifc") as f, modules_patch:
+        with tempfile.NamedTemporaryFile(suffix=".ifc", delete_on_close=False) as f, modules_patch:
+            f.close()
             issues = IfcOpenShellValidator().validate(Path(f.name), requirements)
 
         self.assertTrue(any(UNRECOGNIZED_UNIT_RAW_COMPARE in issue.message for issue in issues))
@@ -484,7 +498,8 @@ class UnrecognizedUnitRawCompareTests(unittest.TestCase):
                 unit="m",
             ),
         ]
-        with tempfile.NamedTemporaryFile(suffix=".ifc") as f, modules_patch:
+        with tempfile.NamedTemporaryFile(suffix=".ifc", delete_on_close=False) as f, modules_patch:
+            f.close()
             issues = IfcOpenShellValidator().validate(Path(f.name), requirements)
 
         self.assertFalse(any(UNRECOGNIZED_UNIT_RAW_COMPARE in issue.message for issue in issues))
@@ -507,7 +522,8 @@ class UnrecognizedUnitRawCompareTests(unittest.TestCase):
                 unit="м2/мес",
             ),
         ]
-        with tempfile.NamedTemporaryFile(suffix=".ifc") as f, modules_patch:
+        with tempfile.NamedTemporaryFile(suffix=".ifc", delete_on_close=False) as f, modules_patch:
+            f.close()
             issues = IfcOpenShellValidator().validate(Path(f.name), requirements)
 
         self.assertFalse(any(UNRECOGNIZED_UNIT_RAW_COMPARE in issue.message for issue in issues))

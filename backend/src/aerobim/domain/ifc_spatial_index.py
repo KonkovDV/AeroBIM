@@ -163,9 +163,9 @@ def stamp_issues_with_spatial_location(
     issues: Sequence[ValidationIssue],
     index: Any | None,
 ) -> tuple[ValidationIssue, ...]:
-    """Copy storey/axis from the spatial index when a GUID hits.
+    """Copy the storey, the axis, the name and the class of the element when a GUID hits.
 
-    Misses stay ``None``. Template remarks then say the index has no storey/axis
+    Misses stay ``None``. Template remarks then say there is no storey/axis
     rather than inventing text from OCR or the LLM. Does not change
     ``finding_id`` (provenance hash ignores these fields).
     """
@@ -184,16 +184,13 @@ def stamp_issues_with_spatial_location(
         if hit is None:
             stamped.append(issue)
             continue
-        storey = getattr(hit, "storey_name", None)
-        axis = getattr(hit, "grid_axis", None)
-        if not storey and not axis:
-            stamped.append(issue)
-            continue
         stamped.append(
             replace(
                 issue,
-                storey_name=storey or issue.storey_name,
-                grid_axis=axis or issue.grid_axis,
+                storey_name=getattr(hit, "storey_name", None) or issue.storey_name,
+                grid_axis=getattr(hit, "grid_axis", None) or issue.grid_axis,
+                element_name=getattr(hit, "name", None) or issue.element_name,
+                ifc_entity=issue.ifc_entity or getattr(hit, "ifc_type", None) or None,
             )
         )
     return tuple(stamped)

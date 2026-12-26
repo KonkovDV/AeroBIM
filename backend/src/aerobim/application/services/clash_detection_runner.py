@@ -235,7 +235,9 @@ class ClashDetectionRunner:
             request_id=request.request_id,
             ifc_path=request.ifc_path,
             has_requirement_source=has_req,
-            has_technical_spec=request.technical_spec_source is not None,
+            has_technical_spec=(
+                request.technical_spec_source is not None or bool(request.other_documents)
+            ),
             has_calculation_source=request.calculation_source is not None,
             has_ids=request.ids_path is not None,
             drawing_count=len(request.drawing_sources),

@@ -1,11 +1,14 @@
 from __future__ import annotations
 
+from aerobim.domain.document_intake import DOCUMENT_RULE_PREFIX
 from aerobim.domain.models import (
     ComparisonOperator,
     FindingCategory,
     GeneratedRemark,
     ValidationIssue,
 )
+from aerobim.domain.plain_remarks import first_sentence, plain_essence, plain_facts
+from aerobim.domain.plain_words import speaks_russian
 
 
 class TemplateRemarkGenerator:
@@ -88,6 +91,8 @@ class TemplateRemarkGenerator:
         )
 
     def _category_marker_ru(self, issue: ValidationIssue) -> str:
+        if issue.rule_id.startswith(DOCUMENT_RULE_PREFIX):
+            return "Чтение документов"
         if issue.category is FindingCategory.CROSS_DOCUMENT:
             return "Междокументное расхождение"
         if issue.category is FindingCategory.DRAWING_VALIDATION:
@@ -97,6 +102,8 @@ class TemplateRemarkGenerator:
         return "Замечание по модели"
 
     def _category_marker_en(self, issue: ValidationIssue) -> str:
+        if issue.rule_id.startswith(DOCUMENT_RULE_PREFIX):
+            return "Document intake"
         if issue.category is FindingCategory.CROSS_DOCUMENT:
             return "Cross-document conflict"
         if issue.category is FindingCategory.DRAWING_VALIDATION:
@@ -104,15 +111,6 @@ class TemplateRemarkGenerator:
         if issue.category is FindingCategory.SPATIAL:
             return "Spatial remark"
         return "Model remark"
-
-    def _first_sentence(self, text: str) -> str:
-        stripped = text.strip()
-        if not stripped:
-            return ""
-        head, sep, _rest = stripped.partition(". ")
-        if sep:
-            return head.rstrip(".")
-        return stripped.rstrip(".")
 
     def _structured_essence_ru(self, issue: ValidationIssue) -> str:
         expected = (issue.expected_value or "").strip()
@@ -135,11 +133,14 @@ class TemplateRemarkGenerator:
         return ""
 
     def _build_essence_ru(self, issue: ValidationIssue) -> str:
+        plain = plain_essence(issue)
+        if plain:
+            return plain
         if issue.category is FindingCategory.IDS_VALIDATION:
             structured = self._structured_essence_ru(issue)
             if structured:
                 return structured
-        message = self._first_sentence(issue.message or "")
+        message = first_sentence(issue.message or "")
         if message:
             return message
         if issue.category is FindingCategory.CROSS_DOCUMENT:
@@ -153,7 +154,7 @@ class TemplateRemarkGenerator:
             structured = self._structured_essence_en(issue)
             if structured:
                 return structured
-        message = self._first_sentence(issue.message or "")
+        message = first_sentence(issue.message or "")
         if message:
             return message
         if issue.category is FindingCategory.CROSS_DOCUMENT:
@@ -185,27 +186,35 @@ class TemplateRemarkGenerator:
         zone = issue.problem_zone
         guid = issue.element_guid or (zone.element_guid if zone else None)
         if issue.storey_name:
-            bits.append(f"{'этаж' if ru else 'storey'} {issue.storey_name}")
+            bits.append(f"{'этаж' if ru else 'storey'}: {issue.storey_name}")
         elif guid:
-            bits.append(
-                "этаж: нет в пространственном индексе" if ru else "storey: not in spatial index"
-            )
+            bits.append("этаж: не указан в модели" if ru else "storey: not given in the model")
         if issue.grid_axis:
-            bits.append(f"{'ось' if ru else 'axis'} {issue.grid_axis}")
+            bits.append(f"{'ось' if ru else 'axis'}: {issue.grid_axis}")
         elif guid:
-            bits.append(
-                "ось: нет в пространственном индексе" if ru else "axis: not in spatial index"
-            )
+            bits.append("ось: не указана в модели" if ru else "axis: not given in the model")
         if zone and zone.sheet_id:
             label = "sheet" if self._locale == "en" else "лист"
             bits.append(f"{label} {zone.sheet_id}")
         if issue.target_ref:
             bits.append(issue.target_ref)
+        if issue.element_name and issue.element_name != issue.target_ref:
+            bits.append(f"{'имя в модели' if ru else 'name in the model'}: {issue.element_name}")
         if guid:
             bits.append(f"GUID {guid}")
         if bits:
             return "; ".join(bits)
         return "no precise location" if self._locale == "en" else "без точной привязки"
+
+    @staticmethod
+    def _compares(issue: ValidationIssue) -> bool:
+        """Without two sides there is no «expected … but …» to write."""
+
+        return (
+            issue.expected_value is not None
+            or issue.observed_value is not None
+            or issue.operator is ComparisonOperator.EXISTS
+        )
 
     def _detail_ru(self, issue: ValidationIssue) -> str:
         field_name = self._build_field_name(issue)
@@ -213,6 +222,13 @@ class TemplateRemarkGenerator:
         observed_text = self._build_observed_text(issue)
         location_text = self._build_location_text(issue)
 
+        message = (issue.message or "").strip()
+        if message and speaks_russian(message):
+            return message
+        if message and plain_essence(issue):
+            return " ".join(filter(None, (plain_facts(issue), f"Запись программы: {message}")))
+        if message and not self._compares(issue):
+            return f"{message}. Поле {field_name}: не найдено." if issue.property_name else message
         if issue.category is FindingCategory.CROSS_DOCUMENT:
             return (
                 f"{issue.message or 'Обнаружено противоречие между источниками.'} "
@@ -242,6 +258,11 @@ class TemplateRemarkGenerator:
         observed_text = self._build_observed_text(issue)
         location_text = self._build_location_text(issue)
 
+        message = (issue.message or "").strip()
+        if message and speaks_russian(message):
+            return message
+        if message and not self._compares(issue):
+            return f"{message}. Field {field_name}: not found." if issue.property_name else message
         if issue.category is FindingCategory.CROSS_DOCUMENT:
             return (
                 f"{issue.message or 'Contradiction detected between sources.'} "

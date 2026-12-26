@@ -44,8 +44,11 @@ _READ_SUFFIXES: Final[frozenset[str]] = frozenset(
         ".pdf",
         ".docx",
         ".xlsx",
+        ".xlsm",
         ".json",
         ".txt",
+        ".csv",
+        ".md",
         ".png",
         ".jpg",
         ".jpeg",
@@ -77,7 +80,7 @@ def classify_submitted_source(
             )
         elif (
             size_bytes is not None
-            and suffix in {".docx", ".xlsx"}
+            and suffix in {".docx", ".xlsx", ".xlsm"}
             and size_bytes > OFFICE_CAP_BYTES
         ):
             disposition = "rejected"

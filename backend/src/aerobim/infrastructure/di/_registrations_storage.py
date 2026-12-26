@@ -9,6 +9,7 @@ from aerobim.core.config.settings import Settings
 from aerobim.core.di.container import Container, Lifecycle
 from aerobim.core.di.tokens import Tokens
 from aerobim.domain.models import ToleranceConfig
+from aerobim.infrastructure.adapters.local_analyze_job_queue import LocalAnalyzeJobQueue
 from aerobim.infrastructure.di._di_factories import (
     _build_job_store,
     _build_object_store,
@@ -52,6 +53,14 @@ def register_group(
             job_store=current.resolve(Tokens.ANALYZE_PROJECT_PACKAGE_JOB_STORE),
             logger=current.resolve(Tokens.LOGGER),
             audit_report_store=current.resolve(Tokens.AUDIT_REPORT_STORE),
+        ),
+        lifecycle=Lifecycle.SINGLETON,
+    )
+    container.register(
+        Tokens.LOCAL_ANALYZE_JOB_QUEUE,
+        lambda current: LocalAnalyzeJobQueue(
+            current.resolve(Tokens.ANALYZE_PROJECT_PACKAGE_JOB_RUNNER).run,
+            current.resolve(Tokens.LOGGER),
         ),
         lifecycle=Lifecycle.SINGLETON,
     )

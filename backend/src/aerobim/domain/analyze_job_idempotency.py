@@ -143,6 +143,10 @@ def analyze_job_payload_fingerprint(request: ValidationRequest) -> str:
         "require_signature_audit": bool(request.require_signature_audit),
         "require_package_completeness": bool(request.require_package_completeness),
     }
+    if request.other_documents:
+        # Added only when present: packages without them keep their stored v2 hashes.
+        others = [_requirement_identity(source) for source in request.other_documents]
+        payload["other_documents"] = sorted(others, key=lambda row: (row["path"], row["sha256"]))
     blob = json.dumps(payload, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()
 

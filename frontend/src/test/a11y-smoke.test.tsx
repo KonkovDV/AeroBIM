@@ -76,9 +76,9 @@ const noop = (): void => undefined;
 const stubPack: ReturnType<typeof usePackDraft> = {
   packDraft: EMPTY_PACK_DRAFT,
   draftApplyNote: null,
-  pendingRole: null,
-  applyUpload: () => ({ kind: "filled", slot: "ifc" }),
-  chooseRole: noop,
+  applyUpload: noop,
+  removeFile: noop,
+  uploads: { current: null, problems: [], startFiles: async () => undefined, cancel: noop },
 };
 
 async function seriousViolations(container: HTMLElement): Promise<string[]> {

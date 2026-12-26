@@ -1,0 +1,964 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AeroBIM — презентация (декабрь 2026)</title>
+    <meta
+      name="description"
+      content="Интерактивная RU/EN презентация AeroBIM: сверка комплекта Word, Excel, PDF и IFC, ADR-001, SARIF 2.1.0, BCF, ITO, read-only MCP, конформное воздержание и in-toto v1."
+    />
+    <meta name="color-scheme" content="light dark" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="AeroBIM — Presentation (December 2026)" />
+    <meta
+      property="og:description"
+      content="Deterministic cross-file checks for IFC, IDS 1.0, PDF, Word, and Excel packages. Zero-CDN bilingual slide deck."
+    />
+    <meta property="og:url" content="https://konkovdv.github.io/AeroBIM/deck/" />
+    <meta property="og:image" content="https://konkovdv.github.io/AeroBIM/assets/AeroBIM.png" />
+    <link rel="icon" href="../assets/AeroBIM.png" type="image/png" />
+    <style>
+      :root {
+        --bg: #f6f8fb;
+        --surface: #ffffff;
+        --surface-2: #edf2f7;
+        --text: #142030;
+        --muted: #4b5d73;
+        --border: #d5dde7;
+        --accent: #0f4c81;
+        --accent-soft: #e6f0f8;
+        --ok: #0a7a32;
+        --ok-bg: #e7f6ec;
+        --warn: #8a5a00;
+        --warn-bg: #fff6e0;
+        --bad: #a61b29;
+        --bad-bg: #fdecef;
+        --shadow: 0 18px 48px rgba(15, 35, 60, 0.08);
+      }
+      [data-theme="dark"] {
+        --bg: #0c131d;
+        --surface: #131d2b;
+        --surface-2: #1b283a;
+        --text: #edf3fa;
+        --muted: #9eb0c6;
+        --border: #26364b;
+        --accent: #68b0ff;
+        --accent-soft: #132c48;
+        --ok: #5be08b;
+        --ok-bg: #103220;
+        --warn: #f4c152;
+        --warn-bg: #36290d;
+        --bad: #ff7c89;
+        --bad-bg: #3a1720;
+        --shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+      }
+      * { box-sizing: border-box; }
+      html, body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        background: var(--bg);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      .deck-shell {
+        min-height: 100%;
+        display: flex;
+        flex-direction: column;
+      }
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.7rem 1.4rem;
+        border-bottom: 1px solid var(--border);
+        background: var(--surface);
+      }
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+        text-decoration: none;
+        color: var(--text);
+        font-weight: 700;
+        font-size: 0.95rem;
+      }
+      .brand img { height: 24px; width: auto; }
+      .controls { display: inline-flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
+      .btn, select.btn {
+        border: 1px solid var(--border);
+        background: var(--surface-2);
+        color: var(--text);
+        border-radius: 7px;
+        padding: 0.35rem 0.7rem;
+        font-size: 0.85rem;
+        cursor: pointer;
+        text-decoration: none;
+        font-family: inherit;
+      }
+      .btn:hover { border-color: var(--accent); color: var(--accent); }
+      .btn-primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+      }
+      [data-theme="dark"] .btn-primary { color: #0b1623; font-weight: 600; }
+      .stage {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1.5rem;
+      }
+      .slide {
+        display: none;
+        width: min(1180px, 100%);
+        min-height: min(650px, 76vh);
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 2.6rem 3rem;
+        box-shadow: var(--shadow);
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 1.4rem;
+      }
+      .slide.active { display: flex; }
+      .eyebrow {
+        display: inline-block;
+        align-self: flex-start;
+        padding: 0.25rem 0.65rem;
+        border-radius: 999px;
+        background: var(--accent-soft);
+        color: var(--accent);
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+      }
+      h1 { font-size: clamp(2rem, 4vw, 3.2rem); line-height: 1.1; margin: 0.4rem 0 0.8rem; }
+      h2 { font-size: clamp(1.45rem, 2.6vw, 2.15rem); line-height: 1.2; margin: 0.2rem 0 0.5rem; }
+      .lead { font-size: clamp(1rem, 1.45vw, 1.2rem); color: var(--muted); line-height: 1.55; margin: 0; max-width: 72ch; }
+      .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+      .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.9rem; }
+      .card {
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: 11px;
+        padding: 1rem 1.15rem;
+      }
+      .card h3 { margin: 0 0 0.35rem; font-size: 1rem; }
+      .card p, .card li { margin: 0; font-size: 0.92rem; line-height: 1.45; color: var(--muted); }
+      .pill-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.6rem; }
+      .pill {
+        padding: 0.25rem 0.65rem;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+        font-size: 0.8rem;
+        background: var(--surface-2);
+      }
+      .cover-grid { display: grid; grid-template-columns: 1.35fr 0.65fr; gap: 2rem; align-items: center; flex: 1; }
+      .cover-logo { width: 100%; max-width: 310px; justify-self: center; border-radius: 12px; }
+      table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+      th, td { border-bottom: 1px solid var(--border); padding: 0.45rem 0.6rem; text-align: left; vertical-align: top; }
+      th { color: var(--muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; }
+      .chip { display: inline-block; padding: 0.14rem 0.5rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700; white-space: nowrap; }
+      .chip-ok { background: var(--ok-bg); color: var(--ok); }
+      .chip-warn { background: var(--warn-bg); color: var(--warn); }
+      .chip-bad { background: var(--bad-bg); color: var(--bad); }
+      pre {
+        margin: 0;
+        padding: 0.9rem 1rem;
+        background: #0d1624;
+        color: #dce7f5;
+        border-radius: 10px;
+        font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+        font-size: 0.84rem;
+        line-height: 1.5;
+        overflow-x: auto;
+      }
+      .slide-foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding-top: 0.9rem;
+        border-top: 1px solid var(--border);
+        font-size: 0.8rem;
+        color: var(--muted);
+      }
+      .ladder { display: grid; gap: 0.45rem; }
+      .ladder-row {
+        display: grid;
+        grid-template-columns: 165px 1fr 78px;
+        gap: 0.8rem;
+        align-items: center;
+        padding: 0.5rem 0.75rem;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--surface-2);
+        font-size: 0.88rem;
+      }
+      .ladder-row code { font-weight: 700; }
+      .bottombar {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+        padding: 0.65rem 1.2rem;
+        border-top: 1px solid var(--border);
+        background: var(--surface);
+      }
+      .progress {
+        flex: 1;
+        max-width: 420px;
+        height: 6px;
+        border-radius: 999px;
+        background: var(--surface-2);
+        overflow: hidden;
+      }
+      .progress > div { height: 100%; background: var(--accent); transition: width 0.2s ease; }
+      .counter { font-family: ui-monospace, monospace; font-size: 0.85rem; color: var(--muted); min-width: 52px; text-align: center; }
+      .link-row { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.4rem; }
+      @media (max-width: 820px) {
+        .slide { padding: 1.4rem 1.2rem; min-height: auto; }
+        .cover-grid, .grid-2, .grid-3 { grid-template-columns: 1fr; }
+        .ladder-row { grid-template-columns: 1fr; gap: 0.2rem; }
+      }
+      @media print {
+        @page { size: landscape; margin: 10mm; }
+        html, body { height: auto; background: #fff; color: #111; }
+        .topbar, .bottombar { display: none !important; }
+        .stage { display: block; padding: 0; }
+        .slide {
+          display: flex !important;
+          width: 100%;
+          min-height: 175mm;
+          border: 1px solid #ccc;
+          box-shadow: none;
+          page-break-after: always;
+          break-after: page;
+          margin: 0 0 6mm;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="deck-shell">
+      <header class="topbar">
+        <a class="brand" href="../">
+          <img src="../assets/AeroBIM.png" alt="AeroBIM" />
+          <span data-i18n="brandBack">AeroBIM · к обзору</span>
+        </a>
+        <div class="controls">
+          <select id="slide-jump" class="btn" aria-label="Jump to slide"></select>
+          <button type="button" class="btn" id="lang-btn">EN</button>
+          <button type="button" class="btn" id="theme-btn" aria-label="Toggle theme">☀</button>
+          <button type="button" class="btn" id="fs-btn" title="Fullscreen (F)">⛶</button>
+          <button type="button" class="btn" id="print-btn" data-i18n="printBtn">PDF / Печать</button>
+        </div>
+      </header>
+
+      <main class="stage" id="stage">
+        <!-- Slide 1: Cover -->
+        <section class="slide active" data-title-ru="Обложка" data-title-en="Cover">
+          <div class="cover-grid">
+            <div>
+              <span class="eyebrow" data-i18n="s1Eyebrow">openBIM · Декабрь 2026 · MIT</span>
+              <h1 data-i18n="s1Title">AeroBIM: сверка проектного комплекта без тихих пропусков</h1>
+              <p class="lead" data-i18n="s1Lead">
+                Проверяет стыки между IFC, IDS 1.0, чертежами PDF, документами Word и ведомостями Excel.
+                Каждая находка ведёт к конкретному файлу и элементу модели, а непонятный пункт никогда не становится зелёным.
+              </p>
+              <div class="pill-row">
+                <span class="pill">51 Protocol ports</span>
+                <span class="pill">83 adapter modules</span>
+                <span class="pill">67 DI tokens</span>
+                <span class="pill">OFF == ON</span>
+              </div>
+              <div class="link-row" style="margin-top: 1.2rem;">
+                <a class="btn btn-primary" href="../demo/house-with-errors.html" data-i18n="openReport">Открыть живой отчёт</a>
+                <a class="btn" href="https://github.com/KonkovDV/AeroBIM">GitHub</a>
+              </div>
+            </div>
+            <img class="cover-logo" src="../assets/AeroBIM.png" alt="AeroBIM logo" />
+          </div>
+          <div class="slide-foot">
+            <span data-i18n="footClaim">Числа тестов и метрики фикстур хранятся только в docs/evidence/runtime-baseline-latest.json</span>
+            <span>← / → · Space · F</span>
+          </div>
+        </section>
+
+        <!-- Slide 2: Problem -->
+        <section class="slide" data-title-ru="Проблема" data-title-en="Problem">
+          <div>
+            <span class="eyebrow" data-i18n="s2Eyebrow">Зачем это нужно</span>
+            <h2 data-i18n="s2Title">Каждый файл сам по себе исправен — ошибки живут на стыках</h2>
+            <p class="lead" data-i18n="s2Lead">
+              Обычная проверка открывает модель IFC отдельно от записки, сметы и чертежей. В реальном комплекте расхождение почти всегда прячется между двумя файлами.
+            </p>
+          </div>
+          <div class="grid-3">
+            <div class="card">
+              <h3 data-i18n="p1t">Требование ↔ Модель</h3>
+              <p data-i18n="p1b">В техзадании указан предел огнестойкости REI 90, а в свойствах стены IFC записан REI 60. При этом файл IFC полностью валиден по схеме.</p>
+            </div>
+            <div class="card">
+              <h3 data-i18n="p2t">Ведомость / Лист ↔ Модель</h3>
+              <p data-i18n="p2b">В Excel и на листе АР-5 толщина стены СТ-1 равна 250 мм, а в геометрии модели — 200 мм. Площадь помещения 102 расходится на 2 м².</p>
+            </div>
+            <div class="card">
+              <h3 data-i18n="p3t">Тихий пропуск вместо честного «не проверено»</h3>
+              <p data-i18n="p3b">Сбой или нечитаемый пункт в большинстве инструментов превращаются в «ошибок не найдено». AeroBIM блокирует такой исход (fail-closed).</p>
+            </div>
+          </div>
+          <div class="card">
+            <p data-i18n="s2Bottom"><strong>Ниша продукта:</strong> СОД хранит файлы и права, authoring-инструмент чинит одну модель, а AeroBIM проверяет согласованность всего комплекта между файлами.</p>
+          </div>
+          <div class="slide-foot">
+            <span>AeroBIM · openBIM cross-file seam checking</span>
+            <span>02 / 10</span>
+          </div>
+        </section>
+
+        <!-- Slide 3: Training House Case -->
+        <section class="slide" data-title-ru="Живой пример" data-title-en="Live Case Study">
+          <div>
+            <span class="eyebrow" data-i18n="s3Eyebrow">Учебный дом из 6 файлов</span>
+            <h2 data-i18n="s3Title">7 найденных расхождений и 1 пункт, честно оставленный человеку</h2>
+            <p class="lead" data-i18n="s3Lead">
+              Один прогон команды <code>check_folder</code> проверяет реальные форматы Word, Excel, PDF и IFC без Redis и без интернета.
+            </p>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="thFile">Документ</th>
+                <th data-i18n="thFinding">Что поймала программа</th>
+                <th data-i18n="thKind">Статус</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Ведомость стен.xlsx</td><td data-i18n="h1">СТ-1: в ведомости 250 мм, в модели 200 мм</td><td><span class="chip chip-bad" data-i18n="stErr">ошибка</span></td></tr>
+              <tr><td>Лист АР-5.pdf</td><td data-i18n="h2">СТ-1: на листе 250 мм, в модели 200 мм</td><td><span class="chip chip-bad" data-i18n="stErr">ошибка</span></td></tr>
+              <tr><td>Экспликация помещений.xlsx</td><td data-i18n="h3">Помещение 102: 19,54 м² против 17,54 м² в модели</td><td><span class="chip chip-bad" data-i18n="stErr">ошибка</span></td></tr>
+              <tr><td>Спецификация дверей и окон.docx</td><td data-i18n="h4">Дверь ДГ-1: 4 шт. против 3 шт. (табл. 1, стр. 2, ст. 3)</td><td><span class="chip chip-warn" data-i18n="stWarn">проверить</span></td></tr>
+              <tr><td>Техническое задание.docx</td><td data-i18n="h5">СТ-2: REI 60 &lt; REI 90 · НС-1: 2,5 &lt; 3,2 · ДГ-2: 800 &lt; 900 мм</td><td><span class="chip chip-bad" data-i18n="stErr">3 ошибки</span></td></tr>
+              <tr><td>Техническое задание.docx</td><td data-i18n="h6">«Ширина дверей на путях эвакуации в свету не менее 1,2 м»</td><td><span class="chip chip-warn" data-i18n="stHuman">человеку</span></td></tr>
+            </tbody>
+          </table>
+          <div class="link-row">
+            <a class="btn btn-primary" href="../demo/house-with-errors.html" data-i18n="openErrReport">Отчёт с ошибками (HTML)</a>
+            <a class="btn" href="../demo/house-correct.html" data-i18n="openOkReport">Исправленный дом (HTML)</a>
+            <a class="btn" href="../demo/house-with-errors.sarif.json">SARIF 2.1.0</a>
+          </div>
+          <div class="slide-foot">
+            <span data-i18n="s3Foot">Учебный пример воспроизводится в тестах; не является метрикой точности на проектах заказчика.</span>
+            <span>03 / 10</span>
+          </div>
+        </section>
+
+        <!-- Slide 4: Architecture & ADR-001 -->
+        <section class="slide" data-title-ru="Архитектура" data-title-en="Architecture">
+          <div>
+            <span class="eyebrow">ADR-001 · OFF == ON</span>
+            <h2 data-i18n="s4Title">ИИ помогает читать и объяснять, но не ставит вердикт</h2>
+            <p class="lead" data-i18n="s4Lead">
+              Любая языковая модель и OCR изолированы в советующем контуре (<code>origin="advisory"</code>). Свёртка <code>package_outcome.py</code> идёт сверху вниз и останавливается на первом сработавшем правиле:
+            </p>
+          </div>
+          <div class="ladder">
+            <div class="ladder-row"><code>failed</code><span data-i18n="l1">Детерминированная ошибка error или жёсткая коллизия при активной политике</span><span class="chip chip-bad">false</span></div>
+            <div class="ladder-row"><code>blocked</code><span data-i18n="l2">Нет таблицы возможностей или обязательная проверка не в статусе OK</span><span class="chip chip-bad">false</span></div>
+            <div class="ladder-row"><code>review_required</code><span data-i18n="l3">Непонятый пункт ТЗ, спорное чтение листа, неполный источник или OpenRebar v2</span><span class="chip chip-warn">false</span></div>
+            <div class="ladder-row"><code>pass_with_warnings</code><span data-i18n="l4">Обязательные проверки OK, ошибок нет, остались предупреждения</span><span class="chip chip-ok">true</span></div>
+            <div class="ladder-row"><code>pass</code><span data-i18n="l5">Обязательные проверки OK, ошибок и предупреждений нет</span><span class="chip chip-ok">true</span></div>
+          </div>
+          <div class="grid-2">
+            <div class="card">
+              <h3 data-i18n="s4c1t">Единые точки истины</h3>
+              <p data-i18n="s4c1b">Один вход IFC (<code>ifc_file_open.py</code>), локальные XSD для IDS 1.0 (без сети), один классификатор <code>resolve_issue_origin</code>, одно правило <code>tenant_id.py</code> (регистр сохраняется).</p>
+            </div>
+            <div class="card">
+              <h3 data-i18n="s4c2t">Простой отчёт + технический след</h3>
+              <p data-i18n="s4c2b">Первая страница HTML отвечает простым языком: итог, расхождения, что сверено и что смотреть человеку. Под спойлером — все GUID, правила и состояния проверок.</p>
+            </div>
+          </div>
+          <div class="slide-foot">
+            <span>core/ → domain/ → application/ → infrastructure/ → presentation/</span>
+            <span>04 / 10</span>
+          </div>
+        </section>
+
+        <!-- Slide 5: Real-World Package Checking -->
+        <section class="slide" data-title-ru="Проверка комплекта" data-title-en="Package Checking">
+          <div>
+            <span class="eyebrow" data-i18n="s5Eyebrow">Интеграция пакета Dec 2026</span>
+            <h2 data-i18n="s5Title">Обычный комплект проектировщика читается целиком</h2>
+            <p class="lead" data-i18n="s5Lead">
+              Добавлены модули из PR #240 и лучшие части PR #241 без потери архитектурной чистоты.
+            </p>
+          </div>
+          <div class="grid-3">
+            <div class="card"><h3>Word / Excel / CSV / PDF</h3><p data-i18n="f1">Файлы <code>.docx</code>, <code>.xlsx</code>, <code>.csv</code> и до 64 дополнительных документов (<code>document_paths</code>) входят в один запрос.</p></div>
+            <div class="card"><h3 data-i18n="f2t">Сверка по марке</h3><p data-i18n="f2">Толщины, площади и количество сопоставляются по марке элемента между таблицами, листами и IFC.</p></div>
+            <div class="card"><h3 data-i18n="f3t">Смысловые марки</h3><p data-i18n="f3"><code>REI 90</code> при требовании <code>REI 60</code> — не ошибка. Так же сравнивается сопротивление теплопередаче.</p></div>
+            <div class="card"><h3 data-i18n="f4t">Абзацы PDF</h3><p data-i18n="f4">Строки, выровненные по ширине, собираются в целые абзацы; непрочитанные цифры OCR идут эксперту, а не в «подделку».</p></div>
+            <div class="card"><h3 data-i18n="f5t">Текстовые пункты ТЗ</h3><p data-i18n="f5">Понятые пункты проверяются против модели, а непонятые перечисляются явно и закрывают «пройдено».</p></div>
+            <div class="card"><h3 data-i18n="f6t">Локально без Redis</h3><p data-i18n="f6">На локальной машине пакетная загрузка со страницы работает прямо в процессе API (один прогон за раз).</p></div>
+          </div>
+          <div class="slide-foot">
+            <span>INTAKE-01 · MARKS-01 · QUEUE-01 · COMPOSE-01 · DOCLIST-01 · GRADE-01 · NARR-01 · REMARK-01</span>
+            <span>05 / 10</span>
+          </div>
+        </section>
+
+        <!-- Slide 6: SOTA 2026 Interoperability -->
+        <section class="slide" data-title-ru="Стандарты 2026" data-title-en="SOTA 2026">
+          <div>
+            <span class="eyebrow" data-i18n="s6Eyebrow">Мировые практики openBIM</span>
+            <h2 data-i18n="s6Title">Интероперабельность: CI/CD, Solibri-подход и read-only MCP</h2>
+            <p class="lead" data-i18n="s6Lead">
+              Помимо классической сверки IFC и IDS 1.0, AeroBIM говорит на языках современных инженерных цепочек.
+            </p>
+          </div>
+          <div class="grid-2">
+            <div class="card">
+              <h3>OASIS SARIF 2.1.0</h3>
+              <p data-i18n="i1">Устойчивые отпечатки находок, логические координаты IFC, очистка путей хоста, <code>suppressions</code> для отклонённых замечаний. Работает с GitHub Code Scanning, GitLab и VS Code.</p>
+            </div>
+            <div class="card">
+              <h3>BCF 2.1 / 3.0 + Coloring</h3>
+              <p data-i18n="i2">Выделение и цветовая кодировка элементов по критичности (красный / янтарный / синий), валидируется локальными официальными XSD buildingSMART (уровень T1).</p>
+            </div>
+            <div class="card">
+              <h3>Decimal ITO (Information Takeoff)</h3>
+              <p data-i18n="i3">Группировка по этажу, классу, типу, материалу и огнестойкости с точными суммами в <code>Decimal</code>, явным учётом пропусков и защитой CSV от formula injection.</p>
+            </div>
+            <div class="card">
+              <h3>Read-Only MCP Server (stdio)</h3>
+              <p data-i18n="i4">8 инструментов строго на чтение (JSON-RPC 2.0, <code>Content-Length</code> и NDJSON) с изоляцией арендаторов. Физически не имеет пути записи в <code>summary.passed</code>.</p>
+            </div>
+          </div>
+          <div class="slide-foot">
+            <span>docs/architecture/sota-2026-interoperability-and-assurance.md</span>
+            <span>06 / 10</span>
+          </div>
+        </section>
+
+        <!-- Slide 7: Statistical Rigor & Supply Chain -->
+        <section class="slide" data-title-ru="Доказательность" data-title-en="Assurance">
+          <div>
+            <span class="eyebrow" data-i18n="s7Eyebrow">Статистика и цепочка поставок</span>
+            <h2 data-i18n="s7Title">Проверяемые пакеты доказательств и контроль сдвига</h2>
+            <p class="lead" data-i18n="s7Lead">
+              Вместо громких процентов — воспроизводимые квитанции, открытый аудит безопасности и честные ворота качества.
+            </p>
+          </div>
+          <div class="grid-2">
+            <div class="card">
+              <h3 data-i18n="a1t">Конформное воздержание (SCoRE)</h3>
+              <p data-i18n="a1b">Конечномерный split-conformal квантиль и e-значения Вовка–Ванга. Всегда публикуется доля пустых множеств (<code>empty_set_rate</code>) и сравнение с простым гейтом новизны. <code>publishable=false</code> без размеченного корпуса заказчика (n ≥ 100).</p>
+            </div>
+            <div class="card">
+              <h3 data-i18n="a2t">Ворота согласия (аудит RTA 1.3)</h3>
+              <p data-i18n="a2b">Отказывают, если нет артефакта согласия с SHA-256 и матрицей ошибок либо не выполнены пороги κ ≥ 0.60, α ≥ 0.67, AC₁ ≥ 0.60, n ≥ 50.</p>
+            </div>
+            <div class="card">
+              <h3 data-i18n="a3t">Квитанция in-toto Statement v1</h3>
+              <p data-i18n="a3b"><code>export_evidence_bundle</code> выпускает <code>attestation.intoto.json</code> и <code>findings.sarif.json</code>. Независимый верификатор пересчитывает каждый SHA-256 и ловит подмену и обход каталогов.</p>
+            </div>
+            <div class="card">
+              <h3 data-i18n="a4t">Гигиена GitHub CI/CD</h3>
+              <p data-i18n="a4b">SHA-закреплённые actions, <code>persist-credentials: false</code>, <code>concurrency</code>, таймауты, CodeQL, OpenSSF Scorecard, сгруппированный Dependabot и еженедельный <code>baseline-refresh</code>.</p>
+            </div>
+          </div>
+          <div class="slide-foot">
+            <span>Signature note: in-toto receipt is unsigned_digest_receipt (tamper-evidence, not CA trust chain)</span>
+            <span>07 / 10</span>
+          </div>
+        </section>
+
+        <!-- Slide 8: Honest Claim Boundaries -->
+        <section class="slide" data-title-ru="Честные границы" data-title-en="Claim Boundaries">
+          <div>
+            <span class="eyebrow" data-i18n="s8Eyebrow">Без самообмана</span>
+            <h2 data-i18n="s8Title">Что подтверждено в репозитории, а что не заявляется</h2>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="thArea">Область</th>
+                <th data-i18n="thStatus">Статус</th>
+                <th data-i18n="thComment">Комментарий</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td data-i18n="b1">IFC / IDS 1.0 / Word / Excel / PDF / SARIF</td><td><span class="chip chip-ok" data-i18n="stRepo">В репозитории</span></td><td data-i18n="b1c">Проверено автотестами на синтетических и открытых фикстурах</td></tr>
+              <tr><td data-i18n="b2">Изоляция советующего ИИ (OFF == ON)</td><td><span class="chip chip-ok" data-i18n="stRepo">В репозитории</span></td><td data-i18n="b2c">Закрыто тестами инвариантности, prompt injection и read-only MCP</td></tr>
+              <tr><td data-i18n="b3">BCF 2.1 / 3.0 с подсветкой (T1)</td><td><span class="chip chip-ok" data-i18n="stRepo">В репозитории</span></td><td data-i18n="b3c">Структурный XSD-контроль; импорт в конкретную СОД (T2) — NOT_VERIFIED</td></tr>
+              <tr><td data-i18n="b4">Точность &gt;90% и SLA ≤30 мин</td><td><span class="chip chip-warn" data-i18n="stHold">Не заявляется</span></td><td data-i18n="b4c">Нет размеченного реального корпуса заказчика (n_labeled=0)</td></tr>
+              <tr><td data-i18n="b5">Федеративные коллизии MEP</td><td><span class="chip chip-warn">NOT_VERIFIED</span></td><td data-i18n="b5c">Требуется реальная сводная модель и матрица зазоров</td></tr>
+              <tr><td data-i18n="b6">Нативные RVT, NWD, DWG, .lir и решатель МКЭ</td><td><span class="chip chip-bad" data-i18n="stOut">Вне охвата</span></td><td data-i18n="b6c">Жёсткий отказ UNSUPPORTED_NATIVE_FORMAT; сверка только таблиц</td></tr>
+            </tbody>
+          </table>
+          <div class="slide-foot">
+            <span>docs/pilot-claim-boundary-2026.md · audit/reports/RTA_AUDIT_2026_12.md</span>
+            <span>08 / 10</span>
+          </div>
+        </section>
+
+        <!-- Slide 9: Quick Start & Deployment -->
+        <section class="slide" data-title-ru="Запуск" data-title-en="Quick Start">
+          <div>
+            <span class="eyebrow" data-i18n="s9Eyebrow">От ноутбука до закрытого контура</span>
+            <h2 data-i18n="s9Title">Один запуск для проверки своей папки, Docker для контура</h2>
+          </div>
+          <div class="grid-2">
+            <div>
+              <h3 style="margin-top:0" data-i18n="q1t">Проверить папку или учебный дом</h3>
+              <pre># Linux / macOS
+./run-demo.sh
+./run-demo.sh "путь/к/папке"
+
+# Windows PowerShell
+.\run-demo.bat
+
+# С выгрузкой SARIF и PDF
+python -m aerobim.tools.check_folder "папка" --pdf --sarif --open</pre>
+            </div>
+            <div>
+              <h3 style="margin-top:0" data-i18n="q2t">MCP, ведомость объёмов и доказательства</h3>
+              <pre># Read-only MCP (stdio)
+python -m aerobim.tools.mcp_server --storage-dir var/reports
+
+# Ведомость объёмов (Decimal CSV)
+python -m aerobim.tools.export_information_takeoff --ifc model.ifc --format csv
+
+# Офлайн-перепроверка бандла
+python -m aerobim.tools.verify_evidence_bundle --bundle ./demo</pre>
+            </div>
+          </div>
+          <div class="grid-3">
+            <div class="card"><h3 data-i18n="d1t">Локальный UI</h3><p data-i18n="d1b"><code>./start.sh</code> / <code>.\start.bat</code> — FastAPI + React/Vite без Redis (один прогон за раз).</p></div>
+            <div class="card"><h3 data-i18n="d2t">Production Compose</h3><p data-i18n="d2b">Redis BLMOVE + отдельный <code>aerobim.worker</code>, OIDC/bearer, S3 и Postgres.</p></div>
+            <div class="card"><h3 data-i18n="d3t">Air-gapped Docker</h3><p data-i18n="d3b"><code>docker load</code> + <code>--network none</code>; опциональный AGPL PyMuPDF исключён.</p></div>
+          </div>
+          <div class="slide-foot">
+            <span>Python 3.12 · Node 22.22.2+ (только для браузерной оболочки)</span>
+            <span>09 / 10</span>
+          </div>
+        </section>
+
+        <!-- Slide 10: Licenses & Links -->
+        <section class="slide" data-title-ru="Ссылки и лицензии" data-title-en="Links & Licenses">
+          <div>
+            <span class="eyebrow" data-i18n="s10Eyebrow">Открытый исходный код</span>
+            <h2 data-i18n="s10Title">Лицензии, документация и живые ссылки</h2>
+          </div>
+          <div class="grid-2">
+            <div class="card">
+              <h3 data-i18n="licT">Прозрачные лицензии</h3>
+              <table style="margin-top:0.4rem">
+                <tbody>
+                  <tr><td>AeroBIM</td><td><code>MIT</code></td></tr>
+                  <tr><td>IfcOpenShell · IfcTester</td><td><code>LGPL-3.0-or-later</code></td></tr>
+                  <tr><td>web-ifc (WASM 256 MiB)</td><td><code>MPL-2.0</code></td></tr>
+                  <tr><td>pypdfium2 · pdfminer.six · Pillow · reportlab</td><td><code>Apache-2.0 / BSD / MIT</code></td></tr>
+                  <tr><td>PyMuPDF (extra <code>pdf-agpl</code>)</td><td><code>AGPL-3.0-only</code> (<span data-i18n="noProd">вне prod-образа</span>)</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="card">
+              <h3 data-i18n="linksT">Открыть сейчас</h3>
+              <ul style="margin:0.5rem 0 0; padding-left:1.2rem; display:grid; gap:0.45rem;">
+                <li><a href="https://github.com/KonkovDV/AeroBIM">github.com/KonkovDV/AeroBIM</a></li>
+                <li><a href="../" data-i18n="lkHome">Главная GitHub Pages (симулятор исходов)</a></li>
+                <li><a href="../demo/house-with-errors.html" data-i18n="lkDemo">Живой отчёт: учебный дом с ошибками</a></li>
+                <li><a href="../demo/house-correct.html" data-i18n="lkOk">Живой отчёт: исправленный учебный дом</a></li>
+                <li><a href="https://github.com/KonkovDV/AeroBIM/blob/main/docs/README.md" data-i18n="lkDocs">Индекс документации</a></li>
+                <li><a href="https://github.com/KonkovDV/AeroBIM/blob/main/CHANGELOG.md">CHANGELOG.md</a> · <a href="https://github.com/KonkovDV/AeroBIM/blob/main/CITATION.cff">CITATION.cff</a></li>
+              </ul>
+            </div>
+          </div>
+          <div class="card">
+            <p data-i18n="s10End"><strong>Подсказка:</strong> нажмите <code>PDF / Печать</code> в верхней панели, чтобы сохранить всю презентацию как 10 слайдов A4/Landscape PDF прямо из браузера без внешних сервисов.</p>
+          </div>
+          <div class="slide-foot">
+            <span>AeroBIM · Independent open-source project (MIT)</span>
+            <span>10 / 10</span>
+          </div>
+        </section>
+      </main>
+
+      <footer class="bottombar">
+        <button type="button" class="btn" id="prev-btn" aria-label="Previous slide">←</button>
+        <div class="progress" aria-hidden="true"><div id="progress-bar"></div></div>
+        <span class="counter" id="counter">1 / 10</span>
+        <button type="button" class="btn" id="next-btn" aria-label="Next slide">→</button>
+      </footer>
+    </div>
+
+    <script>
+      (() => {
+        "use strict";
+        const I18N = {
+          ru: {
+            brandBack: "AeroBIM · к обзору",
+            printBtn: "PDF / Печать",
+            s1Eyebrow: "openBIM · Декабрь 2026 · MIT",
+            s1Title: "AeroBIM: сверка проектного комплекта без тихих пропусков",
+            s1Lead: "Проверяет стыки между IFC, IDS 1.0, чертежами PDF, документами Word и ведомостями Excel. Каждая находка ведёт к конкретному файлу и элементу модели, а непонятный пункт никогда не становится зелёным.",
+            openReport: "Открыть живой отчёт",
+            footClaim: "Числа тестов и метрики фикстур хранятся только в docs/evidence/runtime-baseline-latest.json",
+            s2Eyebrow: "Зачем это нужно",
+            s2Title: "Каждый файл сам по себе исправен — ошибки живут на стыках",
+            s2Lead: "Обычная проверка открывает модель IFC отдельно от записки, сметы и чертежей. В реальном комплекте расхождение почти всегда прячется между двумя файлами.",
+            p1t: "Требование ↔ Модель",
+            p1b: "В техзадании указан предел огнестойкости REI 90, а в свойствах стены IFC записан REI 60. При этом файл IFC полностью валиден по схеме.",
+            p2t: "Ведомость / Лист ↔ Модель",
+            p2b: "В Excel и на листе АР-5 толщина стены СТ-1 равна 250 мм, а в геометрии модели — 200 мм. Площадь помещения 102 расходится на 2 м².",
+            p3t: "Тихий пропуск вместо честного «не проверено»",
+            p3b: "Сбой или нечитаемый пункт в большинстве инструментов превращаются в «ошибок не найдено». AeroBIM блокирует такой исход (fail-closed).",
+            s2Bottom: "Ниша продукта: СОД хранит файлы и права, authoring-инструмент чинит одну модель, а AeroBIM проверяет согласованность всего комплекта между файлами.",
+            s3Eyebrow: "Учебный дом из 6 файлов",
+            s3Title: "7 найденных расхождений и 1 пункт, честно оставленный человеку",
+            s3Lead: "Один прогон команды check_folder проверяет реальные форматы Word, Excel, PDF и IFC без Redis и без интернета.",
+            thFile: "Документ",
+            thFinding: "Что поймала программа",
+            thKind: "Статус",
+            h1: "СТ-1: в ведомости 250 мм, в модели 200 мм",
+            h2: "СТ-1: на листе 250 мм, в модели 200 мм",
+            h3: "Помещение 102: 19,54 м² против 17,54 м² в модели",
+            h4: "Дверь ДГ-1: 4 шт. против 3 шт. (табл. 1, стр. 2, ст. 3)",
+            h5: "СТ-2: REI 60 < REI 90 · НС-1: 2,5 < 3,2 · ДГ-2: 800 < 900 мм",
+            h6: "«Ширина дверей на путях эвакуации в свету не менее 1,2 м»",
+            stErr: "ошибка",
+            stWarn: "проверить",
+            stHuman: "человеку",
+            openErrReport: "Отчёт с ошибками (HTML)",
+            openOkReport: "Исправленный дом (HTML)",
+            s3Foot: "Учебный пример воспроизводится в тестах; не является метрикой точности на проектах заказчика.",
+            s4Title: "ИИ помогает читать и объяснять, но не ставит вердикт",
+            s4Lead: "Любая языковая модель и OCR изолированы в советующем контуре (origin=\"advisory\"). Свёртка package_outcome.py идёт сверху вниз и останавливается на первом сработавшем правиле:",
+            l1: "Детерминированная ошибка error или жёсткая коллизия при активной политике",
+            l2: "Нет таблицы возможностей или обязательная проверка не в статусе OK",
+            l3: "Непонятый пункт ТЗ, спорное чтение листа, неполный источник или OpenRebar v2",
+            l4: "Обязательные проверки OK, ошибок нет, остались предупреждения",
+            l5: "Обязательные проверки OK, ошибок и предупреждений нет",
+            s4c1t: "Единые точки истины",
+            s4c1b: "Один вход IFC (ifc_file_open.py), локальные XSD для IDS 1.0 (без сети), один классификатор resolve_issue_origin, одно правило tenant_id.py (регистр сохраняется).",
+            s4c2t: "Простой отчёт + технический след",
+            s4c2b: "Первая страница HTML отвечает простым языком: итог, расхождения, что сверено и что смотреть человеку. Под спойлером — все GUID, правила и состояния проверок.",
+            s5Eyebrow: "Интеграция пакета Dec 2026",
+            s5Title: "Обычный комплект проектировщика читается целиком",
+            s5Lead: "Добавлены модули из PR #240 и лучшие части PR #241 без потери архитектурной чистоты.",
+            f1: "Файлы .docx, .xlsx, .csv и до 64 дополнительных документов (document_paths) входят в один запрос.",
+            f2t: "Сверка по марке",
+            f2: "Толщины, площади и количество сопоставляются по марке элемента между таблицами, листами и IFC.",
+            f3t: "Смысловые марки",
+            f3: "REI 90 при требовании REI 60 — не ошибка. Так же сравнивается сопротивление теплопередаче.",
+            f4t: "Абзацы PDF",
+            f4: "Строки, выровненные по ширине, собираются в целые абзацы; непрочитанные цифры OCR идут эксперту, а не в «подделку».",
+            f5t: "Текстовые пункты ТЗ",
+            f5: "Понятые пункты проверяются против модели, а непонятые перечисляются явно и закрывают «пройдено».",
+            f6t: "Локально без Redis",
+            f6: "На локальной машине пакетная загрузка со страницы работает прямо в процессе API (один прогон за раз).",
+            s6Eyebrow: "Мировые практики openBIM",
+            s6Title: "Интероперабельность: CI/CD, Solibri-подход и read-only MCP",
+            s6Lead: "Помимо классической сверки IFC и IDS 1.0, AeroBIM говорит на языках современных инженерных цепочек.",
+            i1: "Устойчивые отпечатки находок, логические координаты IFC, очистка путей хоста, suppressions для отклонённых замечаний. Работает с GitHub Code Scanning, GitLab и VS Code.",
+            i2: "Выделение и цветовая кодировка элементов по критичности (красный / янтарный / синий), валидируется локальными официальными XSD buildingSMART (уровень T1).",
+            i3: "Группировка по этажу, классу, типу, материалу и огнестойкости с точными суммами в Decimal, явным учётом пропусков и защитой CSV от formula injection.",
+            i4: "8 инструментов строго на чтение (JSON-RPC 2.0, Content-Length и NDJSON) с изоляцией арендаторов. Физически не имеет пути записи в summary.passed.",
+            s7Eyebrow: "Статистика и цепочка поставок",
+            s7Title: "Проверяемые пакеты доказательств и контроль сдвига",
+            s7Lead: "Вместо громких процентов — воспроизводимые квитанции, открытый аудит безопасности и честные ворота качества.",
+            a1t: "Конформное воздержание (SCoRE)",
+            a1b: "Конечномерный split-conformal квантиль и e-значения Вовка–Ванга. Всегда публикуется доля пустых множеств (empty_set_rate) и сравнение с простым гейтом новизны. publishable=false без размеченного корпуса заказчика (n ≥ 100).",
+            a2t: "Ворота согласия (аудит RTA 1.3)",
+            a2b: "Отказывают, если нет артефакта согласия с SHA-256 и матрицей ошибок либо не выполнены пороги κ ≥ 0.60, α ≥ 0.67, AC₁ ≥ 0.60, n ≥ 50.",
+            a3t: "Квитанция in-toto Statement v1",
+            a3b: "export_evidence_bundle выпускает attestation.intoto.json и findings.sarif.json. Независимый верификатор пересчитывает каждый SHA-256 и ловит подмену и обход каталогов.",
+            a4t: "Гигиена GitHub CI/CD",
+            a4b: "SHA-закреплённые actions, persist-credentials: false, concurrency, таймауты, CodeQL, OpenSSF Scorecard, сгруппированный Dependabot и еженедельный baseline-refresh.",
+            s8Eyebrow: "Без самообмана",
+            s8Title: "Что подтверждено в репозитории, а что не заявляется",
+            thArea: "Область",
+            thStatus: "Статус",
+            thComment: "Комментарий",
+            stRepo: "В репозитории",
+            stHold: "Не заявляется",
+            stOut: "Вне охвата",
+            b1: "IFC / IDS 1.0 / Word / Excel / PDF / SARIF",
+            b1c: "Проверено автотестами на синтетических и открытых фикстурах",
+            b2: "Изоляция советующего ИИ (OFF == ON)",
+            b2c: "Закрыто тестами инвариантности, prompt injection и read-only MCP",
+            b3: "BCF 2.1 / 3.0 с подсветкой (T1)",
+            b3c: "Структурный XSD-контроль; импорт в конкретную СОД (T2) — NOT_VERIFIED",
+            b4: "Точность >90% и SLA ≤30 мин",
+            b4c: "Нет размеченного реального корпуса заказчика (n_labeled=0)",
+            b5: "Федеративные коллизии MEP",
+            b5c: "Требуется реальная сводная модель и матрица зазоров",
+            b6: "Нативные RVT, NWD, DWG, .lir и решатель МКЭ",
+            b6c: "Жёсткий отказ UNSUPPORTED_NATIVE_FORMAT; сверка только таблиц",
+            s9Eyebrow: "От ноутбука до закрытого контура",
+            s9Title: "Один запуск для проверки своей папки, Docker для контура",
+            q1t: "Проверить папку или учебный дом",
+            q2t: "MCP, ведомость объёмов и доказательства",
+            d1t: "Локальный UI",
+            d1b: "./start.sh / .\\start.bat — FastAPI + React/Vite без Redis (один прогон за раз).",
+            d2t: "Production Compose",
+            d2b: "Redis BLMOVE + отдельный aerobim.worker, OIDC/bearer, S3 и Postgres.",
+            d3t: "Air-gapped Docker",
+            d3b: "docker load + --network none; опциональный AGPL PyMuPDF исключён.",
+            s10Eyebrow: "Открытый исходный код",
+            s10Title: "Лицензии, документация и живые ссылки",
+            licT: "Прозрачные лицензии",
+            noProd: "вне prod-образа",
+            linksT: "Открыть сейчас",
+            lkHome: "Главная GitHub Pages (симулятор исходов)",
+            lkDemo: "Живой отчёт: учебный дом с ошибками",
+            lkOk: "Живой отчёт: исправленный учебный дом",
+            lkDocs: "Индекс документации",
+            s10End: "Подсказка: нажмите PDF / Печать в верхней панели, чтобы сохранить всю презентацию как 10 слайдов A4/Landscape PDF прямо из браузера без внешних сервисов.",
+          },
+          en: {
+            brandBack: "AeroBIM · Overview",
+            printBtn: "PDF / Print",
+            s1Eyebrow: "openBIM · December 2026 · MIT",
+            s1Title: "AeroBIM: cross-file design checking without silent passes",
+            s1Lead: "Checks the seams between IFC, IDS 1.0, PDF drawings, Word specs, and Excel schedules. Every finding links back to its file and element, and an unparsed clause never turns green.",
+            openReport: "Open live report",
+            footClaim: "Test counts and fixture metrics live only in docs/evidence/runtime-baseline-latest.json",
+            s2Eyebrow: "Why it exists",
+            s2Title: "Individual files look clean — defects hide at the seams",
+            s2Lead: "Typical checks open IFC in isolation from specs, schedules, and sheets. Real rework almost always stems from disagreements across two files.",
+            p1t: "Requirement ↔ Model",
+            p1b: "A spec requires fire rating REI 90 while the IFC wall carries REI 60. The IFC file itself stays schema-valid.",
+            p2t: "Schedule / Sheet ↔ Model",
+            p2b: "Excel and sheet AR-5 list wall ST-1 as 250 mm thick while the model geometry is 200 mm. Room 102 diverges by 2 m².",
+            p3t: "Silent pass instead of honest 'not checked'",
+            p3b: "When a parser skips a clause or fails silently, most tools report zero issues. AeroBIM fails closed.",
+            s2Bottom: "Product fit: CDE manages storage and access, authoring checkers inspect one model, AeroBIM verifies consistency across files.",
+            s3Eyebrow: "6-file training house",
+            s3Title: "7 caught mismatches and 1 clause left for a human reviewer",
+            s3Lead: "A single check_folder run inspects Word, Excel, PDF, and IFC with zero Redis and zero network access.",
+            thFile: "File",
+            thFinding: "What AeroBIM caught",
+            thKind: "Status",
+            h1: "ST-1: schedule 250 mm vs. model 200 mm",
+            h2: "ST-1: sheet AR-5 250 mm vs. model 200 mm",
+            h3: "Room 102: 19.54 m² vs. 17.54 m² in model",
+            h4: "Door DG-1: 4 pcs vs. 3 pcs (table 1, row 2, col 3)",
+            h5: "ST-2: REI 60 < REI 90 · NS-1: 2.5 < 3.2 · DG-2: 800 < 900 mm",
+            h6: "Clear door width along escape routes at least 1.2 m",
+            stErr: "error",
+            stWarn: "review",
+            stHuman: "human",
+            openErrReport: "Report with errors (HTML)",
+            openOkReport: "Clean house report (HTML)",
+            s3Foot: "Reproducible fixture case; never cited as real-project accuracy.",
+            s4Title: "AI helps read and draft, never sets the verdict",
+            s4Lead: "LLMs and OCR live inside the advisory contour (origin=\"advisory\"). package_outcome.py evaluates top to bottom and stops on the first match:",
+            l1: "Deterministic error finding or active hard clash policy",
+            l2: "Missing capability table or required capability not OK",
+            l3: "Unparsed spec clause, ambiguous drawing read, missing provenance, or OpenRebar v2",
+            l4: "Required checks OK, zero errors, warnings remain",
+            l5: "Required checks OK, zero errors, zero warnings",
+            s4c1t: "Single sources of truth",
+            s4c1b: "Single IFC entry (ifc_file_open.py), offline IDS 1.0 XSDs, single resolve_issue_origin classifier, single case-preserving tenant_id.py rule.",
+            s4c2t: "Plain front page + technical appendix",
+            s4c2b: "HTML reports open with verdict, mismatches, what was compared, and what needs a person. Full GUIDs, rules, and capability rows fold under details.",
+            s5Eyebrow: "Dec 2026 package integration",
+            s5Title: "Ordinary design packages read end to end",
+            s5Lead: "Core engineering from PR #240 and clean highlights from PR #241 integrated without dropping architectural invariants.",
+            f1: ".docx, .xlsx, .csv, and up to 64 extra documents (document_paths) enter a single analyze call.",
+            f2t: "Mark-based checks",
+            f2: "Thickness, area, and counts compare by element mark across tables, sheets, and IFC.",
+            f3t: "Semantic grades",
+            f3: "REI 90 meeting REI 60 is no longer an error; thermal resistance compares with proper direction.",
+            f4t: "Paragraph PDFium",
+            f4: "Justified PDF lines rebuild cleanly; unreadable OCR digits route to a reviewer instead of tampering flags.",
+            f5t: "Narrative spec clauses",
+            f5: "Parsed clauses check against IFC; unparsed ones are listed openly and block a green pass.",
+            f6t: "Local no-Redis mode",
+            f6: "Browser batch uploads run directly in the API process on local launches (one job at a time).",
+            s6Eyebrow: "Global openBIM SOTA",
+            s6Title: "Interoperability: CI/CD, Solibri-style ITO & read-only MCP",
+            s6Lead: "Beyond IFC and IDS 1.0 checks, AeroBIM plugs directly into modern developer and AI workflows.",
+            i1: "Stable partialFingerprints, IFC logical locations, host-path stripping, suppressions for rejected items. Native GitHub Code Scanning / GitLab / VS Code support.",
+            i2: "Selection and severity Coloring (red / amber / blue) validated against vendored official buildingSMART XSDs (level T1).",
+            i3: "Grouping by storey, class, type, material, and fire rating with exact Decimal totals, explicit missing counts, and formula-safe CSV export.",
+            i4: "Eight read-only JSON-RPC 2.0 tools (Content-Length & NDJSON) with tenant isolation. Zero write paths to summary.passed.",
+            s7Eyebrow: "Statistics & supply chain",
+            s7Title: "Re-verifiable evidence bundles and shift auditing",
+            s7Lead: "Reproducible receipts, open security audits, and explicit statistical gates instead of marketing percentages.",
+            a1t: "Conformal abstention (SCoRE)",
+            a1b: "Finite-sample split-conformal quantile and Vovk-Wang e-values. Always reports empty_set_rate and a matched novelty baseline. publishable=false outside labeled customer corpora (n >= 100).",
+            a2t: "Release agreement gate (RTA 1.3)",
+            a2b: "Blocks unless a hashed agreement artifact with confusion matrix meets kappa >= 0.60, alpha >= 0.67, AC1 >= 0.60, n >= 50.",
+            a3t: "in-toto Statement v1 receipt",
+            a3b: "export_evidence_bundle writes attestation.intoto.json and findings.sarif.json. Offline verifier recomputes every SHA-256 and blocks path traversal.",
+            a4t: "GitHub CI/CD hardening",
+            a4b: "SHA-pinned actions, persist-credentials: false, concurrency, timeouts, CodeQL, OpenSSF Scorecard, grouped Dependabot, and scheduled baseline-refresh.",
+            s8Eyebrow: "No overclaims",
+            s8Title: "Verified in repository vs. out of scope",
+            thArea: "Area",
+            thStatus: "Status",
+            thComment: "Notes",
+            stRepo: "In repository",
+            stHold: "Not claimed",
+            stOut: "Out of scope",
+            b1: "IFC / IDS 1.0 / Word / Excel / PDF / SARIF",
+            b1c: "Verified by automated tests on synthetic and open fixtures",
+            b2: "Advisory AI isolation (OFF == ON)",
+            b2c: "Covered by invariance, prompt-injection, and read-only MCP tests",
+            b3: "BCF 2.1 / 3.0 with Coloring (T1)",
+            b3c: "Structural XSD valid; target CDE import (T2) is NOT_VERIFIED",
+            b4: "Real-project >90% accuracy & <=30 min SLA",
+            b4c: "No labeled real-project corpus yet (n_labeled=0)",
+            b5: "Federated MEP system clash",
+            b5c: "Requires real coordinated MEP model and clearance matrix",
+            b6: "Native RVT, NWD, DWG, .lir & FEA solver",
+            b6c: "Rejected with UNSUPPORTED_NATIVE_FORMAT; printed tables only",
+            s9Eyebrow: "Laptop to air-gapped enclave",
+            s9Title: "One command to check a folder, Docker for production",
+            q1t: "Check a folder or training house",
+            q2t: "MCP, ITO & evidence verification",
+            d1t: "Local UI",
+            d1b: "./start.sh / .\\start.bat — FastAPI + React/Vite without Redis (one run at a time).",
+            d2t: "Production Compose",
+            d2b: "Redis BLMOVE + dedicated aerobim.worker, OIDC/bearer, S3, and Postgres.",
+            d3t: "Air-gapped Docker",
+            d3b: "docker load + --network none; optional AGPL PyMuPDF excluded.",
+            s10Eyebrow: "Open source",
+            s10Title: "Licenses, docs, and live links",
+            licT: "Clear licensing",
+            noProd: "outside prod image",
+            linksT: "Open now",
+            lkHome: "GitHub Pages home (outcome simulator)",
+            lkDemo: "Live report: training house with errors",
+            lkOk: "Live report: clean training house",
+            lkDocs: "Documentation index",
+            s10End: "Tip: press PDF / Print in the top bar to save all 10 slides as a landscape PDF straight from your browser without external services.",
+          },
+        };
+
+        const slides = Array.from(document.querySelectorAll(".slide"));
+        const jump = document.getElementById("slide-jump");
+        const prevBtn = document.getElementById("prev-btn");
+        const nextBtn = document.getElementById("next-btn");
+        const counter = document.getElementById("counter");
+        const bar = document.getElementById("progress-bar");
+        const langBtn = document.getElementById("lang-btn");
+        const themeBtn = document.getElementById("theme-btn");
+        const fsBtn = document.getElementById("fs-btn");
+        const printBtn = document.getElementById("print-btn");
+
+        let index = 0;
+        const urlLang = new URLSearchParams(window.location.search).get("lang");
+        let lang = urlLang === "en" || urlLang === "ru"
+          ? urlLang
+          : (localStorage.getItem("aerobim_lang") || (navigator.language.startsWith("ru") ? "ru" : "en"));
+
+        function populateJump() {
+          jump.innerHTML = "";
+          slides.forEach((slide, i) => {
+            const opt = document.createElement("option");
+            opt.value = String(i);
+            const title = slide.getAttribute(lang === "ru" ? "data-title-ru" : "data-title-en") || "";
+            opt.textContent = `${i + 1}. ${title}`;
+            jump.appendChild(opt);
+          });
+          jump.value = String(index);
+        }
+
+        function applyLang(next) {
+          lang = next === "en" ? "en" : "ru";
+          localStorage.setItem("aerobim_lang", lang);
+          document.documentElement.lang = lang;
+          langBtn.textContent = lang === "ru" ? "EN" : "RU";
+          const dict = I18N[lang];
+          document.querySelectorAll("[data-i18n]").forEach((el) => {
+            const key = el.getAttribute("data-i18n");
+            if (key && dict[key]) el.textContent = dict[key];
+          });
+          populateJump();
+        }
+
+        function applyTheme(next) {
+          const theme = next === "dark" ? "dark" : "light";
+          document.documentElement.setAttribute("data-theme", theme);
+          localStorage.setItem("aerobim_theme", theme);
+          themeBtn.textContent = theme === "dark" ? "☾" : "☀";
+        }
+
+        function show(i) {
+          index = Math.max(0, Math.min(slides.length - 1, i));
+          slides.forEach((slide, pos) => slide.classList.toggle("active", pos === index));
+          counter.textContent = `${index + 1} / ${slides.length}`;
+          bar.style.width = `${((index + 1) / slides.length) * 100}%`;
+          jump.value = String(index);
+          prevBtn.disabled = index === 0;
+          nextBtn.disabled = index === slides.length - 1;
+          history.replaceState(null, "", `#${index + 1}`);
+        }
+
+        const hashNum = parseInt((window.location.hash || "").replace("#", ""), 10);
+        if (!Number.isNaN(hashNum) && hashNum >= 1 && hashNum <= slides.length) {
+          index = hashNum - 1;
+        }
+        const savedTheme = localStorage.getItem("aerobim_theme");
+        applyTheme(savedTheme || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+        applyLang(lang);
+        show(index);
+
+        prevBtn.addEventListener("click", () => show(index - 1));
+        nextBtn.addEventListener("click", () => show(index + 1));
+        jump.addEventListener("change", () => show(parseInt(jump.value, 10)));
+        langBtn.addEventListener("click", () => applyLang(lang === "ru" ? "en" : "ru"));
+        themeBtn.addEventListener("click", () => {
+          applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+        });
+        fsBtn.addEventListener("click", () => {
+          if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+          else document.exitFullscreen?.();
+        });
+        printBtn.addEventListener("click", () => window.print());
+
+        document.addEventListener("keydown", (event) => {
+          if (event.target.tagName === "SELECT" || event.target.tagName === "INPUT") return;
+          if (event.key === "ArrowRight" || event.key === " " || event.key === "PageDown") {
+            event.preventDefault();
+            show(index + 1);
+          } else if (event.key === "ArrowLeft" || event.key === "PageUp") {
+            event.preventDefault();
+            show(index - 1);
+          } else if (event.key === "Home") {
+            show(0);
+          } else if (event.key === "End") {
+            show(slides.length - 1);
+          } else if (event.key.toLowerCase() === "f") {
+            fsBtn.click();
+          }
+        });
+
+        let touchX = null;
+        const stage = document.getElementById("stage");
+        stage.addEventListener("touchstart", (e) => { touchX = e.changedTouches[0].screenX; }, { passive: true });
+        stage.addEventListener("touchend", (e) => {
+          if (touchX === null) return;
+          const dx = e.changedTouches[0].screenX - touchX;
+          if (dx < -50) show(index + 1);
+          else if (dx > 50) show(index - 1);
+          touchX = null;
+        }, { passive: true });
+      })();
+    </script>
+  </body>
+</html>

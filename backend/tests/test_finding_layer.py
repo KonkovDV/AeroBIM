@@ -23,6 +23,7 @@ def _volume_fixtures() -> dict[str, dict[str, object]]:
         },
         "service_hitl": {"rule_id": "AEROBIM-DRAWING-REGION-HITL", "message": "region"},
         "service_capability": {"rule_id": "AEROBIM-CLASH-CAPABILITY", "message": "cap"},
+        "service_reading": {"rule_id": "AEROBIM-MARK-CHECKED", "message": "сверен с моделью"},
         "entity_presence": {
             "rule_id": "REQ-FIRE-001",
             "message": "No elements found for entity IFCWALL",
@@ -53,6 +54,17 @@ def _volume_fixtures() -> dict[str, dict[str, object]]:
 
 
 class FindingLayerTests(unittest.TestCase):
+    def test_a_check_that_took_place_is_not_a_gap_of_the_coverage(self) -> None:
+        for rule_id in ("AEROBIM-DOC-READ", "AEROBIM-MARK-CHECKED", "AEROBIM-CLAUSE-CHECKED"):
+            self.assertEqual(classify_finding_layer({"rule_id": rule_id}), "service_record")
+        # What could not be compared stays among the checks that did not happen.
+        for rule_id in (
+            "AEROBIM-DOC-UNREAD",
+            "AEROBIM-MARK-NOT-CHECKED",
+            "AEROBIM-CLAUSE-NOT-CHECKED",
+        ):
+            self.assertEqual(classify_finding_layer({"rule_id": rule_id}), "coverage_note")
+
     def test_every_volume_class_maps_to_a_layer(self) -> None:
         for volume, item in _volume_fixtures().items():
             self.assertEqual(classify_volume_record(item), volume, volume)

@@ -347,6 +347,32 @@ def _pre_final_rewrite_copy(ifc_path: Path) -> Path | None:
     return copy
 
 
+class IfcTruncatedError(ValueError):
+    """The STEP file ends before its closing line: part of the model is missing."""
+
+
+_SPF_START = b"ISO-10303-21;"
+_SPF_END = b"END-ISO-10303-21"
+_SPF_TAIL_BYTES = 64 * 1024
+
+
+def _raise_if_truncated(ifc_path: Path) -> None:
+    """Refuse a STEP file that was cut off.
+
+    ifcopenshell opens what is left of it without an error, so a half of the
+    building would be checked as the whole. Files that are not STEP text are
+    left to the parser.
+    """
+
+    with ifc_path.open("rb") as handle:
+        if _SPF_START not in handle.read(4096):
+            return
+        handle.seek(0, 2)
+        handle.seek(max(0, handle.tell() - _SPF_TAIL_BYTES))
+        if _SPF_END not in handle.read():
+            raise IfcTruncatedError(f"{ifc_path.name} ends before END-ISO-10303-21: it was cut off")
+
+
 class IfcPreFinalSchemaError(ValueError):
     """Pre-final IFC4x3 file did not read cleanly against IFC4X3_ADD2."""
 
@@ -407,6 +433,7 @@ def open_ifc_file(ifc_path: Path | str) -> Any:
         import ifcopenshell
     except ModuleNotFoundError as exc:
         raise RuntimeError("ifcopenshell is required to open IFC models") from exc
+    _raise_if_truncated(Path(ifc_path))
     return _open_spf_compat(Path(ifc_path), ifcopenshell)
 
 
@@ -572,6 +599,7 @@ def open_ifc_model(ifc_path: Path, *, pin: bool = False) -> Any:
                 return cached.model
         raise RuntimeError(f"IFC cache single-flight failed for {resolved}")
     try:
+        _raise_if_truncated(resolved)
         if decision.band == BAND_ANALYZE_DISK:
             model = _open_rocksdb(resolved, ifcopenshell, int(stat.st_mtime_ns), int(stat.st_size))
         else:

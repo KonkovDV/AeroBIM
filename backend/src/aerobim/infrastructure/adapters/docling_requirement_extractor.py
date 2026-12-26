@@ -16,10 +16,17 @@ _OPERATOR_ALIASES = {
     "=": ComparisonOperator.EQUALS,
     "==": ComparisonOperator.EQUALS,
     "eq": ComparisonOperator.EQUALS,
+    "равно": ComparisonOperator.EQUALS,
     ">=": ComparisonOperator.GREATER_OR_EQUAL,
     "gte": ComparisonOperator.GREATER_OR_EQUAL,
+    "≥": ComparisonOperator.GREATER_OR_EQUAL,
+    "не менее": ComparisonOperator.GREATER_OR_EQUAL,
+    "не ниже": ComparisonOperator.GREATER_OR_EQUAL,
     "<=": ComparisonOperator.LESS_OR_EQUAL,
     "lte": ComparisonOperator.LESS_OR_EQUAL,
+    "≤": ComparisonOperator.LESS_OR_EQUAL,
+    "не более": ComparisonOperator.LESS_OR_EQUAL,
+    "не выше": ComparisonOperator.LESS_OR_EQUAL,
     "exists": ComparisonOperator.EXISTS,
 }
 

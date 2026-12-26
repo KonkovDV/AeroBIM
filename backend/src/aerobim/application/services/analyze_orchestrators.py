@@ -18,16 +18,23 @@ from typing import TYPE_CHECKING
 from uuid import uuid4
 
 from aerobim.application.services.capability_policy import build_signoff_policy
+from aerobim.application.services.clause_consistency import (
+    ClauseConsistencyService,
+    ElementsOfRun,
+    clauses_of,
+)
 from aerobim.application.services.compliance_agent_orchestrator import merge_advisory_sequences
 from aerobim.application.services.confidence_scorer import score_confidence
 from aerobim.application.services.customer_intake import CustomerIntakeGate
 from aerobim.application.services.determinism_gate import build_evidence_universe
+from aerobim.application.services.document_reading import PackageDocument
 from aerobim.application.services.drawing_ifc_consistency import (
     DrawingIfcConsistencyService,
     merge_quantity_capability,
 )
 from aerobim.application.services.evidence_provenance_enricher import build_evidence_records
 from aerobim.application.services.ids_compliance_runner import openrebar_requires_review
+from aerobim.application.services.mark_consistency import MarkConsistencyService
 from aerobim.application.services.package_file_entries import collect_file_entries
 from aerobim.application.services.package_outcome import compute_package_outcome
 from aerobim.core.config.signoff_profiles import SOFT_PROFILES
@@ -35,7 +42,9 @@ from aerobim.core.security.tenant_id import tenant_id_or_empty
 from aerobim.domain.advisory_origin import deterministic_severity_counts
 from aerobim.domain.advisory_remark_compose import finding_payload_from_issue
 from aerobim.domain.annotation_ifc_matching import AnnotationIfcLink, match_annotations_to_regions
+from aerobim.domain.clause_check import needed_kinds
 from aerobim.domain.detail_callout import missing_detail_callouts
+from aerobim.domain.document_intake import documents_block_outcome
 from aerobim.domain.drawing_measure_disagree import disagreeing_drawing_measures
 from aerobim.domain.drawing_region_hitl import (
     issues_for_hitl_regions,
@@ -70,6 +79,11 @@ from aerobim.domain.models import (
     compute_issue_priority,
 )
 from aerobim.domain.norm_assist import IdsCompileDraft
+from aerobim.domain.package_composition import (
+    ModelReading,
+    PackageComposition,
+    composition_issues,
+)
 from aerobim.domain.package_manifest import PackageFileEntry
 from aerobim.domain.package_outcome import summary_passed_from_outcome
 from aerobim.domain.ports import IfcSpatialIndexProvider
@@ -148,6 +162,10 @@ class IngestionBundle:
     norm_pack_capability: CapabilityStatus
     norm_pack_issues: tuple[ValidationIssue, ...]
     office_capability: CapabilityStatus | None = None
+    documents: tuple[PackageDocument, ...] = ()
+    document_issues: tuple[ValidationIssue, ...] = ()
+    composition: PackageComposition = PackageComposition(has_model=False)
+    composition_issues: tuple[ValidationIssue, ...] = ()
     annotation_ifc_links: tuple[AnnotationIfcLink, ...] = ()
     extraction_integrity: CapabilityStatus | None = None
     raster_issues: tuple[ValidationIssue, ...] = ()
@@ -206,20 +224,15 @@ class IngestionOrchestrator:
         self._host = host
 
     def run(self, request: ValidationRequest) -> IngestionBundle:
-        request, office_capability = (
-            self._host._ingestion_service().maybe_hydrate_office_requirement_source(request)
-        )
-        structured_requirements = list(
-            self._host._requirement_extractor.extract(request.requirement_source)
-        )
+        reader = self._host._document_reader()
+        package = reader.read(request)
+        request, unread_model = self._without_unread_model(package.request)
+        extracted = reader.requirements(package)
         structured_requirements = [
-            replace(req, confidence=score_confidence(req)) for req in structured_requirements
+            replace(req, confidence=score_confidence(req)) for req in extracted.structured
         ]
-        synthesized_requirements = self._host._ingestion_service().collect_synthesized_requirements(
-            request
-        )
         synthesized_requirements = [
-            replace(req, confidence=score_confidence(req)) for req in synthesized_requirements
+            replace(req, confidence=score_confidence(req)) for req in extracted.synthesized
         ]
         norm_pack_requirements, norm_pack_capability = (
             self._host._ingestion_service().collect_norm_pack_requirements(request)
@@ -260,7 +273,18 @@ class IngestionOrchestrator:
         # P0-manifest: collect file entries where sha256 is known from the
         # upload layer. Empty on fixture/dev runs; package_id falls back to
         # sha256(request_id) in build_evidence_records.
-        file_entries = collect_file_entries(request)
+        file_entries = collect_file_entries(package.request)
+        document_issues = reader.issues(extracted.documents)
+        composition = PackageComposition(
+            has_model=request.ifc_path is not None,
+            has_sheets=bool(request.drawing_sources),
+            has_ids=request.ids_path is not None,
+            has_unclear_documents=documents_block_outcome(document_issues),
+            requirements=len(requirements),
+            table_rows=sum(len(document.facts) for document in extracted.documents),
+            model_unread=unread_model,
+            model_name=package.request.ifc_path.name if package.request.ifc_path else "",
+        )
         return IngestionBundle(
             request=request,
             requirements=requirements,
@@ -273,12 +297,33 @@ class IngestionOrchestrator:
             region_hitl_issues=region_hitl_issues,
             norm_pack_capability=norm_pack_capability,
             norm_pack_issues=tuple(norm_pack_issues),
-            office_capability=office_capability,
+            office_capability=package.capability,
+            documents=extracted.documents,
+            document_issues=document_issues,
+            composition=composition,
+            composition_issues=composition_issues(composition),
             annotation_ifc_links=annotation_ifc_links,
             extraction_integrity=extraction_integrity,
             raster_issues=tuple(drawing_ingest.issues),
             file_entries=file_entries,
         )
+
+    def _without_unread_model(
+        self, request: ValidationRequest
+    ) -> tuple[ValidationRequest, ModelReading | None]:
+        """Take a model that did not open whole out of the checks.
+
+        A cut-off file opens as a part of the building: findings about it would
+        be false, and silence about it would read as approval.
+        """
+
+        probe = getattr(self._host, "_model_reading_probe", None)
+        if probe is None or request.ifc_path is None or not request.ifc_path.exists():
+            return request, None
+        reading = probe.probe(request.ifc_path)
+        if reading.problem is None:
+            return request, None
+        return replace(request, ifc_path=None), reading
 
 
 class DeterministicValidationOrchestrator:
@@ -318,10 +363,12 @@ class DeterministicValidationOrchestrator:
         ids_issues = tuple(self._host._ids_runner().collect_ids_issues(request))
         ids_ms = max(0, int((perf_counter() - t0) * 1000))
         t1 = perf_counter()
+        clauses = clauses_of(ingested.documents)
+        in_words = {item.requirement.rule_id for item in clauses}
+        # The property rules know no words such as «несущие», so sentences have their own check.
+        rules = tuple(item for item in requirements if item.rule_id not in in_words)
         ifc_issues = (
-            tuple(self._host._ifc_validator.validate(request.ifc_path, requirements))
-            if requirements
-            else ()
+            tuple(self._host._ifc_validator.validate(request.ifc_path, rules)) if rules else ()
         )
         ifc_ms = max(0, int((perf_counter() - t1) * 1000))
         t2 = perf_counter()
@@ -342,7 +389,7 @@ class DeterministicValidationOrchestrator:
         )
         mep_capability, mep_issues = self._host._mep_probe().probe(request.ifc_path)
         quantity_issues, quantity_capability = self._host._clash_runner().run_quantity_consistency(
-            request.ifc_path, requirements
+            request.ifc_path, rules
         )
         drawing_ifc_issues, drawing_ifc_capability = DrawingIfcConsistencyService(
             extractor=self._host._wall_width_extractor,
@@ -352,8 +399,23 @@ class DeterministicValidationOrchestrator:
             drawing_sources=request.drawing_sources,
             ifc_revision=request.revision,
         )
-        quantity_issues = [*quantity_issues, *drawing_ifc_issues]
-        quantity_capability = merge_quantity_capability(quantity_capability, drawing_ifc_capability)
+        reader = self._host._marked_element_reader
+        elements = ElementsOfRun(reader, also=needed_kinds(clauses)) if reader else None
+        clause_issues, clause_capability = ClauseConsistencyService(elements).evaluate(
+            ifc_path=request.ifc_path,
+            documents=ingested.documents,
+            annotations=ingested.drawing_annotations,
+        )
+        mark_issues, mark_capability = MarkConsistencyService(elements).evaluate(
+            ifc_path=request.ifc_path,
+            documents=ingested.documents,
+            annotations=ingested.drawing_annotations,
+            drawing_sources=request.drawing_sources,
+            ifc_revision=request.revision,
+        )
+        quantity_issues = [*clause_issues, *quantity_issues, *drawing_ifc_issues, *mark_issues]
+        for incoming in (drawing_ifc_capability, clause_capability, mark_capability):
+            quantity_capability = merge_quantity_capability(quantity_capability, incoming)
         clash_ms = max(0, int((perf_counter() - t4) * 1000))
         load_issues = package_docs.load_issues
         calculation_match = package_docs.calculation_match
@@ -377,6 +439,8 @@ class DeterministicValidationOrchestrator:
                 *ids_issues,
                 *clash_issues,
                 *mep_issues,
+                *ingested.composition_issues,
+                *ingested.document_issues,
                 *ingested.norm_pack_issues,
                 *ingested.cad_issues,
                 *quantity_issues,
@@ -494,6 +558,15 @@ class DeterministicValidationOrchestrator:
         signature_issues = package_docs.signature_issues
         package_completeness_capability = package_docs.package_completeness_capability
         package_completeness_issues = package_docs.package_completeness_issues
+        clause_issues, _open = ClauseConsistencyService().evaluate(
+            ifc_path=None,
+            documents=ingested.documents,
+            annotations=ingested.drawing_annotations,
+        )
+        mark_issues, _capability = MarkConsistencyService().evaluate(
+            ifc_path=None, documents=ingested.documents
+        )
+        mark_issues = (*clause_issues, *mark_issues)
         engine_issues = tuple(
             [
                 *ids_audit_issues,
@@ -505,8 +578,11 @@ class DeterministicValidationOrchestrator:
                 *section_pairing_issues,
                 *reinforcement_provenance_issues,
                 *clash_issues,
+                *ingested.composition_issues,
+                *ingested.document_issues,
                 *ingested.norm_pack_issues,
                 *ingested.cad_issues,
+                *mark_issues,
                 *load_issues,
                 *logic_issues,
                 *ingested.region_hitl_issues,
@@ -532,7 +608,7 @@ class DeterministicValidationOrchestrator:
             clash_issues=clash_issues,
             mep_capability=mep_capability,
             mep_issues=(),
-            quantity_issues=(),
+            quantity_issues=mark_issues,
             quantity_capability=skip,
             load_issues=tuple(load_issues),
             calculation_match=calculation_match,
@@ -781,6 +857,7 @@ def _advisory_object_kind(request: ValidationRequest) -> str:
         getattr(request, "requirement_source", None),
         getattr(request, "technical_spec_source", None),
         getattr(request, "calculation_source", None),
+        *(getattr(request, "other_documents", None) or ()),
     ):
         path = getattr(source, "path", None) if source is not None else None
         if path is not None:
@@ -955,7 +1032,10 @@ class EvidenceAssembler:
         persist: bool = True,
     ) -> ValidationReport:
         intake_issues: list[ValidationIssue] = []
-        intake_blocked = False
+        # A document nobody read or understood is missing evidence, not a pass.
+        intake_blocked = bool(ingested.composition_issues) or documents_block_outcome(
+            ingested.document_issues
+        )
         # Phase B: only customer_pilot requires full customer intake (not fixture/dev CI).
         if self._host._signoff_profile == "customer_pilot":
             gate_path = self._host._customer_intake_gate_path or CustomerIntakeGate.default_path()

@@ -205,7 +205,7 @@ def build_uploads_router(ctx: ApiContext) -> APIRouter:
                 declared_content_type=file.content_type,
             )
             if sniffed.kind == "zip" or safe_name.lower().endswith(
-                (".zip", ".ifczip", ".docx", ".xlsx", ".pptx")
+                (".zip", ".ifczip", ".docx", ".xlsx", ".xlsm", ".pptx")
             ):
                 inspect_zip_path(quarantine)
                 verify_zip_inflate(quarantine)

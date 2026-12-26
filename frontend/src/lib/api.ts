@@ -601,6 +601,31 @@ type UploadDocumentResult = {
   content_type: string | null;
 };
 
+/** Причина отказа словами. Английский текст ответа и адрес службы на экран не идут. */
+function uploadFailure(status: number): Error {
+  switch (status) {
+    case 400:
+      return new ApiHttpError(status, "Файл пустой или у него недопустимое имя.");
+    case 401:
+      return new ApiHttpError(status, "Нет авторизации (401): войдите заново и повторите загрузку.");
+    case 403:
+      return new ApiHttpError(status, "Недостаточно прав (403).");
+    case 413:
+      return new ApiHttpError(status, "Файл больше предела, который принимает сервер.");
+    case 415:
+      return new ApiHttpError(
+        status,
+        "Содержимое файла не похоже на его расширение, или файл повреждён. Сохраните его заново и повторите загрузку.",
+      );
+    case 422:
+      return new ApiHttpError(status, "Файл не распаковывается. Сохраните его заново и повторите загрузку.");
+    case 429:
+      return new ApiHttpError(status, "Дневной предел загрузок исчерпан. Повторите завтра.");
+    default:
+      return new ApiHttpError(status, `Сервер не принял файл (${status}). Повторите загрузку.`);
+  }
+}
+
 export async function uploadDocument(
   file: File,
   options?: { onProgress?: (percent: number) => void; signal?: AbortSignal },
@@ -615,12 +640,7 @@ export async function uploadDocument(
       body: form,
     });
     if (!response.ok) {
-      throw new Error(
-        await withResponseDetail(
-          response,
-          `Загрузка завершилась ошибкой ${response.status}: ${response.statusText}`,
-        ),
-      );
+      throw uploadFailure(response.status);
     }
     return (await response.json()) as UploadDocumentResult;
   }
@@ -657,13 +677,11 @@ export async function uploadDocument(
         }
         return;
       }
-      const base = `Загрузка завершилась ошибкой ${xhr.status}: ${xhr.statusText}`;
-      const detail = compactDetail(xhr.responseText || "");
-      reject(new Error(detail ? `${base} · ${detail}` : base));
+      reject(uploadFailure(xhr.status));
     };
     xhr.onerror = () => {
       detach();
-      reject(new Error("Загрузка не удалась"));
+      reject(new Error("Связь с сервером прервалась. Отправьте файл заново."));
     };
     xhr.onabort = () => {
       detach();

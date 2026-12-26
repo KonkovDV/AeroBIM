@@ -3,11 +3,21 @@ from __future__ import annotations
 import json
 import sys
 import unittest
+from dataclasses import fields, replace
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from aerobim.domain.models import ValidationReport
+from aerobim.domain.models import (
+    ComparisonOperator,
+    ConflictKind,
+    FindingCategory,
+    GeneratedRemark,
+    ProblemZone,
+    Severity,
+    ValidationIssue,
+    ValidationReport,
+)
 from aerobim.infrastructure.adapters.filesystem_audit_store import FilesystemAuditStore
 
 
@@ -48,7 +58,87 @@ def _make_report(
     )
 
 
+def _full_issue() -> ValidationIssue:
+    """A finding where every field differs from its default."""
+
+    return ValidationIssue(
+        rule_id="R-1",
+        severity=Severity.WARNING,
+        message="Стена СТ-1 тоньше, чем в ведомости",
+        ifc_entity="IFCWALL",
+        category=FindingCategory.CROSS_DOCUMENT,
+        target_ref="СТ-1",
+        property_set="Qto_WallBaseQuantities",
+        property_name="Width",
+        operator=ComparisonOperator.GREATER_OR_EQUAL,
+        expected_value="250 мм",
+        observed_value="200 мм",
+        unit="мм",
+        element_guid="2O2Fr$t4X7Zf8NOew3FLOH",
+        problem_zone=ProblemZone("АР-1", 1, 10.0, 20.0, 30.0, 40.0, "2O2Fr$t4X7Zf8NOew3FLOH"),
+        remark=GeneratedRemark(
+            title="Замечание",
+            body="Проверьте толщину",
+            ai_generated=True,
+            expert_confirmation_required=True,
+            prompt_version="v1",
+            provider="template",
+            model="none",
+            evidence_refs=("АР-1#1",),
+            claim_boundary="совет",
+            essence="Стена тоньше",
+            clause_cite="п. 4.1",
+            clause_bound=True,
+            location_line="Этаж 1, ось А",
+            detail="Ожидалось 250 мм, в модели 200 мм",
+            storey_name="Этаж 1",
+            grid_axis="А",
+            sheet_id="АР-1",
+            element_guid="2O2Fr$t4X7Zf8NOew3FLOH",
+        ),
+        conflict_kind=ConflictKind.HARD_CONFLICT,
+        priority=70,
+        source_id="ведомость",
+        evidence_modality="drawing",
+        confidence=0.9,
+        norm_source="СП 54.13330",
+        norm_edition="2022",
+        norm_clause="4.1",
+        approval_status="synthetic",
+        approval_ref="протокол 1",
+        rase_elements=("R",),
+        finding_id="f-1",
+        evidence_refs=("ведомость@1#A1",),
+        tenant_id="t-1",
+        project_id="p-1",
+        origin="advisory",
+        match_method="exact-mark",
+        storey_name="Этаж 1",
+        grid_axis="А",
+        element_name="Наружная 380",
+        gate_class="quality",
+        answer_nature="probabilistic",
+    )
+
+
 class FilesystemAuditStoreTests(unittest.TestCase):
+    def test_every_field_of_a_finding_survives_the_store(self) -> None:
+        import tempfile
+
+        issue = _full_issue()
+        blank = ValidationIssue(rule_id="", severity=Severity.ERROR, message="")
+        for part, empty in ((issue, blank), (issue.remark, GeneratedRemark("", ""))):
+            same = [f.name for f in fields(part) if getattr(part, f.name) == getattr(empty, f.name)]
+            self.assertEqual(same, [], "give the new field a value in _full_issue")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            store = FilesystemAuditStore(Path(tmp))
+            store.save(replace(_make_report("rpt-full"), issues=(issue,)))
+            loaded = store.get("rpt-full")
+
+        assert loaded is not None
+        self.assertEqual(loaded.issues, (issue,))
+
     def test_save_and_get_roundtrip(self) -> None:
         import tempfile
 

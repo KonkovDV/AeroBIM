@@ -61,13 +61,27 @@ export const WORKPLACE_COPY = {
   clauseMissingCard: "Пункт нормы не указан — уточните основание перед подтверждением.",
   hitlOnly: "Требуют эксперта",
   rawStep: "4 Источник",
-  packRoleAria: "Роль документа в комплекте",
-  packRoleHint: (name: string) =>
-    `Файл «${name}»: расширение — подсказка, не доказанный тип. Назначьте роль до прогона.`,
+  packFilesTitle: (count: number) => `В комплекте файлов: ${count}`,
+  packRoleHint: "Чем является документ, программа угадала по имени файла. Поправьте, если ошиблась.",
+  packRoleFor: (name: string) => `Чем является файл «${name}»`,
+  packRemove: "Убрать",
+  packRemoveFor: (name: string) => `Убрать «${name}» из комплекта`,
+  packRoleModel: "Модель IFC",
+  packRoleRules: "Правила IDS",
   packRoleDrawing: "Чертёж",
-  packRoleRequirement: "Требования / ТЗ",
+  packRoleRequirement: "Техническое задание",
   packRoleSpec: "Спецификация",
-  packRoleCalculation: "Расчётная записка",
+  packRoleCalculation: "Расчёт",
+  packRoleDocument: "Другой документ",
+  packModelReplaced: (name: string) =>
+    `Модель в комплекте одна: «${name}» заменён новым файлом. Остальные модели проверьте отдельно.`,
+  packRulesReplaced: (name: string) =>
+    `Набор правил в комплекте один: «${name}» заменён новым файлом.`,
+  packRoleMoved: (role: string, name: string) =>
+    `Роль «${role}» теперь у другого файла. «${name}» остался в комплекте как другой документ.`,
+  packNotInDraft: "Файл в комплект не попал, проверка его не увидит.",
+  packGapNoModel: "Модели IFC в комплекте нет. Документы программа прочитает, но с моделью не сверит.",
+  packGapOnlyModel: "Кроме модели ничего нет, сверить её не с чем. Добавьте лист PDF, ведомость или техническое задание.",
   scopeDisclosure: "Область проверки и ограничения",
   errorBannerTitle: "Не удалось получить данные",
   errorBannerBody:

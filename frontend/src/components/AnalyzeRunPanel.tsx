@@ -10,17 +10,20 @@ import { UI_COPY } from "../lib/ui-copy";
 import {
   packCompositionLine,
   packDraftFromIfc,
+  packDraftGap,
   packDraftHasAny,
   toAnalyzeSubmitBody,
   type PackDraft,
 } from "../lib/pack-draft";
 import { appendRunJournal, readRunJournal, type RunJournalEntry } from "../lib/run-journal";
-import { jobStatusLabel } from "../lib/status-labels";
+import { jobFailureReason, jobStageLabel, jobStatusLabel } from "../lib/status-labels";
 import { formatMmss, TERMINAL_JOB_STATUSES, useRunPolling, type RunPolling } from "../hooks/useRunPolling";
 
 export type AnalyzeRunPanelProps = {
   ifcPath: string | null;
   packDraft?: PackDraft;
+  /** Файлы ещё идут на сервер: комплект неполный, запускать рано. */
+  uploading?: boolean;
   onReportReady?: (reportId: string) => void;
   onNeedUpload?: () => void;
   onContinueToExpert?: () => void;
@@ -50,24 +53,18 @@ function capabilitiesForActiveJob(
   return capabilities;
 }
 
-const COARSE_STAGES = [
-  UI_COPY.runStageAccepted,
-  UI_COPY.runStageRunning,
-  UI_COPY.runStageReport,
-] as const;
-
-function stageIndex(status: string | undefined): number {
-  const value = (status ?? "").toLowerCase();
-  if (value === "succeeded") {
-    return 2;
-  }
-  if (value === "failed" || value === "cancelled" || value === "dead_letter") {
-    return 1;
-  }
-  if (value === "running" || value === "queued" || value === "pending") {
-    return 1;
-  }
-  return 0;
+/** Крупные шаги задания и последний пройденный. */
+function coarseStages(status: string): { labels: string[]; reached: number } {
+  const value = status.toLowerCase();
+  const stopped = TERMINAL_JOB_STATUSES.has(value) && value !== "succeeded";
+  return {
+    labels: [
+      UI_COPY.runStageAccepted,
+      stopped ? UI_COPY.runStageStopped : UI_COPY.runStageRunning,
+      UI_COPY.runStageReport,
+    ],
+    reached: value === "succeeded" ? 2 : 1,
+  };
 }
 
 /** Полоса состояния прогона: время, гейт, состав пакета, доказательность. */
@@ -128,6 +125,7 @@ function RunStatusStrip({
 export default function AnalyzeRunPanel({
   ifcPath,
   packDraft,
+  uploading = false,
   onReportReady,
   onNeedUpload,
   onContinueToExpert,
@@ -195,7 +193,7 @@ export default function AnalyzeRunPanel({
   }, [job, terminal]);
 
   const jobInFlight = job !== null && !terminal;
-  const startLocked = busy || jobInFlight;
+  const startLocked = busy || jobInFlight || uploading;
   const scopedCapabilities = capabilitiesForActiveJob(
     capabilities,
     capabilitiesReportId,
@@ -240,6 +238,11 @@ export default function AnalyzeRunPanel({
     }
   }
 
+  const gap = packDraftGap(draft);
+  const stage = jobStageLabel(job?.stage_progress);
+  const failure = job ? jobFailureReason(job) : null;
+  const stages = job ? coarseStages(job.status) : null;
+
   return (
     <section className="panel run-panel" data-testid="analyze-run-panel">
       <div className="panel-header">
@@ -259,9 +262,16 @@ export default function AnalyzeRunPanel({
         draft={draft}
         capabilities={scopedCapabilities}
       />
+      {uploading ? <p className="compact-copy">{UI_COPY.runWaitUpload}</p> : null}
+      {gap ? (
+        <p className="compact-copy" data-testid="run-pack-gap">
+          {gap}
+        </p>
+      ) : null}
       <div className="remark-actions">
         <button
           type="button"
+          className="toolbar-button toolbar-button-primary"
           onClick={() => void start()}
           disabled={startLocked || !packDraftHasAny(draft)}
           aria-busy={startLocked}
@@ -271,16 +281,27 @@ export default function AnalyzeRunPanel({
         {confirmingCancel ? (
           <span className="run-cancel-confirm" data-testid="run-cancel-confirm">
             <span className="compact-copy">{UI_COPY.runCancelConfirm}</span>
-            <button type="button" onClick={() => void cancel()} disabled={busy || !job?.job_id || terminal}>
+            <button
+              type="button"
+              className="toolbar-button"
+              onClick={() => void cancel()}
+              disabled={busy || !job?.job_id || terminal}
+            >
               {UI_COPY.runCancelYes}
             </button>
-            <button type="button" onClick={() => setConfirmingCancel(false)} disabled={busy}>
+            <button
+              type="button"
+              className="toolbar-button"
+              onClick={() => setConfirmingCancel(false)}
+              disabled={busy}
+            >
               {UI_COPY.runCancelKeep}
             </button>
           </span>
         ) : (
           <button
             type="button"
+            className="toolbar-button"
             onClick={() => setConfirmingCancel(true)}
             disabled={busy || !job?.job_id || terminal}
           >
@@ -288,17 +309,22 @@ export default function AnalyzeRunPanel({
           </button>
         )}
         {terminal ? (
-          <button type="button" onClick={() => void start()} disabled={busy || !packDraftHasAny(draft)}>
+          <button
+            type="button"
+            className="toolbar-button"
+            onClick={() => void start()}
+            disabled={startLocked || !packDraftHasAny(draft)}
+          >
             {UI_COPY.repeatRun}
           </button>
         ) : null}
         {onNeedUpload ? (
-          <button type="button" onClick={onNeedUpload}>
+          <button type="button" className="toolbar-button" onClick={onNeedUpload}>
             {UI_COPY.runToUpload}
           </button>
         ) : null}
         {onContinueToExpert && job?.status.toLowerCase() === "succeeded" ? (
-          <button type="button" onClick={onContinueToExpert}>
+          <button type="button" className="toolbar-button" onClick={onContinueToExpert}>
             {UI_COPY.toExpert}
           </button>
         ) : null}
@@ -309,10 +335,10 @@ export default function AnalyzeRunPanel({
             <dt>{UI_COPY.runStatusLabel}</dt>
             <dd>{jobStatusLabel(job.status)}</dd>
           </div>
-          {job.stage_progress ? (
+          {stage ? (
             <div>
               <dt>{UI_COPY.runStageLabel}</dt>
-              <dd>{job.stage_progress}</dd>
+              <dd>{stage}</dd>
             </div>
           ) : null}
           {job.report_id ? (
@@ -323,15 +349,19 @@ export default function AnalyzeRunPanel({
           ) : null}
         </dl>
       ) : null}
-      {job ? (
+      {failure ? (
+        <p className="pack-draft-apply-note" role="alert" data-testid="analyze-failure">
+          {failure}
+        </p>
+      ) : null}
+      {stages ? (
         <ol className="analyze-stages" data-testid="analyze-stages">
-          {COARSE_STAGES.map((label, index) => (
+          {stages.labels.map((label, index) => (
             <li
               key={label}
-              className={index <= stageIndex(job.status) ? "analyze-stage active" : "analyze-stage"}
+              className={index <= stages.reached ? "analyze-stage active" : "analyze-stage"}
             >
               {label}
-              {index === 1 && job.stage_progress ? ` · ${job.stage_progress}` : ""}
             </li>
           ))}
         </ol>
@@ -369,7 +399,12 @@ export default function AnalyzeRunPanel({
         </p>
       ) : null}
       {pollError && jobInFlight ? (
-        <button type="button" onClick={resumePolling} data-testid="analyze-resume-poll">
+        <button
+          type="button"
+          className="toolbar-button"
+          onClick={resumePolling}
+          data-testid="analyze-resume-poll"
+        >
           {UI_COPY.runResumePoll}
         </button>
       ) : null}
