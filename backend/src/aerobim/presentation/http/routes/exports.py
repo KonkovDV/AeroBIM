@@ -11,6 +11,8 @@ from aerobim.core.di.tokens import Tokens
 from aerobim.domain.check_coverage import coverage_from_report, derive_report_scope
 from aerobim.domain.models import ReviewEvent, ValidationReport
 from aerobim.domain.object_acl import AuthPrincipal
+from aerobim.domain.run_manifest import build_run_manifest
+from aerobim.domain.sarif_export import render_sarif_json
 from aerobim.presentation.http.context import (
     BCF_PROJECT_ID_RE,
     ApiContext,
@@ -207,17 +209,46 @@ def build_exports_router(ctx: ApiContext) -> APIRouter:
             headers={"Content-Disposition": attachment_content_disposition(f"{report_id}.bcf")},
         )
 
+    @router.get("/v1/reports/{report_id}/export/sarif")
+    def export_report_sarif(
+        report_id: str,
+        principal: Annotated[AuthPrincipal, Depends(ctx.require_bearer_auth)],
+        locale: str = Query("ru"),
+        include_advisory: bool = Query(True),
+    ) -> Response:
+        """Export report findings and triaged clashes as OASIS SARIF 2.1.0 JSON."""
+        ctx.validate_report_id(report_id)
+        report = ctx.load_authorized_report(report_id, principal)
+        chosen = _parse_export_locale(locale)
+        events = ctx.review_events_snapshot(report_id)
+        manifest = build_run_manifest(report, request_id=report.request_id)
+        sarif_text = render_sarif_json(
+            report,
+            review_events=events,
+            locale=chosen,
+            include_advisory=include_advisory,
+            reproducibility_hash=manifest.reproducibility_hash,
+        )
+        return Response(
+            content=sarif_text.encode("utf-8"),
+            media_type="application/sarif+json",
+            headers={
+                "Content-Disposition": attachment_content_disposition(f"{report_id}.sarif.json")
+            },
+        )
+
     @router.get("/v1/reports/{report_id}/export/bundle", response_model=None)
     def export_report_bundle(
         report_id: str,
         principal: Annotated[AuthPrincipal, Depends(ctx.require_bearer_auth)],
         locale: str = Query("ru"),
         bcf_version: str = Query("2.1"),
+        include_sarif: bool = Query(False),
     ) -> Response:
-        """JSON, HTML, PDF and BCF of one report from one review snapshot, with a manifest.
+        """JSON, HTML, PDF and BCF (plus optional SARIF) from one review snapshot.
 
         Each file is rendered by the same code as its own export route, from
-        one read of the review history; four separate requests can each see a
+        one read of the review history; separate requests can each see a
         different history. ``manifest.json`` holds the SHA-256 of every file.
         """
         ctx.validate_report_id(report_id)
@@ -232,7 +263,7 @@ def build_exports_router(ctx: ApiContext) -> APIRouter:
         pdf = render_report_pdf_bytes(
             report_id, document_payload(report, events, chosen), locale=chosen
         )
-        files = (
+        bundle_files: list[BundleFile] = [
             BundleFile(f"{report_id}.json", "application/json", bytes(json_body)),
             BundleFile(f"{report_id}.html", "text/html; charset=utf-8", html.encode("utf-8")),
             BundleFile(f"{report_id}.pdf", "application/pdf", pdf),
@@ -241,7 +272,19 @@ def build_exports_router(ctx: ApiContext) -> APIRouter:
                 "application/x-bcfzip",
                 _bcf_bytes(report, events, chosen_version),
             ),
-        )
+        ]
+        if include_sarif:
+            manifest_info = build_run_manifest(report, request_id=report.request_id)
+            sarif_bytes = render_sarif_json(
+                report,
+                review_events=events,
+                locale=chosen,
+                reproducibility_hash=manifest_info.reproducibility_hash,
+            ).encode("utf-8")
+            bundle_files.append(
+                BundleFile(f"{report_id}.sarif.json", "application/sarif+json", sarif_bytes)
+            )
+        files = tuple(bundle_files)
         manifest = bundle_manifest(
             report,
             files,

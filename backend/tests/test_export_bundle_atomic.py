@@ -259,3 +259,16 @@ def test_the_archive_depends_on_the_files_only() -> None:
         build_export_bundle((*files, files[0]), manifest)
     with pytest.raises(ValueError):
         build_export_bundle((BundleFile("manifest.json", "application/json", b"{}"),), manifest)
+
+
+def test_bundle_includes_sarif_from_same_snapshot_when_requested(env: _Env) -> None:
+    members = _members(
+        env.get(f"/v1/reports/{REPORT_ID}/export/bundle", include_sarif="true").content
+    )
+    sarif_name = f"{REPORT_ID}.sarif.json"
+    assert sarif_name in members
+    sarif = json.loads(members[sarif_name])
+    assert sarif["version"] == "2.1.0"
+    manifest = json.loads(members["manifest.json"])
+    entry = next(item for item in manifest["files"] if item["name"] == sarif_name)
+    assert entry["sha256"] == hashlib.sha256(members[sarif_name]).hexdigest()

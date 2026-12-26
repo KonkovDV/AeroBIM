@@ -2409,7 +2409,7 @@
     },
     "/v1/reports/{report_id}/export/bundle": {
       "get": {
-        "description": "JSON, HTML, PDF and BCF of one report from one review snapshot, with a manifest.\n\nEach file is rendered by the same code as its own export route, from\none read of the review history; four separate requests can each see a\ndifferent history. ``manifest.json`` holds the SHA-256 of every file.",
+        "description": "JSON, HTML, PDF and BCF (plus optional SARIF) from one review snapshot.\n\nEach file is rendered by the same code as its own export route, from\none read of the review history; separate requests can each see a\ndifferent history. ``manifest.json`` holds the SHA-256 of every file.",
         "operationId": "export_report_bundle_v1_reports__report_id__export_bundle_get",
         "parameters": [
           {
@@ -2439,6 +2439,16 @@
               "default": "2.1",
               "title": "Bcf Version",
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "include_sarif",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Include Sarif",
+              "type": "boolean"
             }
           },
           {
@@ -2684,6 +2694,80 @@
           }
         },
         "summary": "Export Report Pdf"
+      }
+    },
+    "/v1/reports/{report_id}/export/sarif": {
+      "get": {
+        "description": "Export report findings and triaged clashes as OASIS SARIF 2.1.0 JSON.",
+        "operationId": "export_report_sarif_v1_reports__report_id__export_sarif_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "report_id",
+            "required": true,
+            "schema": {
+              "title": "Report Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "locale",
+            "required": false,
+            "schema": {
+              "default": "ru",
+              "title": "Locale",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "include_advisory",
+            "required": false,
+            "schema": {
+              "default": true,
+              "title": "Include Advisory",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Export Report Sarif"
       }
     },
     "/v1/reports/{report_id}/review-events": {

@@ -328,9 +328,33 @@ class OfficialXsdValidationTests(unittest.TestCase):
     def test_bcf30_export_passes_official_xsd(self) -> None:
         from aerobim.infrastructure.adapters.bcf_consumers import verify_bcf_zip_structure
 
-        result = verify_bcf_zip_structure(export_bcf3(_report((self._valid_clash(),))))
+        archive = export_bcf3(_report((self._valid_clash(),)))
+        result = verify_bcf_zip_structure(archive)
         self.assertEqual(result.xsd_status, "passed", msg=result.errors)
         self.assertTrue(result.ok, msg=result.errors)
+        with zipfile.ZipFile(io.BytesIO(archive)) as zf:
+            vp_name = next(n for n in zf.namelist() if n.endswith("/viewpoint.bcfv"))
+            vp = safe_fromstring(zf.read(vp_name))
+        color = vp.find("Components/Coloring/Color")
+        self.assertIsNotNone(color)
+        assert color is not None
+        self.assertEqual(color.get("Color"), "DC2626")
+        self.assertIsNotNone(color.find("Components/Component"))
+
+    def test_bcf21_viewpoint_coloring_passes_official_xsd(self) -> None:
+        from aerobim.infrastructure.adapters.bcf_consumers import verify_bcf_zip_structure
+
+        archive = export_bcf(_report((self._valid_clash(),)))
+        result = verify_bcf_zip_structure(archive)
+        self.assertEqual(result.xsd_status, "passed", msg=result.errors)
+        with zipfile.ZipFile(io.BytesIO(archive)) as zf:
+            vp_name = next(n for n in zf.namelist() if n.endswith("/viewpoint.bcfv"))
+            vp = safe_fromstring(zf.read(vp_name))
+        color = vp.find("Components/Coloring/Color")
+        self.assertIsNotNone(color)
+        assert color is not None
+        self.assertEqual(color.get("Color"), "DC2626")
+        self.assertIsNotNone(color.find("Component"))
 
     def test_tampered_extensions_fails_xsd(self) -> None:
         from aerobim.infrastructure.adapters.bcf_consumers import verify_bcf_zip_structure

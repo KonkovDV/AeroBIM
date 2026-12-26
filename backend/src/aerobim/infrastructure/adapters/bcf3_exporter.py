@@ -96,6 +96,24 @@ class _Bcf3TopicPayload:
     modified_date: str | None = None
     modified_author: str | None = None
     comments: tuple[_Bcf3CommentPayload, ...] = ()
+    color_hex: str | None = None
+
+
+def _severity_color_hex(severity: Severity) -> str:
+    if severity == Severity.ERROR:
+        return "DC2626"
+    if severity == Severity.WARNING:
+        return "D97706"
+    return "2563EB"
+
+
+def _triage_band_color_hex(band_value: str) -> str:
+    normalized = band_value.strip().lower()
+    if normalized == "critical":
+        return "DC2626"
+    if normalized == "major":
+        return "D97706"
+    return "2563EB"
 
 
 def export_bcf3(
@@ -248,6 +266,7 @@ def _collect_topics(
                 modified_date=hitl.modified_date or report.created_at,
                 modified_author=hitl.modified_author or "aerobim-backend",
                 comments=hitl_comments,
+                color_hex=_severity_color_hex(issue.severity),
             )
         )
 
@@ -299,6 +318,7 @@ def _clash_topic(
         ),
         priority=item.band.value.capitalize(),
         topic_index=item.rank,
+        color_hex=_triage_band_color_hex(item.band.value),
     )
 
 
@@ -364,6 +384,12 @@ def _build_viewpoint3(topic: _Bcf3TopicPayload) -> str:
         for ifc_guid in topic.selected_guids:
             SubElement(selection, "Component", IfcGuid=ifc_guid)
     SubElement(components, "Visibility", DefaultVisibility="true")
+    if topic.selected_guids and topic.color_hex:
+        coloring = SubElement(components, "Coloring")
+        color_node = SubElement(coloring, "Color", Color=topic.color_hex)
+        color_components = SubElement(color_node, "Components")
+        for ifc_guid in topic.selected_guids:
+            SubElement(color_components, "Component", IfcGuid=ifc_guid)
 
     # Camera choice is required in 3.0; OrthogonalCamera requires AspectRatio.
     camera = SubElement(root, "OrthogonalCamera")
