@@ -1,4 +1,3 @@
-<!-- claims-lint: allow-file reason="GNI anonymization script pin; execution SKIPPED" -->
 ---
 title: "GNI anonymization script pin"
 date: 2026-08-13

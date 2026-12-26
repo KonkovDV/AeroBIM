@@ -1,4 +1,3 @@
-<!-- claims-lint: allow-file reason="P0 env inventory; scanner defect not product accuracy; NO_GO" -->
 ---
 title: "P0 — bidirectional AEROBIM_* inventory (scanner vs no-op)"
 date: "2026-08-27"

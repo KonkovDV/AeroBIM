@@ -1,4 +1,3 @@
-<!-- claims-lint: allow-file reason="Written map of overlap vs MIT upstream; not a product accuracy claim" -->
 ---
 title: "Overlap vs buildingSMART validate / ifc-gherkin-rules / IfcOpenShell ifcbench"
 date: "2026-08-14"

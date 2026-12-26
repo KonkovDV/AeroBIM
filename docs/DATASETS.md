@@ -1,4 +1,3 @@
-<!-- claims-lint: allow-file reason="Dataset attribution; license names and corpus counts are citations not product claims" -->
 ---
 title: "AeroBIM dataset attribution"
 date: "2026-08-16"
@@ -9,7 +8,7 @@ claim_boundary: "Attribution and license hygiene. Open corpora ≠ RF PD+experti
 
 AeroBIM is MIT. Third-party corpora stay under their own licenses. This file is the CC BY / Apache attribution surface. Counts below are **upstream published** figures (cite the source), not AeroBIM measurement.
 
-**Data availability (Grand Jury gap г):** [`evidence/DATA_STATEMENT_2026_08.md`](evidence/DATA_STATEMENT_2026_08.md) — what is in git, what is `.local/`, what does not exist (RT-001/002 OPEN).
+**Data availability:** [`evidence/DATA_STATEMENT_2026_08.md`](evidence/DATA_STATEMENT_2026_08.md) — what is in git, what is `.local/`, what does not exist (RT-001/002 OPEN).
 
 ## Do not put in this repository
 
@@ -122,6 +121,6 @@ Never say one number under three names. Speech: corpus + protocol + license ever
 
 ## What is still missing
 
-Public «российский комплект ПД + фактическое заключение экспертизы» does not exist **in git**. A local NDA wrapper+unpack tree was counted 30.08 ([`evidence/unpack-census-2026-08.md`](evidence/unpack-census-2026-08.md)) and family-counted 31.08 ([`evidence/pack-family-facts-2026-08.md`](evidence/pack-family-facts-2026-08.md)) — coverage map, not RT-001, not pack processed. the appointing party project models under NDA are not in this repository. Those two sentences are the remaining RT-001 / customer-corpus deficit. Everything else in this file was available under a free license and is now cited.
+Public «российский комплект ПД + фактическое заключение экспертизы» does not exist **in git**. A local NDA wrapper+unpack tree was counted 30.08 (`evidence/unpack-census-2026-08.md`) and family-counted 31.08 (`evidence/pack-family-facts-2026-08.md`) — coverage map, not RT-001, not pack processed. the appointing party project models under NDA are not in this repository. Those two sentences are the remaining RT-001 / customer-corpus deficit. Everything else in this file was available under a free license and is now cited.
 
-Link-check of a later open-proxy list (Schependomlaan zip, ПНСТ/Renga, ifcfast#141, clash-experiments): [`datasets/OPEN_PROXY_VERIFICATION_2026_08_23.md`](datasets/OPEN_PROXY_VERIFICATION_2026_08_23.md). Still `closes_rt001/002/003: false`.
+Link-check of a later open-proxy list (Schependomlaan zip, ПНСТ/Renga, ifcfast#141, clash-experiments): [`dataset/OPEN_PROXY_VERIFICATION_2026_08_23.md`](dataset/OPEN_PROXY_VERIFICATION_2026_08_23.md). Still `closes_rt001/002/003: false`.

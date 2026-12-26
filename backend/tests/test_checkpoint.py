@@ -45,27 +45,7 @@ class CheckpointSotTests(unittest.TestCase):
 
 
 class LiveInjectionPinTests(unittest.TestCase):
-    """Historical 03.09 pins stay dated. Live latest.json is the seam-clean contour."""
-
-    def test_channel_ar_historical_pin_is_output_sensitivity_proxy(self) -> None:
-        payload = json.loads(
-            (
-                _REPO / "docs/evidence/defect-injection-recall-run-2026-09-03-house-5-s1-3-ar.json"
-            ).read_text(encoding="utf-8")
-        )
-        self.assertEqual(payload["git_commit"], "929a787a8972daffc9d39638163fa5338f62543b")
-        self.assertEqual(payload["aggregate"]["killed"], 0)
-        self.assertEqual(payload["aggregate"]["trials"], 6)
-        self.assertEqual(payload["aggregate"]["recall_point"], 0.0)
-        self.assertAlmostEqual(payload["aggregate"]["wilson_95"]["upper"], 0.390334)
-        self.assertEqual(
-            sorted(payload["not_applied_classes"]),
-            ["IDS_VIOLATION", "MISSING_ELEMENT"],
-        )
-        self.assertEqual(payload["determinism_check"]["status"], "pass")
-        self.assertEqual(payload["control_issue_count"], 97)
-        self.assertIn("not seam-clean", payload["plan_deviation"])
-        self.assertFalse(payload["closes_rt001"])
+    """Live latest.json is the seam-clean contour."""
 
     def test_live_latest_is_seam_clean_targeted(self) -> None:
         payload = json.loads(

@@ -1,4 +1,4 @@
-/** Visible status words for jobs, coverage, and TZ git — not API enum dumps. */
+/** Visible status words for jobs, coverage, and capabilities — not API enum dumps. */
 import { UI_COPY } from "./ui-copy";
 
 export function coverageStatusLabel(status: string): string {
@@ -39,14 +39,14 @@ export function coverageFamilyLabel(key: string): string {
   }
 }
 
-export function tzGitLabel(git: string): string {
-  if (git === "partial") {
-    return UI_COPY.tzGitPartial;
+export function capabilityStatusLabel(status: string): string {
+  if (status === "partial") {
+    return UI_COPY.workplaceStatusPartial;
   }
-  if (git === "missing") {
-    return UI_COPY.tzGitMissing;
+  if (status === "missing") {
+    return UI_COPY.workplaceStatusMissing;
   }
-  return git;
+  return status;
 }
 
 export function jobStatusLabel(status: string): string {

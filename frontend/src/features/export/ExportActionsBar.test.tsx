@@ -56,6 +56,7 @@ describe("ExportActionsBar", () => {
     expect(bar.querySelector("button")?.textContent).toBeTruthy();
     expect(screen.getByRole("button", { name: "HTML" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "JSON" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "SARIF" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "BCF" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "BCF 3.0" })).toBeTruthy();
     expect(screen.getByRole("button", { name: UI_COPY.exportPdf })).toBeTruthy();
@@ -157,6 +158,16 @@ describe("ExportActionsBar", () => {
     await waitFor(() => {
       expect(downloadExportMock).toHaveBeenCalledWith("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "bcf", {
         bcfVersion: "3.0",
+      });
+    });
+  });
+
+  it("downloads SARIF 2.1.0 from the export bar", async () => {
+    render(<ExportActionsBar reportId="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" />);
+    fireEvent.click(screen.getByRole("button", { name: "SARIF" }));
+    await waitFor(() => {
+      expect(downloadExportMock).toHaveBeenCalledWith("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "sarif", {
+        bcfVersion: undefined,
       });
     });
   });

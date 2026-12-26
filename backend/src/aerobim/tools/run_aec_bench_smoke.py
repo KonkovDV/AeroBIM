@@ -356,7 +356,6 @@ def render_false_pass_markdown(payload: dict[str, Any]) -> str:
     harbor = payload.get("agent_trial") or {}
     return "\n".join(
         [
-            '<!-- claims-lint: allow-file reason="AEC-Bench gold inventory; Harbor false-pass SKIPPED" -->',
             "---",
             'title: "AEC-Bench gold inventory and null baseline"',
             f"date: {str(payload.get('generated_at') or '')[:10]}",

@@ -93,7 +93,7 @@ class SpatialIndexLocationTests(unittest.TestCase):
         self.assertIsNone(miss_axis.storey_name)
 
     def test_two_grids_in_storey_does_not_guess_nearest_axis(self) -> None:
-        """A2 HOLD: nearest IfcGrid intersection is not implemented (live_tree_triage)."""
+        """A2 HOLD: nearest IfcGrid intersection is not implemented."""
         storey = _Entity(
             "IfcBuildingStorey",
             GlobalId="st-1",

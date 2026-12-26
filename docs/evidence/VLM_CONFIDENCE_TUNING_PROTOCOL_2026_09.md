@@ -1,4 +1,3 @@
-<!-- claims-lint: allow-file reason="VLM confidence is an uncalibrated abstention threshold; not product accuracy; NO_GO" -->
 ---
 title: "VLM confidence — tuning protocol, not a calibrated score"
 status: active

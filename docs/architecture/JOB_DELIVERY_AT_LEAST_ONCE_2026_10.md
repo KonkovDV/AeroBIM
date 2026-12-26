@@ -1,4 +1,3 @@
-<!-- claims-lint: allow-file reason="Job delivery honesty; at-least-once; Checkpoint GO; customer_go false" -->
 ---
 title: "Analyze job delivery — at-least-once"
 status: active

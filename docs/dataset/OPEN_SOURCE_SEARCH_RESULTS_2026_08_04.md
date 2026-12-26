@@ -90,7 +90,7 @@ Does not replace Russian norm pack; measures pipeline before the appointing part
 
 ## 5. Пробел ТЗ «сравнение версий»
 
-Thin GUID/attribute IFC model-diff landed (no deepdiff). Wheel has no `ifcdiff` CLI. TZ row 28 remains **MISSING** for CDE package-vs-package compare. See [`IFCDIFF_TZ_GAP_NOTE_2026_08_04.md`](IFCDIFF_TZ_GAP_NOTE_2026_08_04.md).
+Thin GUID/attribute IFC model-diff landed (no deepdiff). Wheel has no `ifcdiff` CLI. TZ row 28 remains **MISSING** for CDE package-vs-package compare. See `IFCDIFF_TZ_GAP_NOTE_2026_08_04.md`.
 
 ---
 

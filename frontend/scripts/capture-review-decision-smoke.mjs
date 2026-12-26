@@ -1,12 +1,12 @@
 /**
- * Second half of the expert-workplace rehearsal, after
+ * Second half of the expert-workplace browser smoke, after
  * capture-review-shell-smoke.mjs has proved the list -> drawing -> card path:
  * the decision itself, plus the draft-vs-confirmed export pair (OA-21) across
- * HTML / JSON / BCF 2.1 / PDF, and the jury-laptop checks from WP-FE-26
+ * HTML / JSON / BCF 2.1 / PDF, and laptop viewport/layout checks
  * (loopback-only traffic, 1366x768 / 1280x800, print stylesheet).
  *
- * Local rehearsal against a throwaway Vite-dev stack. Not a customer SLA, not
- * a measurement of product accuracy, not `python -m aerobim.tools.run_kt3_jury`.
+ * Local smoke against a throwaway Vite-dev stack. Not a customer SLA, not
+ * a measurement of product accuracy, not `python -m aerobim.tools.run_demo_ifc_acceptance_gate`.
  */
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";

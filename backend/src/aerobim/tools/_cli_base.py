@@ -17,11 +17,36 @@ __all__ = [
     "add_common_args",
     "bootstrap_container",
     "container_from_env",
+    "output_is_local_only",
     "output_json",
+    "require_local_only_output",
     "run_cli",
 ]
 
 JsonDict = dict[str, Any]
+
+
+def output_is_local_only(repo: Path, output: Path) -> bool:
+    """True if output resolves outside the repo or under ``<repo>/.local/``."""
+
+    resolved = output.resolve()
+    repo_res = repo.resolve()
+    try:
+        rel = resolved.relative_to(repo_res)
+    except ValueError:
+        return True
+    posix = rel.as_posix()
+    return posix == ".local" or posix.startswith(".local/")
+
+
+def require_local_only_output(repo: Path, output: Path) -> None:
+    """Guard local-only tooling from writing private outputs into tracked directories."""
+
+    if not output_is_local_only(repo, output):
+        raise ValueError(
+            "local-only output must write under <repo>/.local/ "
+            "(or outside the git tree); never docs/, samples/, or backend/"
+        )
 
 
 def add_common_args(parser: argparse.ArgumentParser) -> argparse.ArgumentParser:

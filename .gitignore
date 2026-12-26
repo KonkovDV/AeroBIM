@@ -51,9 +51,8 @@ APS.code-workspace
 # (sibling ../AeroBIM-private/). A tracked .local/ inside a public repo is N-46 risk.
 .local/
 
-# Kitchen denylist literals and HMAC key (pin is audit/evidence/kitchen-denylist.pin.json)
-.local/kitchen-denylist.txt
-.local/kitchen-hmac.key
+# Local private files (never commit)
+.local/
 .local/pack/
 
 # IfcOpenShell RocksDB cache for files over the SPF cap (never commit)
@@ -99,7 +98,7 @@ docs/customer-discovery/form-messages*
 docs/customer-discovery/*.SUPERSEDED.md
 docs/customer-discovery/*.header-note.txt
 
-# Operator / debug (not TechLab jury surface)
+# Internal / debug / scratch directories
 docs/archive/
 docs/ops/
 docs/evaluation/
@@ -142,7 +141,7 @@ docs/customer-techlab-scorecard-2026.zip
 *.log
 backend/cache/
 
-# Session dumps / AI audit kitchen (not the TechLab jury pack)
+# Session scratch / local audit dumps
 docs/quality/RED_TEAM_ATOMIC*.md
 docs/quality/RED_TEAM_HYPERDEEP*.md
 docs/quality/RED_TEAM_HD_REMAINING*.md
@@ -164,7 +163,7 @@ docs/demo/mentor-mikhail-*/
 docs/demo/mentor-call-*.md
 docs/review/
 
-# Operator / session kitchen — local only, never the TechLab jury pack
+# Local-only operational notes
 docs/quality/CUSTOMER_PILOT_BACKLOG*
 docs/quality/FINDINGS_RECLASSIFICATION*
 docs/quality/RELEASE_EVIDENCE_INDEX*
@@ -220,13 +219,13 @@ scripts/commit_staged_n43*
 scripts/fix_b5690*
 scripts/activate_a4_signing*
 
-# Operator session leftovers unpublished 2026-08-17 (jury clone must not read as a chat dump)
+# Local scratch files (never commit)
 docs/gtm/CUSTOMER_OSINT_VECTOR*
 docs/demo/TRACKER_MEETING_*FOLLOWUP*
 docs/quality/RED_TEAM_REAUDIT*
 docs/evidence/DATASET_HUNT_LOG*
 
-# Local debug / editor / agent scratch (never the TechLab pack)
+# Local editor / scratch artifacts
 *.orig
 *.rej
 *~
@@ -248,7 +247,7 @@ Thumbs.db
 aerobim-internal-data/
 **/aerobim-internal-data/
 
-# Agent/operator local drops (pre-demo reports; NDA gate patterns stay untracked)
+# Local script outputs and untracked data
 /out/
 .nda/
 

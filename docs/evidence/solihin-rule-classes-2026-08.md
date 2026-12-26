@@ -1,4 +1,3 @@
-<!-- claims-lint: allow-file reason="Solihin class inventory; class 4 listed as not claimed" -->
 # Solihin & Eastman rule-class inventory
 
 Engineering classification of in-repo rule identifiers. Solihin class 4 (performance / proof-of-solution) is not claimed. Not customer accuracy. Not statutory PP-87 completeness.

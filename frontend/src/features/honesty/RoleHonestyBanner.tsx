@@ -5,7 +5,7 @@ export type RoleHonestyBannerProps = {
   bffStatus?: AuthBffDiscoveryStatus;
 };
 
-/** Header pin: localStorage role is not RBAC. Checkpoint GO; customer_go false. */
+/** Header pin: localStorage role is not RBAC. */
 function bannerCopy(status: AuthBffDiscoveryStatus): string {
   if (status === "LAB") {
     return UI_COPY.roleBannerLab;

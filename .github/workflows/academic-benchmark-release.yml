@@ -11,11 +11,14 @@ permissions:
 jobs:
   release-artifacts:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: backend
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: "3.12"
@@ -30,7 +33,7 @@ jobs:
             echo "## Academic benchmark honesty"
             echo ""
             echo "- \`fixture_only: true\` — pack/extraction metrics from repo fixtures are **advisory**, not product QA claims."
-            echo "- Do not treat F1 / accuracy gates in this workflow as customer-corpus evidence (RT-001/002/003 remain open)."
+            echo "- Do not treat F1 / accuracy gates in this workflow as real-project evidence."
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Extraction quality gate
         run: python -m aerobim.tools.evaluate_extraction --min-macro-f1 0.70

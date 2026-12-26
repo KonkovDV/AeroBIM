@@ -1,4 +1,3 @@
-<!-- claims-lint: allow-file reason="Federated MEP inventory; clash NOT_VERIFIED" -->
 ---
 title: "Federated MEP inventory"
 date: 2026-08-13

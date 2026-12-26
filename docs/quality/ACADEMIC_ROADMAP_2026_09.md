@@ -8,7 +8,7 @@ claim_boundary: "Дорожная карта научного слоя. Checkpoi
 
 # Академическая дорожная карта и математический аппарат (2026)
 
-Вопросы партнёру (не статья): [`../partners/CUSTOMER_QUESTIONS_GROUNDED_2026_09_03.md`](../partners/CUSTOMER_QUESTIONS_GROUNDED_2026_09_03.md).
+Вопросы партнёру (не статья): `../partners/CUSTOMER_QUESTIONS_GROUNDED_2026_09_03.md`.
 
 ## 0. Состояние на 18.10.2026
 

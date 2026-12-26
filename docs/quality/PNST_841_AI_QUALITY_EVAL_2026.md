@@ -1,4 +1,3 @@
-<!-- claims-lint: allow-file reason="PNST 841 AI quality eval mapping; not SQuaRE certification; NO_GO" -->
 ---
 title: "PNST 841-2023 AI quality evaluation — mapping, not SQuaRE certification"
 date: "2026-08-29"

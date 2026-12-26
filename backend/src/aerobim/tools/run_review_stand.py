@@ -1,8 +1,7 @@
-"""Review shell: dedicated storage + Vite-dev UI.
+"""Review shell: dedicated local storage + Vite-dev UI.
 
-Sitting-member track remains ``python -m aerobim.tools.run_kt3_jury``.
+Headless CLI demo: ``python -m aerobim.tools.run_demo_ifc_acceptance_gate``.
 Does not seed the overlay fixture. Click «Загрузить демонстрационный комплект».
-Not a customer pack. Checkpoint GO; customer_go false.
 """
 
 from __future__ import annotations
@@ -14,7 +13,6 @@ import sys
 import time
 from pathlib import Path
 
-from aerobim.domain.checkpoint import CHECKPOINT, CUSTOMER_GO
 from aerobim.tools.run_live_review_smoke import (
     FIXED_BACKEND_PORT,
     FIXED_FRONTEND_PORT,
@@ -34,9 +32,7 @@ from aerobim.tools.seed_smoke_report import repo_root
 
 CLAIM_BOUNDARY = (
     "Review-shell Vite-dev stand. Dedicated .local storage (reused, not wiped), "
-    "then POST /v1/demo/seed-fixture. "
-    "Not jury CLI. Not a customer pack. Not product accuracy. "
-    "Checkpoint GO; customer_go false."
+    "then POST /v1/demo/seed-fixture. Fixture pack only; not product accuracy."
 )
 
 DEFAULT_HOST = "127.0.0.1"
@@ -50,13 +46,11 @@ def print_stand_card(*, frontend_url: str, backend_url: str, storage: Path) -> N
     sys.stdout.write(
         "\n".join(
             [
-                f"checkpoint={CHECKPOINT} customer_go={CUSTOMER_GO}",
                 CLAIM_BOUNDARY,
                 f"frontend {frontend_url}",
                 f"backend  {backend_url}",
                 f"storage  {storage}",
                 "Click: Загрузить демонстрационный комплект",
-                "Do not say: пакет заказчика обработан, SLA, CDE-ready, native RVT.",
                 "Ctrl+C stops both processes.",
                 "",
             ]
@@ -136,8 +130,7 @@ def run_review_stand(
 def main() -> None:
     parser = argparse.ArgumentParser(
         description=(
-            "One-command review shell: API + Vite. "
-            "Dedicated .local storage, no overlay seed. Not the jury CLI."
+            "One-command review shell: API + Vite. Dedicated .local storage, no auto-seed."
         )
     )
     parser.add_argument("--storage-dir", type=Path, default=None)

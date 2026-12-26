@@ -44,7 +44,7 @@ Rule: same as BSI — verbatim NOTICE + pin, or link-only until license GO. No d
 
 ## ifcdiff / TZ row 28
 
-See [`IFCDIFF_TZ_GAP_NOTE_2026_08_04.md`](IFCDIFF_TZ_GAP_NOTE_2026_08_04.md). Thin GUID/attribute adapter + fixture landed (`Tokens.IFC_MODEL_DIFF`); matrix row 28 stays **MISSING** until package-vs-package CDE compare. No `deepdiff` / wheel `ifcdiff` CLI.
+See `IFCDIFF_TZ_GAP_NOTE_2026_08_04.md`. Thin GUID/attribute adapter + fixture landed (`Tokens.IFC_MODEL_DIFF`); matrix row 28 stays **MISSING** until package-vs-package CDE compare. No `deepdiff` / wheel `ifcdiff` CLI.
 
 ## Manifest sync
 

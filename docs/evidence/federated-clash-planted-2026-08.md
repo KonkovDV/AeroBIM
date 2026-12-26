@@ -1,4 +1,3 @@
-<!-- claims-lint: allow-file reason="Planted federated IfcClash pin; RT-003 stays OPEN" -->
 ---
 title: "Planted federated IfcClash pin"
 claim_level: engine_rehearsal

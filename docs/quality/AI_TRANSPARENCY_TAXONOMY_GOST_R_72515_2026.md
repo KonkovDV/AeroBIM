@@ -1,4 +1,3 @@
-<!-- claims-lint: allow-file reason="GOST R 72515 taxonomy mapping; compatibility is not certification; NO_GO" -->
 ---
 title: "AI transparency taxonomy — GOST R 72515-2026"
 date: "2026-08-29"
@@ -34,7 +33,7 @@ claim_boundary: >
 
 | Корзина (смысл стандарта) | Что уже есть в git | Чего это не значит |
 |---|---|---|
-| Функциональность | IFC + IDS + листы; живой CLI `run_kt3_jury` | Не статус GO; не пилот на комплекте заказчика |
+| Функциональность | IFC + IDS + листы; живой CLI `run_demo_ifc_acceptance_gate` | Не статус GO; не пилот на комплекте заказчика |
 | Ограничения | `NOT_IMPLEMENTED`, fail-closed authoring/solver, cap 256 МиБ | Не поставка нативного формата Autodesk |
 | Данные | Нет файлов заказчика в git; open-bench ≠ RT-001 | Корпус заказчика размечен |
 | Проектные решения | ADR-001: LLM/VLM не пишут `summary.passed`; advisory → INFO | Система заменяет эксперта |

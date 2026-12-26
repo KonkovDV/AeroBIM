@@ -1,6 +1,8 @@
-name: Baseline refresh (manual)
+name: Baseline refresh
 
 on:
+  schedule:
+    - cron: "23 4 * * 1"
   workflow_dispatch:
     inputs:
       reason:
@@ -32,7 +34,7 @@ jobs:
           python-version: '3.12'
 
       - name: Set up Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
 
@@ -49,8 +51,8 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p var/reports
-          python -m ruff format --check src tests
-          python -m ruff check src tests
+          python -m ruff format --check src tests scripts
+          python -m ruff check src tests scripts
           python -m mypy src/aerobim --strict --ignore-missing-imports
           python -m pytest tests -q --junitxml=var/reports/pytest-junit.xml
 
@@ -60,12 +62,13 @@ jobs:
           set -euo pipefail
           mkdir -p var
           npm ci
+          npm run lint
           npx vitest run --reporter=json --outputFile=var/vitest-results.json
           npm run build
 
       - name: Mint the pin and align both README snippets
         env:
-          AEROBIM_GATES_ATTESTED: test,frontend,supply-chain-audit,sprint-2-1-gates,security-regression,offline-bundle-smoke,openapi-contract
+          AEROBIM_GATES_ATTESTED: test,frontend,supply-chain-audit,security-regression,offline-bundle-smoke,openapi-contract
         run: |
           set -euo pipefail
           python -m aerobim.tools.export_runtime_baseline --help > /tmp/baseline-help.txt
@@ -111,7 +114,7 @@ jobs:
 
       - name: Verify the refreshed pin the same way CI does
         env:
-          AEROBIM_GATES_ATTESTED: test,frontend,supply-chain-audit,sprint-2-1-gates,security-regression,offline-bundle-smoke,openapi-contract
+          AEROBIM_GATES_ATTESTED: test,frontend,supply-chain-audit,security-regression,offline-bundle-smoke,openapi-contract
         run: |
           set -euo pipefail
           CHECK=(--out /tmp/runtime-baseline.ci-generated.json)
@@ -136,5 +139,5 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add "${TRACKED[@]}"
           git commit -m 'chore(evidence): refresh the CI-attested runtime baseline pin' \
-            -m 'Minted inside GitHub Actions after re-running ruff, mypy, pytest, vitest and build. Evidence bookkeeping only: checkpoint, customer_go=false and market_go=false are unchanged.'
+            -m 'Minted inside GitHub Actions after re-running ruff, mypy, pytest, vitest and build.'
           git push origin "HEAD:${GITHUB_REF_NAME}"

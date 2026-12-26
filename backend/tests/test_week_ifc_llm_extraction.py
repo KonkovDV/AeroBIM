@@ -146,21 +146,14 @@ class DwgFailClosedStillHolds(unittest.TestCase):
         memo = (
             Path(__file__).resolve().parents[2]
             / "docs"
-            / "evidence"
-            / "tz-proxy-rehearsal-2026-08.md"
+            / "architecture"
+            / "DWG_DECISION_OPTIONS_ABC_2026_08.md"
         )
         self.assertTrue(memo.is_file())
         text = memo.read_text(encoding="utf-8")
-        self.assertIn("TZ_MANDATORY_UNSUPPORTED", text)
-        adr = (
-            Path(__file__).resolve().parents[2]
-            / "docs"
-            / "architecture"
-            / "ADR-003-dwg-oda-trial-kt3-2026.md"
-        )
-        adr_text = adr.read_text(encoding="utf-8")
-        self.assertIn("CADSoftTools", adr_text)
-        self.assertIn("fail-closed", text.lower() + adr_text.lower())
+        self.assertIn("UNSUPPORTED_NATIVE_FORMAT", text)
+        self.assertIn("ODA", text)
+        self.assertIn("fail-closed", text.lower())
 
 
 if __name__ == "__main__":

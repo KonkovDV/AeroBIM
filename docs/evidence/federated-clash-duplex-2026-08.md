@@ -1,4 +1,3 @@
-<!-- claims-lint: allow-file reason="Open federated duplex IfcClash pin; RT-003 stays OPEN" -->
 ---
 title: "IFC-Bench duplex federated IfcClash pin"
 claim_level: open_bench_only

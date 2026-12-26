@@ -1,4 +1,4 @@
-"""TZ architecture contracts — EntityGraph, SystemClash, IFC KG, interpretation (SOTA 2026)."""
+"""Architecture contracts — EntityGraph, SystemClash, IFC KG, interpretation."""
 
 from __future__ import annotations
 

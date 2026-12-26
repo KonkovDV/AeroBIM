@@ -1,4 +1,3 @@
-<!-- claims-lint: allow-file reason="Data availability statement; corpus counts as citations not product accuracy; NO_GO" -->
 ---
 title: "Data availability statement — AeroBIM corpora (16.08.2026)"
 status: active
@@ -14,9 +13,9 @@ claim_boundary: >
 
 # Data availability statement
 
-Academic gap from Grand Jury 16.08: the project cited the world; it did not have a single **data statement**. This file is that statement. It does **not** create a customer corpus.
+Single **data statement** describing repository fixtures and missing external corpora. This file is that statement. It does **not** create a customer corpus.
 
-License/attribution SSOT: [`../DATASETS.md`](../DATASETS.md). File-level pins: [`../../samples/DATASET_MANIFEST.json`](../../samples/DATASET_MANIFEST.json). Frozen counts: [`../demo/KT2_CORPUS_SSOT_2026_08.md`](../demo/KT2_CORPUS_SSOT_2026_08.md).
+License/attribution SSOT: [`../DATASETS.md`](../DATASETS.md). File-level pins: [`../../samples/DATASET_MANIFEST.json`](../../samples/DATASET_MANIFEST.json). Frozen counts: `../demo/KT2_CORPUS_SSOT_2026_08.md`.
 
 ## 1. What is in the public git tree
 
@@ -43,7 +42,7 @@ Not in GitHub. Not a substitute for RT-001.
 | Ishigaki-IDS-Bench | CC BY 4.0 | 166/166 gold XML processable; **no real IFC** | paper LLM F1 as product accuracy |
 | DrawingVQA | questions CC BY-NC-SA 4.0; drawings not public | **not downloaded** | MIT-tree vendoring |
 | Owner-disk NDA pack (gitignored) | NDA; **not in git** | coverage map only: rooms exist as objects; area QTO not runnable; wall FireRating sparse and ≠ TZ II/C0 | dual raters; κ; signed IDS; MEP IFC; rebar IFC |
-| Owner-disk wrapper + unpack tree | NDA; **not in git** | suffix/magic census and family facts exist as engineering pins, not a jury exhibit; calc binaries = majority of unpack bytes (byte totals not in git); not processed — [`unpack-census-2026-08.md`](unpack-census-2026-08.md) · [`pack-family-facts-2026-08.md`](pack-family-facts-2026-08.md) | pack processed; native RVT/DWG/LIRA; raising the 256 MiB cap; uncompressed NDA byte totals in git |
+| Owner-disk wrapper + unpack tree | NDA; **not in git** | suffix/magic census and family facts exist as engineering pins, not a published exhibit; calc binaries = majority of unpack bytes (byte totals not in git); not processed — `unpack-census-2026-08.md` · `pack-family-facts-2026-08.md` | pack processed; native RVT/DWG/LIRA; raising the 256 MiB cap; uncompressed NDA byte totals in git |
 
 GPLv3 IFC-Bench projects may be read locally with `--demo-copyleft`. They are **not** redistributed.
 
@@ -78,7 +77,7 @@ Checkpoint **GO**; customer_go false.
 
 ## 6. Literature that calibrates (does not close RT-001)
 
-August 2026 map: [`../quality/ACADEMIC_LITERATURE_TRIAGE_2026_08.md`](../quality/INTERPRETATION_USE_LEDGER_2026_08.md). Short reading:
+August 2026 map: `../quality/ACADEMIC_LITERATURE_TRIAGE_2026_08.md`. Short reading:
 
 | Paper | Licenses | Does not license |
 |---|---|---|

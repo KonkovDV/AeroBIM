@@ -1,4 +1,3 @@
-<!-- claims-lint: allow-file reason="Analyze SPF 256 MiB vs RocksDB 1.5 GB; bSI 256 MB; SPF RAM literature; NO_GO" -->
 ---
 title: "IFC analyze cap vs ingest envelope"
 date: "2026-08-30"

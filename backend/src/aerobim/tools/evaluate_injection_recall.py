@@ -23,7 +23,7 @@ Example::
     python -m aerobim.tools.evaluate_injection_recall \
         --manifest var/e2-injection/injected/injection_manifest.json \
         --ids samples/ids/wall-fire-rating.ids \
-        --rules samples/requirements/techlab-demo-rules.txt
+        --rules samples/requirements/demo-rules.txt
 """
 
 from __future__ import annotations
@@ -340,7 +340,6 @@ def render_markdown(artifact: Mapping[str, Any]) -> str:
     wilson = aggregate.get("wilson_95") or {}
     generated_day = str(artifact.get("generated_at") or "2026-09-15")[:10]
     lines = [
-        '<!-- claims-lint: allow-file reason="Injection recall run; synthetic mutation test; GO; customer_go false" -->',
         "---",
         'title: "Defect-injection recall run — mutation-kill, synthetic-only"',
         f'date: "{generated_day}"',

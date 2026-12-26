@@ -11,8 +11,9 @@ from pathlib import Path
 from typing import Any, Final
 
 from aerobim.domain.checkpoint import CHECKPOINT, CUSTOMER_GO
-from aerobim.domain.customer_delivery_index import PACK_SLOTS
 from aerobim.domain.run_passport import SPF_CAP_BYTES
+
+PACK_SLOTS: Final[tuple[str, ...]] = ("pack_a", "pack_b", "pack_c")
 
 CLAIM_BOUNDARY: Final = (
     "Operator assemble of one analyze request from files already received. "

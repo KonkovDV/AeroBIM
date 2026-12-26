@@ -84,6 +84,24 @@ class _BcfTopicPayload:
     modified_date: str | None = None
     modified_author: str | None = None
     comments: tuple[_BcfCommentPayload, ...] = ()
+    color_hex: str | None = None
+
+
+def _severity_color_hex(severity: Severity) -> str:
+    if severity == Severity.ERROR:
+        return "DC2626"
+    if severity == Severity.WARNING:
+        return "D97706"
+    return "2563EB"
+
+
+def _triage_band_color_hex(band_value: str) -> str:
+    normalized = band_value.strip().lower()
+    if normalized == "critical":
+        return "DC2626"
+    if normalized == "major":
+        return "D97706"
+    return "2563EB"
 
 
 def _schematic_camera(seed: str) -> tuple[float, float, float]:
@@ -324,6 +342,7 @@ def _collect_topics(
                 modified_date=hitl.modified_date,
                 modified_author=hitl.modified_author,
                 comments=hitl_comments,
+                color_hex=_severity_color_hex(issue.severity),
             )
         )
 
@@ -386,6 +405,7 @@ def _clash_topic_payload(
         camera_y=_schematic_camera(seed)[1],
         camera_z=_schematic_camera(seed)[2],
         camera_is_model_space=False,
+        color_hex=_triage_band_color_hex(item.band.value),
     )
 
 
@@ -445,6 +465,11 @@ def _build_viewpoint(topic: _BcfTopicPayload) -> str:
         for ifc_guid in topic.selected_guids:
             SubElement(selection, "Component", IfcGuid=ifc_guid)
     SubElement(components, "Visibility", DefaultVisibility="true")
+    if topic.selected_guids and topic.color_hex:
+        coloring = SubElement(components, "Coloring")
+        color_node = SubElement(coloring, "Color", Color=topic.color_hex)
+        for ifc_guid in topic.selected_guids:
+            SubElement(color_node, "Component", IfcGuid=ifc_guid)
 
     # OrthogonalCamera (release_2_1): no AspectRatio element (3.0-only).
     camera = SubElement(root, "OrthogonalCamera")

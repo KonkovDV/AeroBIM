@@ -1,4 +1,3 @@
-<!-- claims-lint: allow-file reason="Official Moscow AGR IDS engine coverage; not appointing-party profile" -->
 # Official Moscow AGR IDS (ДГП / СтроимПросто)
 
 **claim_level:** `official_ids_engine_coverage`

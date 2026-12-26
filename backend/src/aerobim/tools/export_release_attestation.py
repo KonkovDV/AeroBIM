@@ -16,10 +16,14 @@ import subprocess
 from datetime import UTC, datetime
 from pathlib import Path
 
+from aerobim.domain.release_agreement_gate import (
+    evaluate_release_agreement_gate,
+)
+
 _REPO_ROOT = Path(__file__).resolve().parents[3].parent
 
 _TRACKED = {
-    "claims_lock_sha256": "audit/reports/CLAIMS_LOCK_2026_07_17.md",
+    "claim_boundary_sha256": "docs/pilot-claim-boundary-2026.md",
     "dependency_lock_sha256": "backend/requirements-lock.txt",
     "dev_lock_sha256": "backend/requirements-dev-lock.txt",
     "sbom_sha256": "docs/evidence/sbom-backend-latest.json",
@@ -44,7 +48,10 @@ def _git(*args: str) -> str:
 
 
 def build_attestation(
-    *, docker_digest: str | None = None, test_run_id: str | None = None
+    *,
+    docker_digest: str | None = None,
+    test_run_id: str | None = None,
+    agreement_report_path: Path | None = None,
 ) -> dict[str, object]:
     """Bind the evidence set to one commit. Pipeline fields (docker_digest,
     test_run_id) are pure inputs -- the library never reads the environment, so
@@ -53,6 +60,23 @@ def build_attestation(
     RTV-02: null is disambiguated by ``field_semantics`` -- for evidence hashes
     null means the tracked file is MISSING; for pipeline fields null means
     NOT_RUN in this attestation context (never 'verified and absent')."""
+
+    agreement_gate: dict[str, object]
+    agreement_report_sha256: str | None = None
+    if agreement_report_path is None:
+        agreement_gate = {"status": "NOT_RUN", "allowed": None, "reasons": []}
+    elif not agreement_report_path.is_file():
+        agreement_gate = {
+            "status": "BLOCKED",
+            "allowed": False,
+            "reasons": [f"agreement report missing: {agreement_report_path.name}"],
+        }
+    else:
+        agreement_report_sha256 = _sha256(agreement_report_path)
+        raw_agreement = json.loads(agreement_report_path.read_text(encoding="utf-8"))
+        artifact = raw_agreement if isinstance(raw_agreement, dict) else None
+        gate_result = evaluate_release_agreement_gate(artifact)
+        agreement_gate = gate_result.to_dict()
 
     payload: dict[str, object] = {
         "artifact_type": "aerobim_release_attestation",
@@ -66,6 +90,7 @@ def build_attestation(
             "docker_digest": "built image digest, or null == NOT_RUN in this context",
             "test_run_id": "CI run id, or null == NOT_RUN in this context",
             "commit_tree": "empty string == git unavailable (non-repo checkout)",
+            "agreement_gate": "NOT_RUN in this context; never implies agreement verified",
         },
         "note": (
             "binds the evidence set to one commit; regenerate per release/CI run. "
@@ -75,6 +100,8 @@ def build_attestation(
         ),
         "docker_digest": docker_digest,
         "test_run_id": test_run_id,
+        "agreement_report_sha256": agreement_report_sha256,
+        "agreement_gate": agreement_gate,
     }
     for key, rel in _TRACKED.items():
         path = _REPO_ROOT / rel
@@ -95,10 +122,17 @@ def main() -> None:
         default=os.environ.get("GITHUB_RUN_ID"),
         help="CI test run id to bind (defaults to env GITHUB_RUN_ID)",
     )
+    parser.add_argument(
+        "--agreement-report",
+        type=Path,
+        default=None,
+        help="Optional adjudicator_agreement JSON to evaluate via RTA 1.3 release gate",
+    )
     args = parser.parse_args()
     payload = build_attestation(
         docker_digest=args.docker_digest or None,
         test_run_id=args.test_run_id or None,
+        agreement_report_path=args.agreement_report,
     )
     serialized = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
     if args.out is not None:

@@ -278,7 +278,6 @@ def build_payload(*, repo: Path, include_gplv3: bool = False) -> dict[str, Any]:
 
 def render_markdown(payload: dict[str, Any]) -> str:
     lines = [
-        '<!-- claims-lint: allow-file reason="Federated MEP inventory; clash NOT_VERIFIED" -->',
         "---",
         'title: "Federated MEP inventory"',
         f"date: {str(payload.get('generated_at') or '')[:10]}",

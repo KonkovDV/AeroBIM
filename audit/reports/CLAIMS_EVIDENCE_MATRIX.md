@@ -31,4 +31,4 @@
 
 Inventory JSON: `../evidence/claims-inventory.json`  
 Intake gate (all false): [`../evidence/customer-intake-gate.json`](../evidence/customer-intake-gate.json)  
-Open blockers / checkpoint: [`CRITICAL_BLOCKERS.md`](CRITICAL_BLOCKERS.md)
+Open blockers / checkpoint: `CRITICAL_BLOCKERS.md`

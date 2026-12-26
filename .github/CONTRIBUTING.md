@@ -1,107 +1,53 @@
 # Contributing to AeroBIM
 
-Thank you for improving AeroBIM.
+Thanks for taking an interest in AeroBIM. The codebase is small enough to read in an afternoon and strict enough that deterministic checks will never be overridden by AI outputs.
 
-AeroBIM is an open-source platform for cross-modal BIM validation. Contributions should preserve deterministic behavior, explicit provenance, and clean architecture boundaries.
+## Before you open a pull request
 
-## Read First
+Read these four documents first — they explain the boundaries that the code and CI enforce:
 
-1. [README.md](../README.md)
-2. [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
-3. [docs/TIER0_INDEX.md](../docs/TIER0_INDEX.md) · [docs/README.md](../docs/README.md)
-4. [docs/architecture/TARGET_HYBRID_ARCHITECTURE_TZ_2026.md](../docs/architecture/TARGET_HYBRID_ARCHITECTURE_TZ_2026.md)
-5. [docs/pilot-claim-boundary-2026.md](../docs/pilot-claim-boundary-2026.md)
-6. [SECURITY.md](SECURITY.md) · [audit/reports/CLAIMS_LOCK_2026_07_17.md](../audit/reports/CLAIMS_LOCK_2026_07_17.md)
+1. [`ADR-001`](../docs/architecture/ADR-001-verdict-ownership-2026.md) — who owns `summary.passed` (`EvidenceAssembler` + `DeterminismGate`) and why LLM/OCR layers stay advisory (`OFF == ON`).
+2. [`docs/README.md`](../docs/README.md) — map of technical docs and architecture notes.
+3. [`docs/pilot-claim-boundary-2026.md`](../docs/pilot-claim-boundary-2026.md) — what the repository actually proves vs. what still requires external data.
+4. [`AGENTS.md`](../AGENTS.md) — engineering invariants and verification commands.
 
-## Contribution Principles
+## Local setup
 
-- Keep dependency direction strict: core -> domain -> application -> infrastructure -> presentation.
-- Do not bypass domain ports by wiring external libraries directly inside use cases.
-- Preserve deterministic behavior in validation flows where deterministic mode already exists.
-- Treat auditability as a feature: new behavior should be explainable in report artifacts.
-- Keep diffs focused and reviewable.
-- Do not claim customer accuracy, CDE-ready BCF, MEP system clash, or calculation *correctness* without evidence cited in [`audit/reports/CLAIMS_LOCK_2026_07_17.md`](../audit/reports/CLAIMS_LOCK_2026_07_17.md).
-
-## Maintenance
-
-Public GitHub may show a single contributor on origin. Dual-rater labeling (RT-001) is a customer-corpus protocol, not a git headcount. Do not silently upgrade Checkpoint `GO` or `customer_go`.
-
-## Local Setup
-
-Canonical clone recipe: [README Try it](../README.md#try-it). Windows Explorer: `run-jury.bat` at the clone root. If PowerShell blocks `Activate.ps1`, skip activation:
-
-```powershell
-cd backend
-py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -e ".[dev,raster]"
-```
-
-Linux/macOS:
+Use a short ASCII path on Windows (for example `C:\AeroBIM`). Python **3.12** is required for the backend, and Node **22.22.2+** is needed only if you run the browser review shell.
 
 ```bash
 cd backend
 python3.12 -m venv .venv
-source .venv/bin/activate
-pip install -e ".[dev,raster]"
+# Linux / macOS:
+.venv/bin/python -m pip install -e ".[dev,raster]"
+# Windows PowerShell:
+# .\.venv\Scripts\python.exe -m pip install -e ".[dev,raster]"
 ```
 
-Optional local hooks (human `Co-authored-by:` kept; other identity trailers stripped):
+Run the diagnostic check from the repository root (`./check-launch.sh` or `.\check-launch.bat`) if something refuses to start. The headless demo runs without Node or Docker: `python -m aerobim.tools.run_demo_ifc_acceptance_gate`.
+
+For the frontend (`frontend/`):
 
 ```bash
-git config core.hooksPath .githooks
+npm ci
+npm run lint
+npm test -- --run
+npm run build
 ```
 
-Optional extras:
+## Checks before sending a PR
 
-```bash
-pip install -e ".[clash]"
-pip install -e ".[enterprise]"
-```
+Run the fast local mirror before pushing (`scripts/pre_push_gate.py`, or enable `.githooks/`), and run the full suites when you touch behavior:
 
-## Validation Baseline
+- Backend: `ruff format --check src tests scripts`, `ruff check src tests scripts`, `mypy src/aerobim --strict --ignore-missing-imports`, `pytest tests -q`
+- Repo-wide: `python scripts/check_node_versions.py`, `python scripts/check_repo_hygiene.py`, `python -m aerobim.tools.check_markdown_links --root ..` (from `backend/`), `python -m aerobim.tools.export_runtime_baseline --check-readme --skip-artifact-drift`
+- Frontend (when changed): `npm run lint`, `npm test -- --run`, `npm run build`
 
-Run before opening a pull request:
+## Ground rules
 
-```bash
-cd backend
-python -m ruff format --check src tests
-python -m ruff check src tests
-python -m mypy src
-pytest tests -q
-```
-
-Install extras `.[dev,raster]`: **0 failed** on a clean clone. Tests that need `pdf-agpl` or unpublished CI secrets skip. The publishable pin is `docs/evidence/runtime-baseline-latest.json` (`attested_by=ci`), not a local count.
-
-If formatting fails:
-
-```bash
-python -m ruff format src tests
-```
-
-## Agent bus
-
-Parallel sessions coordinate on issues, not in a second status channel. The protocol, claim comment, and CI rule are in [the agent bus](../docs/GH_AGENT_BUS.md). Check a comment or a run payload with `python -m aerobim.tools.agent_bus`.
-
-## Git commits
-
-Keep authorship truthful. If a **human** co-author materially contributed, use an explicit `Co-authored-by:` trailer. The commit-msg hook drops other identity trailers. Do not strip human provenance.
-
-## Pull Request Checklist
-
-1. Describe the problem and the decision, not only the code diff.
-2. Include executed validation commands and outcomes.
-3. Update docs when behavior, API, contracts, or operational guidance changes.
-4. Add or update tests for bug fixes and new capability.
-5. Do not commit secrets, private models, customer data, or local environment files.
-
-## API and Contract Changes
-
-For public API or report-contract changes:
-
-- keep backward-compatibility intent explicit;
-- document OpenAPI via the live `/openapi.json` endpoint (do not commit generated OpenAPI dumps);
-- highlight migration impact in the PR description.
-
-## License
-
-By contributing, you agree that your contributions are provided under the MIT License.
+- Keep pull requests focused on one change or defect, branched from `main`.
+- Never commit private customer files, proprietary native CAD/BIM models (`.rvt`, `.nwd`, `.dwg`, `.lir`), secrets, or blobs over 50 MiB.
+- Do not add `Co-authored-by` trailers for bots or "generated by" phrasing in commits or docs.
+- Never claim fixture metrics as production accuracy. Every claim about test counts points to `docs/evidence/runtime-baseline-latest.json`.
+- If you find a security issue, use private reporting described in [`SECURITY.md`](SECURITY.md) rather than a public issue.
+- Sign commits only with keys registered under `governance/trusted_signing_keys/` (see [`SECURITY.md`](SECURITY.md)).

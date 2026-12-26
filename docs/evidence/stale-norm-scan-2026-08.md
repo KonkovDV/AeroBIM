@@ -1,4 +1,3 @@
-<!-- claims-lint: allow-file reason="Stale-norm citation scan; not product accuracy" -->
 ---
 title: "Stale norm citations (GOST R 21.101-2020 superseded)"
 date: 2026-08-13

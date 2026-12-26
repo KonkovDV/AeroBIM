@@ -1,4 +1,3 @@
-<!-- claims-lint: allow-file reason="Injection recall run; synthetic mutation test; GO; customer_go false" -->
 ---
 title: "Defect-injection recall run — mutation-kill, synthetic-only"
 date: "2026-09-03"
@@ -27,7 +26,7 @@ CLI склейки: `python -m aerobim.tools.evaluate_injection_recall`
 
 Прокси детекции: мутант **убит**, если мультимножество находок контура
 (IFC + IDS `samples/ids/wall-fire-rating.ids` + правила
-`samples/requirements/techlab-demo-rules.txt`) отличается от CONTROL
+`samples/requirements/demo-rules.txt`) отличается от CONTROL
 (появились или исчезли находки). Исчезнувший сигнал записывается как
 сокрытие, не как подтверждение целевого дефекта. CONTROL и классы с
 `applied=false` вне знаменателя. Детерминизм:
@@ -69,8 +68,8 @@ CONTROL-дифф. Recall на синтетике **не** переносится
 
 | Прогон | CONTROL находок | applied | убито | точечно | Wilson 95% lower | JSON |
 |---|---|---|---|---|---|---|
-| KR 5.8 MiB | 6 | 6 | **0** | 0.000 | **0.000** | [`defect-injection-recall-run-2026-09-03-house-5-s1-3-kr-blind.json`](defect-injection-recall-run-2026-09-03-house-5-s1-3-kr-blind.json) |
-| AR 89.9 MiB | 97 | 6 | **0** | 0.000 | **0.000** | [`defect-injection-recall-run-2026-09-03-house-5-s1-3-ar.json`](defect-injection-recall-run-2026-09-03-house-5-s1-3-ar.json) |
+| KR 5.8 MiB | 6 | 6 | **0** | 0.000 | **0.000** | `defect-injection-recall-run-2026-09-03-house-5-s1-3-kr-blind.json` |
+| AR 89.9 MiB | 97 | 6 | **0** | 0.000 | **0.000** | `defect-injection-recall-run-2026-09-03-house-5-s1-3-ar.json` |
 
 Wilson 95% на 0/6: [0.000; 0.390]. Публикуется нижняя граница **0.000**.
 `claim_level=synthetic_only`.
@@ -110,7 +109,7 @@ python -m aerobim.tools.inject_defects --source <mini-pack> --output var/injecte
 python -m aerobim.tools.evaluate_injection_recall \
   --manifest var/injected/injection_manifest.json \
   --ids samples/ids/wall-fire-rating.ids \
-  --rules samples/requirements/techlab-demo-rules.txt \
+  --rules samples/requirements/demo-rules.txt \
   --source-label inject_defects_mini_ifc_fixture
 ```
 

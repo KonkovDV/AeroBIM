@@ -18,9 +18,14 @@ from aerobim.domain.package_outcome import PackageOutcome
 
 
 class _ReportLike(Protocol):
-    summary: Any
-    issues: Sequence[Any]
-    capabilities: Any | None
+    @property
+    def summary(self) -> Any: ...
+
+    @property
+    def issues(self) -> Sequence[Any]: ...
+
+    @property
+    def capabilities(self) -> Any | None: ...
 
 
 # Mirror of application capability_policy._PASS_BLOCKING_FAILED_FIELDS: every

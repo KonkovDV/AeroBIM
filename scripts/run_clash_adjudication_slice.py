@@ -47,8 +47,8 @@ _STEPS = """
 
 6) Matrix / claim boundary (1h):
    Replace clash accuracy cell with measured P/R + n + κ.
-   Wording: "geometric intersection of extents, measured" — never "коллизия по ТЗ >90%".
-   Run: python scripts/lint_claims.py --matrix-guard
+   Wording: "geometric intersection of extents, measured".
+   Run: python scripts/check_repo_hygiene.py
 
 Power note: planner prefers n≈62/111; n=50 is interim — report Wilson CI width honestly.
 """

@@ -39,8 +39,8 @@ def test_nvmrc_engines_ci_and_docs_agree_on_node_22_22_2() -> None:
         "README.md",
         "README.ru.md",
         "frontend/README.md",
-        "submission/04-prototype/README.md",
-        "docs/quality/AUDITOR_BRIEF_CHECKPOINT_GO_TZ_MIK_2026_09.md",
+        "docs/demo-deployment-2026.md",
+        ".devcontainer/README.md",
     ):
         text = (_REPO / doc).read_text(encoding="utf-8")
         assert "Node 22.22.2+" in text, doc

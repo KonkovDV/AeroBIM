@@ -6,7 +6,7 @@ import json
 import unittest
 from pathlib import Path
 
-from aerobim.domain.tz_proxy_constructs import (
+from aerobim.domain.official_ids_profile import (
     moscow_agr_ids_proxy,
     public_jurisdiction_ids_packs,
     spbexp_ids_proxy,

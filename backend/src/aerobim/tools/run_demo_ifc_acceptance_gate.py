@@ -1,7 +1,7 @@
-"""Product-path demo: IFC Acceptance Gate. Fail-loud. fixture_only. No new ports.
+"""Product-path demo: IFC Acceptance Gate (fail-closed fixture run).
 
-Primary KT#2 sell: IFC + IDS/rule pack → evidence-backed findings → HTML/JSON/BCF.
-PDF overlay is a P1 modality (`run_demo_vertical_slice`), not this command.
+Runs IFC + IDS/rule pack through the deterministic core and exports
+HTML/JSON/BCF artifacts. PDF drawing overlay is run via ``run_demo_vertical_slice``.
 """
 
 from __future__ import annotations
@@ -91,7 +91,7 @@ def main(argv: list[str] | None = None) -> int:
     public = {k: v for k, v in result.items() if k != "_paths"}
     print(json.dumps(public, ensure_ascii=False, indent=2, default=str))
     print(
-        "Checkpoint GO (regulatory_measurement_mvp; customer_go false). Fixture Acceptance Gate, not customer accuracy. "
+        "Fixture Acceptance Gate complete (expected passed=false due to planted defects). "
         "Open artifacts/ifc-acceptance-gate-demo/report.html",
         file=sys.stderr,
     )

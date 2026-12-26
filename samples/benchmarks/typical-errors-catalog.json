@@ -2,8 +2,8 @@
   "schema_version": "1.4.1",
   "catalog_id": "typical-errors-v1",
   "catalog_status": "synthetic-scaffold",
-  "description": "Engineering scaffold for TechLab intake. All entries require customer confirmation; mapping to a rule or finding class is not evidence that a pattern is detected with customer-grade precision.",
-  "source": "https://i.moscow/techlab",
+  "description": "Engineering scaffold for typical AEC/BIM discrepancy classes. All entries require domain-expert confirmation; mapping to a rule or finding class is not evidence that a pattern is detected with production precision.",
+  "source": "internal-engineering-scaffold",
   "customer_share_received_at": "2026-08-25",
   "customer_share_ingested": false,
   "customer_confirmed_patterns": 0,
@@ -48,7 +48,10 @@
     "detected_at": "2026-08-28",
     "status": "detected_local_only_pending_customer_triage",
     "scope_note": "Social-facility acceptance checklists (preschool/school), not the residential typical-errors catalog",
-    "item_counts_approx": [760, 837],
+    "item_counts_approx": [
+      760,
+      837
+    ],
     "ingested_into_patterns": 0,
     "names_in_git": false,
     "note": "Counts only; names stay out of git. A detected checklist is a source document, not a confirmed pattern. The catalog must not be presented as customer-accepted while customer_confirmed_patterns is 0."
@@ -64,35 +67,13 @@
     ],
     "note": "Customer's own wording names four classes — usable as catalog axes. Still not a signed confirmation: customer_confirmed_patterns stays 0 until signature. Terminology follows СП 63: класс бетона/стали, not марка."
   },
-  "techlab_task_map": {
-    "TYP-ERR-001": [4, 5],
-    "TYP-ERR-002": [4],
-    "TYP-ERR-003": [4],
-    "TYP-ERR-004": [3, 4],
-    "TYP-ERR-005": [1],
-    "TYP-ERR-006": [5],
-    "TYP-ERR-007": [3],
-    "TYP-ERR-008": [3, 4],
-    "TYP-ERR-009": [3],
-    "TYP-ERR-010": [3],
-    "TYP-ERR-011": [3],
-    "TYP-ERR-012": [1, 3],
-    "TYP-ERR-013": [1],
-    "TYP-ERR-014": [1],
-    "TYP-ERR-015": [6],
-    "TYP-ERR-016": [],
-    "TYP-ERR-017": [2],
-    "TYP-ERR-018": [],
-    "TYP-ERR-019": [5],
-    "TYP-ERR-020": [5],
-    "TYP-ERR-021": [7],
-    "TYP-ERR-022": [7],
-    "TYP-ERR-023": [4],
-    "TYP-ERR-024": [2],
-    "TYP-ERR-025": [7],
-    "TYP-ERR-026": [5]
-  },
-  "disciplines": ["fire-safety", "structure", "architecture", "mep", "openbim"],
+  "disciplines": [
+    "fire-safety",
+    "structure",
+    "architecture",
+    "mep",
+    "openbim"
+  ],
   "patterns": [
     {
       "error_id": "TYP-ERR-001",
@@ -104,7 +85,7 @@
       "conflict_kind": "HARD_CONFLICT",
       "severity_hint": "error",
       "implementation_status": "implemented",
-      "pilot_fixture": "techlab-fire-safety-rules.txt"
+      "pilot_fixture": "demo-fire-safety-rules.txt"
     },
     {
       "error_id": "TYP-ERR-002",
@@ -115,7 +96,7 @@
       "conflict_kind": "HARD_CONFLICT",
       "severity_hint": "warning",
       "implementation_status": "implemented",
-      "pilot_fixture": "techlab-area-calc.txt"
+      "pilot_fixture": "demo-area-calc.txt"
     },
     {
       "error_id": "TYP-ERR-003",
@@ -127,7 +108,7 @@
       "conflict_kind": "HARD_CONFLICT",
       "severity_hint": "error",
       "implementation_status": "implemented",
-      "pilot_fixture": "techlab-structure-rules.txt"
+      "pilot_fixture": "demo-structure-rules.txt"
     },
     {
       "error_id": "TYP-ERR-004",
@@ -139,7 +120,7 @@
       "conflict_kind": "HARD_CONFLICT",
       "severity_hint": "error",
       "implementation_status": "partial",
-      "pilot_fixture": "techlab-fire-safety-rules.txt"
+      "pilot_fixture": "demo-fire-safety-rules.txt"
     },
     {
       "error_id": "TYP-ERR-005",
@@ -149,7 +130,7 @@
       "maps_to_category": "DRAWING_VALIDATION",
       "severity_hint": "warning",
       "implementation_status": "implemented",
-      "pilot_fixture": "techlab-annotations.txt"
+      "pilot_fixture": "demo-annotations.txt"
     },
     {
       "error_id": "TYP-ERR-006",
@@ -160,7 +141,7 @@
       "maps_to_category": "IFC_VALIDATION",
       "severity_hint": "warning",
       "implementation_status": "partial",
-      "pilot_fixture": "techlab-mep-rules.txt",
+      "pilot_fixture": "demo-mep-rules.txt",
       "note": "Customer MEP IFC fixture is still required"
     },
     {
@@ -168,7 +149,9 @@
       "discipline": "architecture",
       "title_ru": "У помещения отсутствует согласованный идентификатор",
       "pattern": "IfcSpace reference property is absent",
-      "maps_to_rule_ids": ["TYP-AR-004"],
+      "maps_to_rule_ids": [
+        "TYP-AR-004"
+      ],
       "maps_to_category": "IFC_VALIDATION",
       "severity_hint": "warning",
       "implementation_status": "implemented",
@@ -179,7 +162,9 @@
       "discipline": "architecture",
       "title_ru": "В IFC отсутствует чистая площадь помещения",
       "pattern": "Qto_SpaceBaseQuantities.NetFloorArea is absent",
-      "maps_to_rule_ids": ["TYP-AR-008"],
+      "maps_to_rule_ids": [
+        "TYP-AR-008"
+      ],
       "maps_to_category": "IFC_VALIDATION",
       "severity_hint": "warning",
       "implementation_status": "implemented",
@@ -190,7 +175,9 @@
       "discipline": "fire-safety",
       "title_ru": "У двери отсутствуют данные по огнестойкости",
       "pattern": "IfcDoor fire-rating property required by the approved pack is absent",
-      "maps_to_rule_ids": ["TYP-AR-012"],
+      "maps_to_rule_ids": [
+        "TYP-AR-012"
+      ],
       "maps_to_category": "IFC_VALIDATION",
       "severity_hint": "warning",
       "implementation_status": "implemented",
@@ -201,7 +188,9 @@
       "discipline": "architecture",
       "title_ru": "У окна отсутствует акустический показатель",
       "pattern": "IfcWindow acoustic-rating property required by the approved pack is absent",
-      "maps_to_rule_ids": ["TYP-AR-016"],
+      "maps_to_rule_ids": [
+        "TYP-AR-016"
+      ],
       "maps_to_category": "IFC_VALIDATION",
       "severity_hint": "warning",
       "implementation_status": "implemented",
@@ -212,7 +201,9 @@
       "discipline": "architecture",
       "title_ru": "Высота ограждения не соответствует проектному критерию",
       "pattern": "IfcRailing height differs from a customer-approved project value",
-      "maps_to_rule_ids": ["TYP-AR-020"],
+      "maps_to_rule_ids": [
+        "TYP-AR-020"
+      ],
       "maps_to_category": "IFC_VALIDATION",
       "severity_hint": "error",
       "implementation_status": "partial",
@@ -224,7 +215,9 @@
       "discipline": "architecture",
       "title_ru": "Площадь квартиры в РД расходится с утверждённой ПД",
       "pattern": "Paired AR section apartment area differs after SI normalization",
-      "maps_to_rule_ids": ["SECTION-PAIR-AR-APARTMENT-AREA-TOTAL"],
+      "maps_to_rule_ids": [
+        "SECTION-PAIR-AR-APARTMENT-AREA-TOTAL"
+      ],
       "maps_to_category": "CROSS_DOCUMENT",
       "conflict_kind": "HARD_CONFLICT",
       "severity_hint": "warning",
@@ -236,7 +229,9 @@
       "discipline": "architecture",
       "title_ru": "Обязательный тип двери ПД отсутствует в РД",
       "pattern": "Required PD section key has no paired RD value",
-      "maps_to_rule_ids": ["SECTION-PAIR-AR-DOOR-CLEAR-WIDTH"],
+      "maps_to_rule_ids": [
+        "SECTION-PAIR-AR-DOOR-CLEAR-WIDTH"
+      ],
       "maps_to_category": "CROSS_DOCUMENT",
       "conflict_kind": "STAGE_MISMATCH",
       "severity_hint": "warning",
@@ -248,7 +243,9 @@
       "discipline": "architecture",
       "title_ru": "Материал фасада РД расходится с ПД",
       "pattern": "Paired AR facade material has a deterministic string mismatch",
-      "maps_to_rule_ids": ["SECTION-PAIR-AR-FACADE-MATERIAL"],
+      "maps_to_rule_ids": [
+        "SECTION-PAIR-AR-FACADE-MATERIAL"
+      ],
       "maps_to_category": "CROSS_DOCUMENT",
       "conflict_kind": "HARD_CONFLICT",
       "severity_hint": "warning",
@@ -260,7 +257,9 @@
       "discipline": "architecture",
       "title_ru": "РД ссылается на устаревшую ревизию ПД",
       "pattern": "RD basis revision does not equal the paired PD revision",
-      "maps_to_rule_ids": ["SECTION-PAIR-AR-BASIS-REVISION"],
+      "maps_to_rule_ids": [
+        "SECTION-PAIR-AR-BASIS-REVISION"
+      ],
       "maps_to_category": "CROSS_DOCUMENT",
       "conflict_kind": "VERSION_MISMATCH",
       "severity_hint": "warning",
@@ -272,7 +271,9 @@
       "discipline": "openbim",
       "title_ru": "IFC не проходит schema pre-gate",
       "pattern": "IFC SPF or declared schema is malformed or unsupported",
-      "maps_to_rule_ids": ["AEROBIM-IFC-SCHEMA"],
+      "maps_to_rule_ids": [
+        "AEROBIM-IFC-SCHEMA"
+      ],
       "maps_to_category": "IFC_VALIDATION",
       "severity_hint": "error",
       "implementation_status": "implemented"
@@ -282,7 +283,9 @@
       "discipline": "openbim",
       "title_ru": "IDS-документ некорректен до проверки модели",
       "pattern": "IDS XML audit fails before model validation",
-      "maps_to_rule_ids": ["AEROBIM-IDS-AUDIT"],
+      "maps_to_rule_ids": [
+        "AEROBIM-IDS-AUDIT"
+      ],
       "maps_to_category": "IDS_VALIDATION",
       "severity_hint": "error",
       "implementation_status": "implemented"
@@ -292,7 +295,9 @@
       "discipline": "openbim",
       "title_ru": "Не удалось определить масштаб единиц IFC",
       "pattern": "IFC unit scale cannot be resolved safely",
-      "maps_to_rule_ids": ["AEROBIM-UNIT-SCALE"],
+      "maps_to_rule_ids": [
+        "AEROBIM-UNIT-SCALE"
+      ],
       "maps_to_category": "IFC_VALIDATION",
       "severity_hint": "error",
       "implementation_status": "implemented"
@@ -302,7 +307,9 @@
       "discipline": "mep",
       "title_ru": "Жёсткая геометрическая коллизия элементов",
       "pattern": "Generic IFC hard clash is emitted as a SPATIAL finding",
-      "maps_to_rule_ids": ["SPATIAL-HARD-CLASH"],
+      "maps_to_rule_ids": [
+        "SPATIAL-HARD-CLASH"
+      ],
       "maps_to_category": "SPATIAL",
       "severity_hint": "warning",
       "implementation_status": "implemented",

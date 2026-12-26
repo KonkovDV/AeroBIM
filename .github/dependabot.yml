@@ -7,6 +7,11 @@ updates:
     open-pull-requests-limit: 5
     labels:
       - dependencies
+    groups:
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
     ignore:
       # pyproject pins mypy<2. The 2.4 lock does not install beside librt.
       - dependency-name: mypy
@@ -18,10 +23,27 @@ updates:
     open-pull-requests-limit: 5
     labels:
       - dependencies
+    groups:
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
     ignore:
       # Runtime is Node 22 (.nvmrc); typings must not run ahead of it.
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
+  - package-ecosystem: docker
+    directory: "/backend"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 3
+    labels:
+      - dependencies
+    groups:
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
@@ -30,3 +52,8 @@ updates:
     labels:
       - dependencies
       - github-actions
+    groups:
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch

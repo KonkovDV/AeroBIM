@@ -1,4 +1,3 @@
-<!-- claims-lint: allow-file reason="Claims-boundary doc citing forbidden phrases as non-claims per pilot-claim-boundary / Claims Lock (WP-A5)" -->
 ---
 title: "Quality measurement protocol — AeroBIM pilot (Aug 2026)"
 status: active
@@ -193,6 +192,6 @@ Score uses that **are** and **are not** licensed today live in one executable ta
 
 - Domain: `aerobim.domain.interpretation_use`
 - CLI: `python -m aerobim.tools.export_interpretation_use_ledger --write-docs-evidence`
-- Human: [`../quality/INTERPRETATION_USE_LEDGER_2026_08.md`](../quality/INTERPRETATION_USE_LEDGER_2026_08.md)
+- Human: `../quality/INTERPRETATION_USE_LEDGER_2026_08.md`
 
 Wilson intervals from this tool remain **protocol planning**. They do not move a ledger row from `protocol_planning` to customer precision.

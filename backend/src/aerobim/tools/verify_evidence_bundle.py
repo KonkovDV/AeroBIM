@@ -18,6 +18,8 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from aerobim.domain.in_toto_attestation import verify_in_toto_evidence_statement
+
 
 def _sha256_file(path: Path) -> str:
     digest = hashlib.sha256()
@@ -137,12 +139,55 @@ def verify_evidence_bundle(bundle_dir: Path) -> dict[str, Any]:
                 if declared_hash != actual_hash:
                     errors.append("reproducibility_hash differs between manifest and run_manifest")
 
+        sarif_path = bundle_dir / "findings.sarif.json"
+        if sarif_path.is_file():
+            sarif_doc = _load_json(sarif_path, errors)
+            if sarif_doc is not None:
+                if sarif_doc.get("version") != "2.1.0":
+                    errors.append(
+                        f"findings.sarif.json unexpected version: {sarif_doc.get('version')!r}"
+                    )
+                runs = sarif_doc.get("runs")
+                run_repro = None
+                if isinstance(runs, list) and runs and isinstance(runs[0], dict):
+                    invocations = runs[0].get("invocations")
+                    if (
+                        isinstance(invocations, list)
+                        and invocations
+                        and isinstance(invocations[0], dict)
+                    ):
+                        props = invocations[0].get("properties")
+                        if isinstance(props, dict):
+                            run_repro = props.get("reproducibility_hash")
+                if str(run_repro or "") != str(manifest.get("reproducibility_hash") or ""):
+                    errors.append("findings.sarif.json reproducibility_hash differs from manifest")
+
+    in_toto_verified = False
+    intoto_path = bundle_dir / "attestation.intoto.json"
+    declared_intoto = (
+        isinstance(manifest, dict)
+        and isinstance(manifest.get("artifacts"), dict)
+        and "attestation.intoto.json" in manifest["artifacts"]
+    )
+    if intoto_path.is_file() or declared_intoto:
+        intoto_doc = _load_json(intoto_path, errors)
+        if intoto_doc is not None and manifest is not None:
+            ok_intoto, intoto_errors = verify_in_toto_evidence_statement(
+                intoto_doc,
+                bundle_dir=bundle_dir,
+                expected_reproducibility_hash=str(manifest.get("reproducibility_hash") or ""),
+                expected_derived_outcome=str(manifest.get("derived_outcome") or ""),
+            )
+            in_toto_verified = ok_intoto
+            errors.extend(intoto_errors)
+
     return {
         "artifact_type": "aerobim_evidence_bundle_verification",
         "schema_version": "1.0.0",
         "ok": not errors,
         "verification": "passed" if not errors else "failed",
         "hashes_checked": hashes_checked,
+        "in_toto_verified": in_toto_verified,
         "errors": errors,
         "bundle_dir": str(bundle_dir),
         "claim_boundary": (

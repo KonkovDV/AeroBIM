@@ -9,7 +9,7 @@ import CoverageMapPanel from "../../components/CoverageMapPanel";
 import CapabilityHonestyPanel from "../../components/CapabilityHonestyPanel";
 import ProvenancePanel from "../../components/ProvenancePanel";
 import DrawingEvidencePanel from "../../components/DrawingEvidencePanel";
-import VerticalSliceKt2 from "../../components/VerticalSliceKt2";
+import EvidenceSlicePanel from "../../components/EvidenceSlicePanel";
 import FindingListPanel from "../findings/FindingListPanel";
 import RemarkCardPanel from "../findings/RemarkCardPanel";
 import ExportActionsBar from "../export/ExportActionsBar";
@@ -139,8 +139,8 @@ export default function ExpertWorkplace({
               showLimits={showExportExtras}
             />
           </div>
-          <p className="compact-copy" data-testid="rehearsal-one-click">
-            {UI_COPY.rehearsalOneClick}
+          <p className="compact-copy" data-testid="quick-start-hint">
+            {UI_COPY.quickStartHint}
           </p>
           <p className="compact-copy" data-testid="training-rules-banner" role="note">
             {UI_COPY.trainingRulesBanner}
@@ -340,7 +340,7 @@ export default function ExpertWorkplace({
 
       {showExportExtras && selectedReport ? (
         <div className="export-preview" data-testid="export-preview">
-          <VerticalSliceKt2 report={selectedReport} issue={activeIssue} />
+          <EvidenceSlicePanel report={selectedReport} issue={activeIssue} />
           <CapabilityHonestyPanel
             capabilities={selectedReport.capabilities}
             divergences={selectedReport.divergences}

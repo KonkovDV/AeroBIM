@@ -1,4 +1,3 @@
-<!-- claims-lint: allow-file reason="Offline / no-external-model build boundary; not a product accuracy claim; NO_GO" -->
 ---
 title: "Build without external models"
 date: "2026-08-27"

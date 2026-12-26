@@ -278,7 +278,6 @@ def build_payload(
 def render_markdown(payload: dict[str, Any]) -> str:
     status = str(payload.get("status") or "")
     lines = [
-        '<!-- claims-lint: allow-file reason="Renga publisher IFC probe; not appointing-party; NO_GO" -->',
         "---",
         'title: "Renga IFC export probe"',
         f"date: {str(payload.get('generated_at') or '')[:10]}",

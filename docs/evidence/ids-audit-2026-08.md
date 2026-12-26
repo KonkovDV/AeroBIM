@@ -1,4 +1,3 @@
-<!-- claims-lint: allow-file reason="Jurisdiction IDS document audit; RT-002 stays OPEN" -->
 ---
 title: "Jurisdiction IDS document audit"
 date: 2026-08-14

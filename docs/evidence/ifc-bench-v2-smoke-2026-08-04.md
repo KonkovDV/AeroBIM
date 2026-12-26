@@ -1,4 +1,3 @@
-<!-- claims-lint: allow-file reason="Claims-boundary doc citing forbidden phrases as non-claims per pilot-claim-boundary / Claims Lock (WP-A5)" -->
 # IFC-Bench v2 smoke (open_bench_only)
 
 **Date:** 2026-08-04; re-run 2026-08-16 (countable subset **27/1026**, not 514)  

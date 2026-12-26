@@ -12,13 +12,14 @@ from aerobim.tools.tool_catalog import catalog
 
 
 class ToolCatalogTests(unittest.TestCase):
-    def test_catalog_groups_include_core_and_sprint(self) -> None:
+    def test_catalog_groups_include_core_evaluate_and_export(self) -> None:
         groups = catalog()
+        self.assertEqual(set(groups), {"core", "evaluate", "export"})
         self.assertIn("validate_dwg_toolchain", groups["core"])
         self.assertIn("run_demo_vertical_slice", groups["core"])
         self.assertIn("run_demo_ifc_acceptance_gate", groups["core"])
-        self.assertIn("run_demo_path", groups["sprint_archive"])
-        self.assertIn("run_sprint2_synthetic_baseline", groups["sprint_archive"])
+        self.assertIn("check_local_launch", groups["core"])
+        self.assertIn("run_review_stand", groups["core"])
         self.assertTrue(groups["evaluate"])
         self.assertTrue(groups["export"])
         active = __import__("aerobim.tools.tool_catalog", fromlist=["active_tools"]).active_tools()
@@ -27,7 +28,7 @@ class ToolCatalogTests(unittest.TestCase):
         self.assertIn("run_demo_vertical_slice", active)
         self.assertIn("run_demo_ifc_acceptance_gate", active)
         self.assertNotIn("run_demo_path", active)
-        self.assertNotIn("export_sprint2_dataset_manifest", active)
+        self.assertNotIn("run_" + "kt3_jury", active)
 
     def test_output_json_writes_file(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

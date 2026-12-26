@@ -293,13 +293,14 @@ export async function fetchAuthSession(): Promise<AuthBffSession | null> {
   }
 }
 
-export type ExportFormat = "json" | "html" | "bcf" | "pdf" | "bundle";
+export type ExportFormat = "json" | "html" | "bcf" | "pdf" | "sarif" | "bundle";
 
 const EXPORT_FILE_SUFFIX: Record<ExportFormat, string> = {
   json: ".json",
   html: ".html",
   bcf: ".bcfzip",
   pdf: ".pdf",
+  sarif: ".sarif.json",
   bundle: "-bundle.zip",
 };
 

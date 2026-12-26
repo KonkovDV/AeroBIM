@@ -1,4 +1,4 @@
-"""Architecture seams for Task 07: contours, claims, corpus provenance (additive).
+"""Architecture seams: contours, typed claims, and corpus provenance.
 
 These types close red-team risks R1–R5 at the type/runtime boundary without
 splitting the modular monolith into microservices.

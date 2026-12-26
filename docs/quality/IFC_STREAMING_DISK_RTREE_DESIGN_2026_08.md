@@ -1,4 +1,3 @@
-<!-- claims-lint: allow-file reason="IFC streaming/disk R-tree design; RocksDB over SPF cap; WASM 256 MiB; NO_GO" -->
 ---
 title: "IFC streaming and disk R-tree design"
 date: "2026-08-27"

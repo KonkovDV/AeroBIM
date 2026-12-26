@@ -1,4 +1,3 @@
-<!-- claims-lint: allow-file reason="Claims-boundary doc citing forbidden phrases as non-claims per pilot-claim-boundary / Claims Lock (WP-A5)" -->
 ---
 title: "BCF T2 CDE-import runbook (pilot)"
 status: active
@@ -28,7 +27,7 @@ regime**: developer demo tenant → push synthetic BCF remarks into the registry
 capture import-log + screenshot + hashes per the template below. That proves
 integration with the CDE the customer already runs; it is **not** a customer
 registry proof and does not flip `claim_allowed` (see RT-CDE-IDENT in
-[`../quality/TZ_LIVE_TREE_TRIAGE_2026_08_27.md`](../quality/TZ_LIVE_TREE_TRIAGE_2026_08_27.md)).
+`../quality/TZ_LIVE_TREE_TRIAGE_2026_08_27.md`).
 
 **Self-correction 2026-08-28 (evening, critical edition of the answers doc):**
 п. 2.2.2 of the customer answers states direct CDE integration is **not

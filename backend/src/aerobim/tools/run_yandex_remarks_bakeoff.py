@@ -1,10 +1,10 @@
-"""Yandex AI Studio remarks bake-off (Sprint 2 Block 5).
+"""Yandex AI Studio remarks bake-off.
 
 Same findings, same prompt, temperature 0, thinking off.
 Measures schema-pass, draft length, latency p95, rough RUB/remark.
 Does NOT score remark quality without blind expert review.
 
-claim_level=synthetic_only. Never closes RT-001.
+claim_level=synthetic_only.
 """
 
 from __future__ import annotations
@@ -217,7 +217,7 @@ def main(argv: list[str] | None = None) -> int:
         "--cases",
         type=Path,
         default=None,
-        help="Default: samples/benchmarks/llm-advisory/sprint-2-1-cases.json",
+        help="Default: samples/benchmarks/llm-advisory/advisory-cases.json",
     )
     parser.add_argument("--limit-cases", type=int, default=5)
     parser.add_argument(
@@ -243,10 +243,7 @@ def main(argv: list[str] | None = None) -> int:
             "status": "NOT_RUN",
             "reason": "AEROBIM_LLM_API_KEY not set in this environment",
             "candidates": list(_CANDIDATES),
-            "budget_note": (
-                "Live bake-off deferred; mock compare remains "
-                "artifacts/sprint-2-1/llm-comparison.json"
-            ),
+            "budget_note": "Live bake-off deferred; configure AEROBIM_LLM_API_KEY to run.",
         }
         out.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         md = out.with_suffix(".md")
@@ -259,7 +256,7 @@ def main(argv: list[str] | None = None) -> int:
 
     settings = Settings.from_env()
     cases_path = args.cases or (
-        repo / "samples" / "benchmarks" / "llm-advisory" / "sprint-2-1-cases.json"
+        repo / "samples" / "benchmarks" / "llm-advisory" / "advisory-cases.json"
     )
     cases = _load_cases(cases_path, limit=args.limit_cases)
     models = [m.strip() for m in str(args.models).split(",") if m.strip()]

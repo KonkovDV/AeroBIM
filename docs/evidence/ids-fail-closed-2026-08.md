@@ -1,4 +1,3 @@
-<!-- claims-lint: allow-file reason="IDS fail-closed evidence; BSI case names are measurements not product claims" -->
 ---
 title: "IDS fail-closed gate (ifcVersion vs FILE_SCHEMA)"
 date: 2026-08-13

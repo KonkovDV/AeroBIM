@@ -92,7 +92,6 @@ def build_payload(
 def render_markdown(payload: dict[str, Any]) -> str:
     summary = payload.get("summary") or {}
     lines = [
-        '<!-- claims-lint: allow-file reason="Stale-norm citation scan; not product accuracy" -->',
         "---",
         'title: "Stale norm citations (GOST R 21.101-2020 superseded)"',
         f"date: {str(payload.get('generated_at') or '')[:10]}",

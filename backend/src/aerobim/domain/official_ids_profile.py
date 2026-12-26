@@ -307,3 +307,74 @@ def canonical_profile_hash(profile: OfficialIdsProfile) -> str:
         profile.payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")
     )
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def _public_ids_pack_entry(
+    profile_id: str,
+    *,
+    source_page: str,
+    construct: str,
+    ids_pack_rel: str,
+    coverage_evidence: str,
+) -> dict[str, Any]:
+    from aerobim.domain.npa_legal_force import overlay_ids_pack
+
+    return overlay_ids_pack(
+        profile_id,
+        {
+            "claim_level": "official_ids_engine_coverage",
+            "closes_rt002": False,
+            "customer_signed": False,
+            "customer_alias": False,
+            "approval": None,
+            "iso19650_role": "jurisdiction_eir_like",
+            "iso19650_not": "appointing_party_eir_or_bep",
+            "profile_id": profile_id,
+            "source_page": source_page,
+            "construct": construct,
+            "ids_pack_rel": ids_pack_rel,
+            "coverage_evidence": coverage_evidence,
+        },
+    )
+
+
+def jurisdiction_ids_proxy() -> dict[str, Any]:
+    """Official MOEXP IDS 1.0 pack metadata (published reference, unsigned)."""
+    return _public_ids_pack_entry(
+        "MOEXP-GAU-IDS",
+        source_page="https://www.moexp.ru/services/tekhnologii-informatsionnogo-modelirovaniya/",
+        construct="buildingSMART IDS 1.0 specifications published by MosoblGosExpertiza.",
+        ids_pack_rel="samples/ids/moexp/pack",
+        coverage_evidence="docs/evidence/norm-pack-moexp-coverage-2026-08.json",
+    )
+
+
+def moscow_agr_ids_proxy() -> dict[str, Any]:
+    """Official Moscow AGR IDS 1.0 pack metadata (published reference, unsigned)."""
+    return _public_ids_pack_entry(
+        "MOSCOW-AGR-DGP-IDS",
+        source_page="https://stroimprosto.mos.ru/knowledge/article/cim-agr/",
+        construct="buildingSMART IDS specifications published for Moscow CIM AGR submissions.",
+        ids_pack_rel="samples/ids/moscow-agr/pack",
+        coverage_evidence="docs/evidence/norm-pack-moscow-agr-coverage-2026-08.json",
+    )
+
+
+def spbexp_ids_proxy() -> dict[str, Any]:
+    """Official SPb GAU CGE IDS 1.0 pack metadata (published reference, unsigned)."""
+    return _public_ids_pack_entry(
+        "SPBEXP-GAU-CGE-IDS",
+        source_page="https://www.spbexp.ru/bim/docs/",
+        construct="Official SPb GAU CGE IDS 1.0 (CIM OKS 3.1.0 + CIM RII 1.1.0).",
+        ids_pack_rel="samples/ids/spbexp/pack",
+        coverage_evidence="docs/evidence/norm-pack-spbexp-coverage-2026-08.json",
+    )
+
+
+def public_jurisdiction_ids_packs() -> tuple[dict[str, Any], ...]:
+    """All three published jurisdiction IDS reference packs bundled in samples/."""
+    return (
+        jurisdiction_ids_proxy(),
+        moscow_agr_ids_proxy(),
+        spbexp_ids_proxy(),
+    )

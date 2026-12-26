@@ -19,7 +19,7 @@ class VerticalSliceTests(unittest.TestCase):
             / "samples"
             / "demo"
             / "vertical-slice-2026-08-11"
-            / "techlab-a101-wall-thickness.pdf"
+            / "demo-a101-wall-thickness.pdf"
         )
         if not cls.demo_pdf.is_file():
             raise FileNotFoundError(f"Demo PDF missing: {cls.demo_pdf}")
@@ -86,12 +86,11 @@ class VerticalSliceTests(unittest.TestCase):
             self.assertIn("source_id=", html.lower())
             self.assertIn("evidence_refs=", html.lower())
             self.assertIn(result["report_id"], html)
-            self.assertIn("kt2-overlay", html)
+            self.assertIn("evidence-overlay", html)
             self.assertIn("overlay-problem-zone.png", html)
-            self.assertIn("kt2-claim-boundary", html)
-            self.assertIn("Not a CDE import", html)
-            self.assertIn("Checkpoint GO", html)
-            self.assertIn("customer_go", html)
+            self.assertIn("evidence-claim-boundary", html)
+            self.assertIn("structural XML/ZIP only", html)
+            self.assertIn("Deterministic report output", html)
             self.assertIn("summary.passed=", html)
             self.assertTrue((Path(tmp) / "run-manifest.json").is_file())
             self.assertEqual(result["checkpoint_verdict"], CHECKPOINT)

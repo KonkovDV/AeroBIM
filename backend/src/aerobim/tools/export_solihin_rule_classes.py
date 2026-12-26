@@ -127,7 +127,6 @@ def render_solihin_markdown(payload: dict[str, Any]) -> str:
     summary = _mapping(payload.get("summary"))
     return "\n".join(
         [
-            '<!-- claims-lint: allow-file reason="Solihin class inventory; class 4 listed as not claimed" -->',
             "# Solihin & Eastman rule-class inventory",
             "",
             str(payload.get("claim_boundary") or ""),

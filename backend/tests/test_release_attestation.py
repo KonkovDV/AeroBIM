@@ -10,7 +10,7 @@ def test_attestation_binds_all_evidence_artifacts() -> None:
     assert payload["commit"], "git commit sha required"
     assert payload["tree_sha"], "git tree sha required"
     for key in (
-        "claims_lock_sha256",
+        "claim_boundary_sha256",
         "dependency_lock_sha256",
         "dev_lock_sha256",
         "sbom_sha256",

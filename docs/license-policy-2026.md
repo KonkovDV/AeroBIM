@@ -35,7 +35,7 @@ claim_boundary: "Инженерная политика, не юридическ�
 
 ## Две полосы
 
-Показ заказчику канала может читать copyleft-файлы локально. Публичный продукт, Docker, GitHub и остальные заказчики идут без GPL и без AGPL в поставке.
+Показ с локальными copyleft-файлами может идти только вне git (`.local/`). Публичный репозиторий, Docker и остальные установки идут без GPL и без AGPL в поставке.
 
 | Полоса | Где | Можно | Нельзя |
 |---|---|---|---|
@@ -47,9 +47,7 @@ python -m aerobim.tools.fetch_ifc_bench_v2 --from-dir <checkout> --include-gplv3
 python -m aerobim.tools.run_federated_mep_inventory --demo-copyleft
 ```
 
-Вторая команда не пишет GPL-строки в `docs/evidence/`. LibreDWG не линкуем: GPL-3 не входит в MIT-ядро. На показе заказчик канала отдаёт IFC и PDF/A. Возможность `.dwg` остаётся FAILED.
-
-Checkpoint **GO** (`regulatory_measurement_mvp`). `customer_go` **false**.
+Вторая команда не пишет GPL-строки в `docs/evidence/`. LibreDWG не линкуем: GPL-3 не входит в MIT-ядро. Возможность `.dwg` остаётся FAILED.
 
 ## LIC-001, PyMuPDF
 

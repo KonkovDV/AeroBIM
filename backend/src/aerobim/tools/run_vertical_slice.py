@@ -289,7 +289,7 @@ def run_vertical_slice(
         None,
     )
     run_manifest = build_run_manifest(
-        report,  # type: ignore[arg-type]
+        report,
         request_id=report.request_id,
         pack_id=pack.pack_id,
         package_sha256=package_sha256,

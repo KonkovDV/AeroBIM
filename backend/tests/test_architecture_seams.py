@@ -21,7 +21,6 @@ from aerobim.domain.models import (
     ValidationRequest,
 )
 from aerobim.domain.system_capabilities import assert_honesty_capabilities_not_silently_ok
-from aerobim.tools.generate_tz_matrix_status import generate_tz_matrix_status
 
 
 class ArchitectureSeamTests(unittest.TestCase):
@@ -58,33 +57,6 @@ class ArchitectureSeamTests(unittest.TestCase):
             label="April 2026 external academic audit",
         )
         self.assertEqual(provenance.display_label(), "internal self-audit")
-
-    def test_tz_matrix_generator_marks_mep_missing(self) -> None:
-        payload = generate_tz_matrix_status()
-        mep = next(row for row in payload["rows"] if "MEP" in row["requirement"])
-        self.assertEqual(mep["status"], "missing")
-        self.assertEqual(payload["author_relationship"], "self")
-        self.assertFalse(payload["interpretation_use"]["closes_rt001"])
-        self.assertFalse(payload["customer_corpus_present"])
-        self.assertFalse(payload["capabilities_executed"])
-
-    def test_tz_matrix_fixture_ok_stays_partial_without_customer(self) -> None:
-        caps = ReportCapabilities(
-            ids=CapabilityStatus(CapabilityState.OK, "fixture ids"),
-        )
-        payload = generate_tz_matrix_status(
-            capabilities=caps,
-            evidence_path="samples/benchmarks/project-package-wall-fire-rating.json",
-        )
-        ids_row = next(row for row in payload["rows"] if row["capability"] == "ids")
-        self.assertEqual(ids_row["status"], "partial")
-        self.assertEqual(
-            ids_row["evidence_path"],
-            "samples/benchmarks/project-package-wall-fire-rating.json",
-        )
-        self.assertEqual(payload["capabilities_snapshot"]["ids"]["status"], "ok")
-        self.assertFalse(payload["customer_corpus_present"])
-        self.assertTrue(payload["capabilities_executed"])
 
     def test_honesty_capabilities_never_silently_ok(self) -> None:
         caps = ReportCapabilities()
@@ -247,9 +219,8 @@ class ArchitectureSeamTests(unittest.TestCase):
         adr = (repo / "docs" / "architecture" / "ADR-001-verdict-ownership-2026.md").read_text(
             encoding="utf-8"
         )
-        faq = (repo / "docs" / "demo" / "KT3_JURY_FAQ_2026_08_25.md").read_text(encoding="utf-8")
         related = (repo / "docs" / "RELATED_WORK_PREPRINT_2026_09.md").read_text(encoding="utf-8")
-        for text in (adr, faq, related):
+        for text in (adr, related):
             self.assertIn("Iversen", text)
             self.assertIn("Fuchs", text)
             self.assertIn("лучше Iversen", text)
@@ -269,7 +240,7 @@ class ExportRuntimeBaselineTests(unittest.TestCase):
         self.assertEqual(backend_block["test_functions_source"], "ast_test_defs")
         self.assertEqual(backend_block["tests_collected_source"], "pytest_collect_only")
         # AST defs vs pytest items: parametrize expands; optional extras
-        # (pdf-agpl, kitchen secrets) skip collection. Equality is not an invariant.
+        # skip collection. Equality is not an invariant.
         self.assertIsInstance(backend_block.get("uncollected"), list)
         self.assertIsNone(backend_block["tests_passed"])
         metrics = baseline["metrics"]

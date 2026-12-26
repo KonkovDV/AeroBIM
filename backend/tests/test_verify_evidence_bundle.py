@@ -17,7 +17,7 @@ from pathlib import Path
 from aerobim.tools.verify_evidence_bundle import verify_evidence_bundle
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
-_PACK = _REPO_ROOT / "samples" / "benchmarks" / "project-package-techlab-demo.json"
+_PACK = _REPO_ROOT / "samples" / "benchmarks" / "project-package-demo.json"
 
 
 class EvidenceBundleVerifierTests(unittest.TestCase):
@@ -27,7 +27,7 @@ class EvidenceBundleVerifierTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         if not _PACK.is_file():
-            raise unittest.SkipTest("techlab-demo pack missing")
+            raise unittest.SkipTest("demo pack missing")
         from aerobim.tools.export_evidence_bundle import export_evidence_bundle
 
         cls._tmp = tempfile.TemporaryDirectory()

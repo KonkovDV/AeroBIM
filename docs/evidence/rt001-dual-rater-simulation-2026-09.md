@@ -1,4 +1,3 @@
-<!-- claims-lint: allow-file reason="RT-001 dual-rater protocol rehearsal; simulated passes; humans stay 0; closes_rt001 false; NO_GO" -->
 ---
 title: "RT-001b protocol rehearsal — two simulated independent passes"
 date: "2026-09-04"

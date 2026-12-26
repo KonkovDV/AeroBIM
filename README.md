@@ -1,331 +1,161 @@
-<!-- claims-lint: allow-file reason="Claims-boundary doc citing forbidden phrases as non-claims per pilot-claim-boundary / Claims Lock" -->
 <p align="center">
-  <img src="AeroBIM.png" alt="AeroBIM" width="420">
-  <br><br>
-  <b>Presentation · 7 slides</b>
-  <br><br>
-  <a href="submission/03-presentation/AeroBIM.pptx"><img src="https://img.shields.io/badge/PowerPoint-.pptx-D24726?style=for-the-badge&logo=microsoftpowerpoint&logoColor=white" alt="PowerPoint"></a>
-  &nbsp;
-  <a href="submission/03-presentation/AeroBIM.pdf"><img src="https://img.shields.io/badge/PDF-.pdf-B30B00?style=for-the-badge&logo=adobeacrobatreader&logoColor=white" alt="PDF"></a>
-  <br><br>
-  <a href="submission/03-presentation/demo_day_slides.md"><b>Slide text</b></a>
-  <br><br>
-  <b>Full deck · 43 slides</b>
-  <br><br>
-  <a href="submission/03-presentation/AeroBIM-full.pptx"><img src="https://img.shields.io/badge/PowerPoint-full-D24726?style=for-the-badge&logo=microsoftpowerpoint&logoColor=white" alt="PowerPoint full"></a>
-  &nbsp;
-  <a href="submission/03-presentation/AeroBIM-full.pdf"><img src="https://img.shields.io/badge/PDF-full-B30B00?style=for-the-badge&logo=adobeacrobatreader&logoColor=white" alt="PDF full"></a>
-  <br><br>
-  <a href="submission/03-presentation/AeroBIM-full.md"><b>Full deck text</b></a>
+  <img src="AeroBIM.png" alt="AeroBIM" width="380">
 </p>
 
 # AeroBIM
 
-[Русская версия](README.ru.md)
+[Русская версия](README.ru.md) · [Live Overview (GitHub Pages)](https://konkovdv.github.io/AeroBIM/) · [Changelog](CHANGELOG.md)
 
 [![CI](https://img.shields.io/github/actions/workflow/status/KonkovDV/AeroBIM/ci.yml?branch=main&event=push&label=CI)](https://github.com/KonkovDV/AeroBIM/actions/workflows/ci.yml?query=branch%3Amain)
 [![CodeQL](https://img.shields.io/github/actions/workflow/status/KonkovDV/AeroBIM/codeql.yml?branch=main&label=CodeQL)](https://github.com/KonkovDV/AeroBIM/actions/workflows/codeql.yml?query=branch%3Amain)
-[![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)](https://www.python.org/downloads/)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/KonkovDV/AeroBIM/badge)](https://scorecard.dev/viewer/?uri=github.com/KonkovDV/AeroBIM)
+[![Pages](https://img.shields.io/badge/GitHub%20Pages-RU%20%2F%20EN-0f4c81)](https://konkovdv.github.io/AeroBIM/)
+[![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)](https://www.python.org/downloads/)
+[![Node 22.22.2+](https://img.shields.io/badge/node-22.22.2%2B-339933.svg)](.nvmrc)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Cite: CITATION.cff](https://img.shields.io/badge/cite-CITATION.cff-orange.svg)](CITATION.cff)
 
-**AeroBIM** catches the seam in design and working documentation. The code is open, under the MIT licence.
+**AeroBIM** checks the seams between files in a construction design package before those files reach the site. Each file can look fine on its own — the IFC opens cleanly, the PDF sheet is legible, the schedule totals match themselves — and still disagree across boundaries: a wall carries `REI30` in the model while the requirement asks for `REI60`, a room area diverges between the sheet and `IfcSpace`, or a steel grade drifts between revisions.
 
-The model is clean. The sheet is clean. The schedule agrees with itself. Then the site finds ten millimetres: 30 mm of cover in the model, 40 mm on the sheet. The program pulls them out. The card carries the clause, the storey or grid, the GUID. The expert decides. Out go HTML, JSON, PDF, and a BCF file.
+AeroBIM runs deterministic cross-file checks, ties every finding to its source (`finding_id`, `source_id`, `evidence_refs`, GUID, storey/axis, or sheet region), and hands the result to a human reviewer. Export produces HTML, JSON, OASIS SARIF 2.1.0, a PDF coverage draft, deterministic Information Takeoff (JSON/CSV), and structural BCF 2.1 / 3.0 ZIP files with severity coloring.
 
-Three shelves. AeroBIM is the one where the files meet.
+## Where AeroBIM fits
 
-| Shelf | What it does | Its job |
+| Layer | Responsibility |
+|---|---|
+| Common Data Environment (CDE) | Storage, access control, versions, approval routes |
+| Authoring-tool model checker | Internal geometry, attributes, and clashes inside one model |
+| **AeroBIM** | Cross-file consistency across IFC, IDS 1.0, PDF text layers, schedules, and declared calculation tables |
+
+Language models and OCR never own the pass/fail decision. Turning advisory models off or on leaves `summary.passed` and `summary.outcome` identical (`OFF == ON`, see [`ADR-001`](docs/architecture/ADR-001-verdict-ownership-2026.md)).
+
+## Fail-closed outcomes
+
+Missing checks do not turn into green badges. The reducer in `package_outcome.py` evaluates outcomes top to bottom and stops on the first match:
+
+| `summary.outcome` | When it triggers | `summary.passed` |
 |---|---|---|
-| CDE (10D, Pilot-BIM, Sarex) | Presence, route, versions | Carries the pack through the life of the project |
-| Model checker (Tangl, Solibri) | Model, attributes, clashes in the authoring environment | Looks inside the model |
-| **Pack gateway (AeroBIM)** | Cross-file check; the acceptance profile is IDS | Holds the seam: model, sheet, schedule, calculation |
+| `failed` | Deterministic `error` finding, or hard clash while clash policy is active | `false` |
+| `blocked` | Missing capability table or required capability not `OK` | `false` |
+| `review_required` | Unresolved drawing read, missing provenance, or OpenRebar v2 cap | `false` |
+| `pass_with_warnings` | Required checks `OK`, zero errors, warnings remain | `true` |
+| `pass` | Required checks `OK`, zero errors, zero warnings | `true` |
 
-One pack, one flag. The wording model can be off or on. The verdict stays the same.
+A report without a capability table is always `blocked` on every profile.
 
-**What a finding looks like.** The ten millimetres above are the scheme from the slides. The fixture pack in git carries its own planted defect, and one command finds it: requirement `REQ-FIRE-001` asks for a REI60 fire wall, and the wall `1XYVUKGoDDbREfVxRKsHkl` carries REI30 in the model. The card holds the requirement, the GUID, and the value on each side. A person decides. Out goes a BCF 2.1/3.0 file.
+## Quick start
 
-## Contents
+Python **3.12** runs the backend and headless CLI without Node or Docker. Node **22.22.2+** is needed only for the browser review shell.
 
-- [Where to look](#where-to-look)
-- [Pack answers](#pack-answers)
-- [Alongside](#alongside)
-- [What AeroBIM accepts](#what-aerobim-accepts)
-- [Stage](#stage)
-- [Try it](#try-it)
-- [What a run does](#what-a-run-does)
-- [Numbers, marks, stamps and calculations](#numbers-marks-stamps-and-calculations)
-- [Why the checker is built this way](#why-the-checker-is-built-this-way)
-- [Capabilities](#capabilities)
-- [HTTP API](#http-api)
-- [Architecture](#architecture)
-- [Configuration](#configuration)
-- [Repository](#repository)
-- [Documentation](#documentation)
-- [Cite](#cite)
-- [Stack](#stack)
-- [Contributing and security](#contributing-and-security)
-- [License](#license)
-
-## Where to look
-
-1. The finding — [try it](#try-it), one command on the fixture pack.
-2. The expert's table — `.\start.bat` from the clone root: model, sheet and decision together.
-3. The kernel — [numbers, marks, stamps and calculations](#numbers-marks-stamps-and-calculations). The expressions are [here](#the-expressions).
-4. Where the 2025–2026 moves come from — [the design table](#why-the-checker-is-built-this-way).
-5. How to join in — [contributing and security](#contributing-and-security).
-
-## Pack answers
-
-A doubt does not become a pass. A required capability in `NOT_VERIFIED` holds the pack. The rows are checked top to bottom, and the first match wins (`package_outcome.py`). The order is the fail-closed reducer of [Mushkani, Bérard & Koseki](https://arxiv.org/abs/2607.29058) (arXiv:2607.29058): a violation outranks missing evidence, and incomplete evidence never becomes a pass.
-
-| Answer | When |
-|---|---|
-| Failed | `failed`. An error-level finding, or a hard clash while that policy is on |
-| Held | `blocked`. The intake is closed, or a required capability is not `OK` |
-| To the expert | `review_required`. A drawing read, a missing source or a low confidence waits for the expert |
-| Passed, warnings alive | `pass_with_warnings`. Warnings leave the flag lit |
-| Passed | `pass`. No fatal finding remains, and every required capability stands at `OK` |
-
-`summary.passed` lights on the last two.
-
-Five heuristic layout bands on one sheet become one note. They are drawing notes, not a contradiction between documents, and they do not fail the pack by themselves.
-
-## Alongside
-
-Each repository does its own work.
-
-| | |
-|---|---|
-| [OpenRebar](https://github.com/KonkovDV/OpenRebar) | Lays the slab bars and writes a declared report. AeroBIM compares it with the pack by SHA-256 |
-| [Kontur](https://github.com/KonkovDV/Kontur) | Compares design, working and as-built volumes. The inspector confirms the card |
-| **AeroBIM** | Holds the seam of model, sheet, schedule and calculation. The program sets the flag |
-
-## What AeroBIM accepts
-
-| | |
-|---|---|
-| Ingest | IFC 2x3 / 4 / 4x3, IDS 1.0, PDF vector/raster, specification text |
-| Cross-check | IFC, IDS and the other files in the pack. The tolerance on a number is decimal |
-| Workplace | Review shell (Vite): the IFC model, the saved sheet, and the zone from the report, in Russian and English. The frame is a percentage of the preview, so the sheet scale does not push it off the image. The expert presses the decision. The drawing stays as drawn |
-| Report | HTML + JSON + PDF + structural BCF 2.1 / 3.0 ZIP |
-| Verdict | The program sets `summary.passed`. In ISO 19650 that is a Shared-gate: the pack cleared the rules that are on ([ADR-001](docs/architecture/ADR-001-verdict-ownership-2026.md)) |
-
-A pass begins where every mandatory check has finished.
-
-## Stage
-
-Regulatory-measurement MVP. One command on a fixture pack in `samples/` lays the finding next to its evidence. The run is already alive.
-
-## Try it
-
-Python 3.12 and a venv in `backend/.venv`. The command-line demo does **not** need Node. The review shell needs Node 22.22.2+ and npm. Keep the quotes around `".[dev,raster]"` in PowerShell.
-
-**Windows (PowerShell).** If ExecutionPolicy blocks `Activate.ps1`, skip activation and call `python.exe` directly.
+### Windows (PowerShell)
 
 ```powershell
 git clone https://github.com/KonkovDV/AeroBIM.git
 cd AeroBIM\backend
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -e ".[dev,raster]"
-.\.venv\Scripts\python.exe -m aerobim.tools.run_kt3_jury
+.\.venv\Scripts\python.exe -m aerobim.tools.run_demo_ifc_acceptance_gate
 ```
 
-Or double-click `run-jury.bat` at the **clone root** (quotes around the extra are inside the file; Node is not required). Do not run `python -m aerobim...` with the system interpreter — the package will be missing. Diagnostics: `.\check-launch.bat`.
+Or run the installed console script `.\.venv\Scripts\aerobim-demo.exe`. Keep the quotes around `".[dev,raster]"` in PowerShell. If `IfcOpenShell` fails to import on Windows, install the Microsoft VC++ 2015-2022 x64 redistributable and run `.\check-launch.bat` from the repository root to diagnose the setup.
 
-`summary.passed=false` on the fixture pack means the planted defects were found. The last line of the output is JSON with `"passed": false`, `"jury_rule_id": "REQ-FIRE-001"` and `"jury_ifc_guid": "1XYVUKGoDDbREfVxRKsHkl"`. Do not set `AEROBIM_SIGNOFF_PROFILE=customer_pilot` on a first clone. `requirements-lock.txt` is the Linux/CI lock — do not install it on Windows.
-
-**Linux / macOS**
+### Linux / macOS
 
 ```bash
 git clone https://github.com/KonkovDV/AeroBIM.git
 cd AeroBIM/backend
-
 python3.12 -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev,raster]"
-```
-
-The live CLI is in `backend/`. The fixture pack contains planted defects; the command finds them (`summary.passed=false`). Or from the clone root: `./run-jury.sh`.
-
-```bash
-python -m aerobim.tools.run_kt3_jury
 python -m aerobim.tools.run_demo_ifc_acceptance_gate
-python -m aerobim.tools.run_demo_vertical_slice
-
-pytest tests -q
-python -m aerobim.main   # http://127.0.0.1:8080/health
 ```
 
-Start the review shell **from the clone root** (not from `frontend/`). FastAPI at `http://127.0.0.1:8080`, Vite/React at `http://127.0.0.1:5173`. The expert sits in the browser; the verdict stays with the program. You need `backend/.venv` already created and Node 22.22.2+.
+Run `./check-launch.sh` from the repository root for environment diagnostics. On the built-in demo pack, `"passed": false` is the expected result — the pack carries a planted defect (`REQ-FIRE-001` expects `REI60`, wall `1XYVUKGoDDbREfVxRKsHkl` carries `REI30`).
 
-- Linux/macOS: `./start.sh`
-- Windows PowerShell: `.\start.bat` (the leading `.\` is required; bare `start` is Start-Process and will ask for FilePath)
-- from `backend/`: `python -m aerobim.tools.run_review_stand`
+### Browser review shell (optional)
 
-If 8080 or 5173 is already bound, stop leftover Docker (`aerobim-backend`) or the previous `.\start.bat` and retry. Details: [`frontend/README.md`](frontend/README.md). Closed contour without pip: Docker image, not a bare wheelhouse — [`docs/offline-deployment-2026.md`](docs/offline-deployment-2026.md). pip TLS errors are a site proxy issue, not a wheelhouse recipe.
+Start both FastAPI (`http://127.0.0.1:8080`) and Vite/React (`http://127.0.0.1:5173`) from the repository root once `backend/.venv` exists and Node 22.22.2+ is installed:
 
-Optional extras `.[clash]`, `.[docling]`, `.[enterprise]`, `.[pdf-agpl]` are not needed for the commands above.
+- Windows PowerShell: `.\start.bat` (keep `.\`; bare `start` invokes `Start-Process`)
+- Linux / macOS: `./start.sh`
+- Inside `backend/` venv: `python -m aerobim.tools.run_review_stand`
 
-If `py -3.12` is missing, install CPython 3.12 from python.org — not the Microsoft Store stub. Do not type bare `py`: the launcher may pick 3.13. Use `git clone`, not the GitHub ZIP. If IfcOpenShell fails to import on Windows, install the Microsoft VC++ 2015-2022 x64 redistributable. Diagnostics: `.\check-launch.bat` from the clone root (not `python -m aerobim.tools.check_local_launch` without the venv). Doctor warnings do not stop the demo run; a fatal (exit 2) does. Clone into a short Latin path (`C:\AeroBIM`), not a user profile with non-ASCII characters.
+See [`frontend/README.md`](frontend/README.md) for the eight screens, smoke scripts, and the 256 MiB browser viewer limit.
 
 <details>
-<summary>uv, hashed Windows lock, Dev Container, closed contour</summary>
+<summary>uv, hashed lockfiles, Dev Container, and air-gapped Docker</summary>
 
-**uv** is faster when it is already on PATH. The attested first clone without uv remains `python.exe -m pip` above.
+- **Linux / CI hashed lock:** [`backend/requirements-lock.txt`](backend/requirements-lock.txt) (runtime, excludes optional AGPL PyMuPDF; do not install on Windows because of `uvloop`).
+- **Windows hashed lock:** [`backend/requirements-win-lock.txt`](backend/requirements-win-lock.txt) (online install for `x86_64`, then `.\.venv\Scripts\python.exe -m pip install -e . --no-deps`).
+- **Dev Container / Codespaces:** [`.devcontainer/`](.devcontainer/) (Python 3.12, Node 22.22.2+, `.[dev,raster]`).
+- **Air-gapped Docker bundle:** [`docs/offline-deployment-2026.md`](docs/offline-deployment-2026.md) (`docker load` + `--network none`).
+- Optional extras `.[clash]`, `.[docling]`, `.[enterprise]`, and `.[pdf-agpl]` are not required for the commands above.
 
-```powershell
-cd AeroBIM\backend
-uv venv --python 3.12
-uv pip install -e ".[dev,raster]"
-.\.venv\Scripts\python.exe -m aerobim.tools.run_kt3_jury
-```
-
-Hashed Windows deps (online, not air-gap): [`backend/requirements-win-lock.txt`](backend/requirements-win-lock.txt), then `.\.venv\Scripts\python.exe -m pip install -e . --no-deps`. Do not install the Linux [`requirements-lock.txt`](backend/requirements-lock.txt) on Windows (`uvloop`). This is not a wheelhouse.
-
-Closed contour without pip is the Docker image: [`docs/offline-deployment-2026.md`](docs/offline-deployment-2026.md). `install_offline.ps1` loads the tar, not a lock.
-
-Dev Container / Codespaces is a contributor environment, not the demo run: [`.devcontainer/`](.devcontainer/). Python 3.12, Node 22.22.2+, `.[dev,raster]`. Do not set `customer_pilot`.
 </details>
 
-## What a run does
+## Core engineering choices
 
-```mermaid
-flowchart LR
-  pack["IFC + IDS + drawings + texts"] --> checks["Deterministic checks"]
-  checks --> report["Report with evidence"]
-  report --> reviewer["Reviewer decides"]
-```
+- **Single IFC entry point.** `IFC2x3`, `IFC4 ADD2` (ISO 16739-1:2018), and `IFC4x3` (ISO 16739-1:2024) open only via `ifc_file_open.py` with SPF-vs-RocksDB entity count reconciliation. Models above 256 MiB up to 1.5 GB use RocksDB on disk.
+- **Offline IDS 1.0 schemas.** `ifctester` loads local W3C XSD mappings (`allow="local"`), making zero outbound requests to `www.w3.org`.
+- **Isolated PDFium reading.** Annotations and integrity signals run inside a child process with timeout and size caps (`pdfminer.six` only as fallback if PDFium cannot open the file). Hidden text means font size ≤ 0.05 pt (`FPDFText_GetFontSize`). Cyrillic-dominant layers bypass bundled OCR.
+- **Stamp dual-read & calibration.** Vector PDF text vs. OCR disagreement on 2D stamps (`stamp_dual_read.py`) returns `ABSTAIN` and `requires_hitl=True`. Calibration uses Wilson 95% intervals, equal-mass ECE, Brier score, and Gwet's AC₁ (`publishable` stays `false` when `n < 100` or outside labeled real-project data).
+- **Decimal tolerance & mark identity.** Measurements compare via `Decimal` (`within_epsilon` / `measured_delta`) so float tails never break boundary checks. Steel grade homoglyphs fold (`С345` = `C345`; Latin `I` never folds). Riser lists and ranges (`В2.7,8,9`, `В2.4–В2.6`) match single marks in `target_ref`.
+- **Declared calculation tables.** `calculation_table_compare.py` cites only the complete triple `element_id × section_id × parameter_id`. Missing or mismatched triples return `NOT_VERIFIED`; `MATCH` checks printed numbers only and never claims solver verification.
+- **Sequential monitoring.** `e_process_simulation.py` compares Vovk–Wang mixtures, power calibrators, and truncated aGRAPA martingales against naive `p < α` rules.
+- **Exchange contract (`1.0.0`) & attestation.** `exchange_contract.py` refuses findings without `finding_id` and `evidence_refs`. Reject / false-positive / clarify decisions require a note, and `writes_summary_passed` is always `false`. Evidence bundles emit `findings.sarif.json` and an unsigned `in-toto Statement v1` receipt (`attestation.intoto.json`).
+- **CI/CD, MCP, takeoff & shift audit.** `export_sarif` integrates findings into code-scanning tools. `mcp_server` exposes eight strictly read-only JSON-RPC 2.0 tools over stdio with tenant isolation. `export_information_takeoff` builds Decimal-exact ITO matrices with property fill-rates. `conformal_abstention.py` reports empty-set shift rates and matched novelty baselines, while `release_agreement_gate.py` enforces κ/α/AC₁ thresholds before release claims. See [`docs/architecture/sota-2026-interoperability-and-assurance.md`](docs/architecture/sota-2026-interoperability-and-assurance.md).
 
-| Step | What it does | Where to look |
-|---|---|---|
-| 1. Model | Validates properties and quantities with IfcOpenShell 0.9. `IFC2x3` (buildingSMART schema; no ISO publication), `IFC4 ADD2` (ISO 16739-1:2018) and `IFC4x3` (ISO 16739-1:2024) go through one entry point (`open_ifc_model` / `open_ifc_file` / `open_ifc_session`). `ISO/PAS 16739:2005` is the IFC2x Platform, not `IFC2x3`. Pre-final `IFC4x3` headers (`IFC4X3`, `ADD1`, `TC1`) are normalized to `IFC4X3_ADD2` in a temporary copy and checked against the SPF entity count; models above 256 MiB up to 1.5 GB open through RocksDB with entity count reconciliation against SPF. Where property-set names diverge between releases, the difference is a `ValidationIssue`, not a silent skip | [`docs/ifc-compatibility-matrix.md`](docs/ifc-compatibility-matrix.md) |
-| 2. Rules | Validates IDS 1.0 with IfcTester 0.9. Base W3C XSD schemas are mapped to local `xmlschema` copies (`allow="local"`), so `ifctester.ids.open` makes no network requests. CI runs 290 official buildingSMART IDS 1.0 test cases. Published rule sets from Moscow Region State Expertise and SPb GAU CGE (CIM OKS ed. 3.1.0 + CIM RII ed. 1.1.0) ship in `samples/`; the CGE profile ([`samples/profiles/spb-cge/`](samples/profiles/spb-cge/)) is a published rule set, not a customer-signed acceptance profile. A requested rule set that cannot load fails the check | [`samples/profiles/spb-cge/`](samples/profiles/spb-cge/) |
-| 3. Documents | Reads the model next to drawing notes, schedules, specifications and calculation tables. Numbers, steel grades, riser lists, title blocks and declared calculation rows follow the rules in the next section | [`docs/calculation-evidence-boundary-2026.md`](docs/calculation-evidence-boundary-2026.md) |
-| 4. Report and decision | Every finding carries `finding_id`, `source_id` and `evidence_refs`; a finding without them is refused. A reviewer can accept, reject, mark a false positive, or ask for clarification; a rejection, false positive or clarification requires a note and never flips `summary.passed`. People get HTML; machines get JSON; issue exchange gets a structural BCF 2.1 / 3.0 ZIP. The browser review shell (web-ifc + Three.js) shows the IFC and the saved sheet preview with the zone from the report; the frame is a percentage of the preview. The drawing stays as drawn. The fixture overlay CLI remains a separate run | [`docs/architecture/ADR-001-verdict-ownership-2026.md`](docs/architecture/ADR-001-verdict-ownership-2026.md) |
+## Honest scope and limitations
 
-The program builds `summary.passed` from its own errors and the capability table ([ADR-001](docs/architecture/ADR-001-verdict-ownership-2026.md)). A language model, when it is on, drafts the wording; on a customer profile it stays inside the contour. Every optional check answers `ok`, `skipped` or `failed`; any `FAILED` puts the pass out. The same picture is on `GET /v1/system/capabilities`. That is a Shared-gate under the rules that are switched on.
+Verified in this repository vs. explicitly out of scope:
 
-## Numbers, marks, stamps and calculations
-
-- **Decimal tolerance band.** Construction measurements are normalized to SI (`quantity.py`), and the difference is computed in `Decimal` (`measured_delta` / `within_epsilon`): $\delta(a, b) = \mathrm{Decimal}(\mathrm{str}(a)) - \mathrm{Decimal}(\mathrm{str}(b))$, and the values agree when $\lvert\delta(a, b)\rvert \le \mathrm{Decimal}(\mathrm{str}(\varepsilon))$. A value on the boundary stays inside the band: `1.1` and `1.0` at a tolerance of `0.1` agree without a binary floating-point tail. Russian (`1 254,30`) and European (`1.254,30`) grouped numbers are parsed; an ambiguous token such as `1.254` (one digit before three digits) is rejected instead of guessed.
-- **Steel grades and system marks.** Cyrillic and Latin lookalike letters in a grade are folded (`С345` and `C345` are one steel grade in `label_identity.py`), while a Roman `I` stays `I`. A short riser list or range on a ventilation schedule (`В2.7,8,9`, `В2.4–В2.6`) matches any single riser inside it in `target_ref`. A grille dimension with `*` (`П300*300`) stays a dimension and is not expanded as a mark list. An `IfcRoot.GlobalId` (22 characters, ISO 10303-21) is matched character for character; `ALL`, `*`, `ANY` or an empty `target_ref` applies to all instances of the entity. Mark identity is not a system-clash verdict.
-- **PDF text layer.** Drawing annotations and the integrity probe read the text layer with PDFium. pdfminer.six runs only when PDFium cannot open the file. The API process does not walk the PDF: annotations are assembled in a child process with a wall-clock timeout and a size cap. A character stays on the open line when its box overlaps that line expanded by 1 pt, so a hyphen whose bottom sits above the letter baseline remains part of the mark. The line itself grows by at most that 1 pt, so one tall box does not swallow the next line. Hidden text is a font size at or below 0.05 pt (`FPDFText_GetFontSize`), not a short glyph box. Digit runs are the unique runs of at least three digits on that layer; equality with a pdfminer walk is not claimed. A Cyrillic-dominant layer (at least 40 Cyrillic letters and more than twice the Latin count) is not sent to the bundled OCR model. None of this writes `summary.passed`, and it is not a render-versus-extract check. The definitions are in [`docs/extraction-integrity-2026.md`](docs/extraction-integrity-2026.md).
-- **Title blocks and drawing reads.** A printed field name (`Лист`, `Стадия`, `Изм.`, `Разраб.`, `Н.контр.`, `Шифр`, `Наименование`) pairs with the single text line beneath it when the boxes overlap on x, the gap is at most 18 pt, and on a known page the line centre sits in the bottom-right title block of the viewed sheet, 190 mm by 70 mm (`stamp_caption_above.py`). A `/Rotate` of 90, 180 or 270 is applied before that corner is tested. A GOST or SP citation is not a cipher. A paired size such as `500×300` is not one thickness. A different thickness written beside that opening is still read. The same measure printed as two numbers on two sheets is one drawing warning, and neither number is the required value. Two cells under one caption, or two captions over one cell, produce no pair. That reading is stored as `stamp-caption-above` and does not satisfy or fail a drawing rule. Cipher and stage are compared across the package: two values are one drawing warning, not a cross-document contradiction. Neither is treated as the required value, and lookalike letters and dash shapes count as one token. Sheet numbers may differ. The same sheet number on two sheets is one drawing warning. `Наименование` is a sheet name, not a package field. The single tallest short letter-line outside the title block is the body title. When it and the stamp name differ, that is one drawing warning and neither reading is the required name. Two equally tall different lines produce no body title. When sheet numbers were read and neither a cipher nor a change number appears, that is one drawing warning: revisions of the pack cannot be told apart. A short execution token (`ITEM-A исполнение T`) is one measure. Two tokens on two sheets are the same drawing warning as two numbers, and neither is the required value. A piece count (`ITEM-A 28 шт` or `ITEM-A 27 pcs`) is one count, and `pcs` is the same unit as `шт`. A citation `см. узел 1` or `see detail 1` with no sheet line `Узел 1` or `Detail 1` is one drawing warning. The citation is not proof the detail is absent from a signed set. The warning does not by itself fail the pack. On 2D stamps (`stamp_dual_read.py`), the vector PDF text layer and OCR must agree after normalization: Unicode NFKC, then `ё` and `Ё` map to `е` and `Е`, runs of whitespace collapse to one space, then strip and casefold. OCR confidence must be known and at least `0.5`. Disagreement, unknown confidence, or confidence below that floor returns `ABSTAIN` (or `NOT_VERIFIED` when both are empty) and sets `requires_hitl=true`. For optional VLM drawing reads, verbalized confidence is only an abstention floor (`abstention_sweep.py`, $\tau \in \lbrace 0.35, 0.45, 0.60, 0.75 \rbrace$). Raising the floor does not decrease the share of `hitl_required`. Without outcome labels, ECE and Brier stay `null`.
-- **Declared calculation tables.** Office tables (`xlsx`, `docx` via `spreadsheet_load_evidence_adapter.py`) are compared against BIM/working-documentation tables by declared values inside the decimal tolerance band (`calculation_table_compare.py`, dimensionless $\varepsilon = 10^{-3}$). The citable observation unit is the triple `element_id`, `section_id`, `parameter_id`. When both sides carry the same non-empty triple, `observation_status` is `COMPLETE`. A blank coordinate, a missing side, a duplicate `field_id` or two different triples stay `NOT_VERIFIED`. `MATCH` means the printed numbers agree; the solver is not re-run.
-
-## Why the checker is built this way
-
-The 2025–2026 practice sits in the kernel. The last word stays with the program.
-
-| Observation from 2025–2026 practice | Design choice in AeroBIM |
+| Area | Status |
 |---|---|
-| A dense sheet fools a model's eye ([AECV-Bench](https://arxiv.org/abs/2601.04819), arXiv:2601.04819), and 2026 work puts the model on the checking path ([Iversen & Huang](https://doi.org/10.1016/j.autcon.2025.106707), *Automation in Construction* 182; [Fuchs, Hellin & Borrmann](https://doi.org/10.35490/ec3.2026.318), EC3) | `EvidenceAssembler` and `DeterminismGate` light the verdict ([ADR-001](docs/architecture/ADR-001-verdict-ownership-2026.md)). The wording draft carries `origin="advisory"`, and with the model off the verdict is the same: `OFF == ON` |
-| A VLM likes its own confidence more than the sheet deserves ([VL-Calibration](https://aclanthology.org/2026.acl-long.2074/), ACL 2026) | Confidence walks the region to the expert: the `hitl_required` floor and a living calibration |
-| A small sample and a naive $\kappa$ on a skewed table paint too smooth a picture | Proportions live in a Wilson 95% interval. Labeling sample size (`study_design.py`, `plan_adjudication_corpus.py`, `n_labeled=0`) is the larger of 62 and 111, so `recommended_n = 111`. Agreement reports Cohen's $\kappa$, Krippendorff's $\alpha$ and Gwet's $\mathrm{AC}_1$. Calibration reports equal-mass ECE and the Brier score (`compute_reliability_report.py`, `eval_statistics.py`). It steps into the light on a customer corpus once $n \ge 100$. The expressions are below |
-| A fixed $\alpha$ on every commit slowly raises the noise | Sequential monitoring (`sequential_inference.py`, `e_process_simulation.py`) turns $p$ into $e$ with the Vovk–Wang calibrators, or runs a truncated aGRAPA martingale. Ville's inequality holds the share of trajectories. The expressions are below |
-| A number copied by hand drifts away from the run | `manuscript_tables.py` takes a cell from the pin when `attested_by="ci"` and `claim_level` is filled |
+| Deterministic IFC / IDS 1.0 / cross-document checks | Verified on fixtures in CI |
+| Advisory LLM/VLM isolation (`OFF == ON`) | Verified by invariance & prompt-injection suites |
+| BCF 2.1 / 3.0 export (structural ZIP/XML, level T1) | Verified; target CDE import (level T2) is `NOT_VERIFIED` |
+| Native `RVT`, `NWD`, `DWG`, and `.lir` parsing | Out of scope; rejected with `UNSUPPORTED_NATIVE_FORMAT` |
+| Independent FEA / structural recalculation | Out of scope; declared table values only |
+| Real-project accuracy >90% or ≤30 min SLA | Not claimed; repo metrics cover fixtures only |
+| Federated MEP system clash | `NOT_VERIFIED` pending real coordinated MEP model |
+| Production OIDC BFF / SSO | `NOT_IMPLEMENTED` (JWT validation exists; BFF is stub/lab) |
+| QES / detached signature trust chain | `trust_chain=not_verified` (envelope hash check only) |
 
-### The expressions
+See [`docs/pilot-claim-boundary-2026.md`](docs/pilot-claim-boundary-2026.md) and [`docs/capability-claim-matrix-2026.md`](docs/capability-claim-matrix-2026.md) for full details.
 
-$$
-V(\mathcal{P}) = \mathbb{I}\bigl(\lvert E_{\mathrm{det}}\rvert = 0 \quad\land\quad \forall c \in C_{\mathrm{req}}: \mathrm{state}(c) = \mathrm{OK}\bigr)
-$$
+## HTTP API (summary)
 
-A pass lights up when no fatal finding remains and every required capability stands at $\mathrm{OK}$. A closed intake, a drawing waiting for the expert, and a hard clash hold the pack. Warnings leave the pass alive.
-
-$$
-\mathrm{hitl}(c, \tau) = \mathbb{I}\bigl(c < \tau \quad\lor\quad \neg\mathrm{calibrated}\bigr)
-$$
-
-$$
-\mathrm{AC}_1 = \frac{p_o - p_e^{(\gamma)}}{1 - p_e^{(\gamma)}}
-$$
-
-$$
-\mathrm{ECE} = \sum_{m=1}^{K} \frac{\lvert B_m\rvert}{n}\bigl\lvert\mathrm{acc}(B_m) - \mathrm{conf}(B_m)\bigr\rvert, \qquad \mathrm{BS} = \frac{1}{n}\sum_{i=1}^{n}(f_i - o_i)^2
-$$
-
-$$
-f_\kappa(p) = \kappa p^{\kappa - 1}, \qquad F(p) = \frac{1 - p + p\ln p}{p(\ln p)^2}
-$$
-
-$$
-W_T = \prod_{t=1}^{T}\bigl(1 + \lambda_t(x_t - \tfrac{1}{2})\bigr)
-$$
-
-Here $x_t = (d_t + 1) / 2$, and $d_t$ is the step difference from $-1$ to $1$.
-
-$$
-\mathbb{P}_0\bigl(\sup_{t \ge 1} E_t \ge 1/\alpha\bigr) \le \alpha
-$$
-
-## Capabilities
-
-- IFC property and quantity validation; IDS 1.0 opens with a living rule set and a whole schema
-- Cross-document contradictions and drawing notes vs IFC
-- Decimal tolerance band (SI-normalised); lookalike steel grades and short system-mark lists share an identity; deterministic requirement extraction from narrative text; the program signs the result
-- Every check reports `ok` / `skipped` / `failed`; tenant/object ACL on artifacts under `customer_pilot` / `production` (off by default in development); HTML/JSON; PDF; structural BCF 2.1 / 3.0 ZIP
-- PDF text layer and crop via pypdfium2; pdfminer.six is the fallback when PDFium cannot open the file; default `AEROBIM_PDF_BACKEND=pdfium`
-- Browser IFC viewer and the sheet preview with the zone stored on the report. The frame is a percentage of the preview. The drawing stays as drawn
-- Norm rule packs from the published sets in `samples/`, and an opt-in completeness inventory
-- Quality measurement protocol (Wilson intervals, exact binomial sample-size planner, equal-mass ECE, Brier score, Gwet's $\mathrm{AC}_1$, e-process regression monitor)
-
-Optional: geometry clash `.[clash]`; OCR `.[raster]`; PyMuPDF `pdf-agpl`; LLM/VLM drafts of the wording; OpenCDE BCF push (experimental; not CDE import proof); DXF via ezdxf.
-
-## HTTP API
-
-`GET /health` and `GET /ready` need no token. `/v1/*` requires `AEROBIM_API_BEARER_TOKEN` unless `AEROBIM_ALLOW_ANONYMOUS_DEV=true` (development only; loopback bind or `AEROBIM_ANONYMOUS_EXTERNAL_LOOPBACK=true`).
+`GET /health` and `GET /ready` are unauthenticated. `/v1/*` routes require a bearer token or OIDC JWT outside development anonymous mode.
 
 | Method | Path | Purpose |
 |---|---|---|
-| `GET` | `/health` | Liveness |
-| `GET` | `/ready` | Readiness: storage, plus Redis outside development. A `503` names what is missing |
-| `GET` | `/v1/system/capabilities` | Capability boundary |
-| `POST` | `/v1/uploads` | Multipart ingest |
+| `GET` | `/health` · `/ready` | Liveness and readiness |
+| `GET` | `/v1/system/capabilities` | Live capability matrix and scope boundary |
+| `POST` | `/v1/uploads` | Multipart upload with size and format checks |
 | `POST` | `/v1/validate/ifc` | Validate IFC against requirements and IDS |
-| `POST` | `/v1/analyze/project-package` | Full package analysis |
-| `POST` | `/v1/analyze/project-package/reinforcement-digest` | SHA-256 provenance digest of an OpenRebar report |
-| `POST` | `/v1/analyze/project-package/submit` | Queue a larger package in Redis for the dedicated `aerobim.worker` |
-| `GET` | `/v1/analyze/project-package/jobs/{job_id}` | Poll a background job |
-| `POST` | `/v1/analyze/project-package/jobs/{job_id}/cancel` | Cancel |
-| `GET` | `/v1/reports` | List persisted reports |
-| `GET` | `/v1/reports/{id}` | Fetch one report |
-| `GET` | `/v1/reports/{id}/coverage` | Check coverage map |
-| `GET` | `/v1/reports/{id}/source/ifc` | The IFC behind the report, for the viewer |
-| `GET` | `/v1/reports/{id}/drawing-assets/{asset_id}/preview` | The saved sheet preview |
-| `GET` | `/v1/reports/{id}/revision-diff` | The delta of findings between two reports |
-| `GET` | `/v1/reports/{id}/export/{json,html,pdf,bcf}` | Export; `?version=3` switches BCF 3.0 |
-| GET | /v1/reports/{id}/export/bundle | ZIP of the JSON, HTML, PDF and BCF exports from one read of the review history, with a SHA-256 manifest |
-| `POST` | `/v1/reports/{id}/export/bcf-api/push` | Experimental send into an OpenCDE BCF API hub |
-| `POST` | `/v1/reports/{id}/review-events` | The expert's decision lands in the journal. The shared API token may only open, triage or escalate; a decision, or any event on a decided finding, needs a reviewer |
-| `GET` | `/v1/reports/{id}/review-events` | HITL history |
-| `GET` | `/v1/reports/{id}/review-kpi` | The triage summary on the expert's table |
-| `POST` | `/v1/norm-packs/{pack_id}/rule-events` | A rule edit becomes a new norm pack version. `customer_approved` needs a person signed in through OIDC |
-| `GET` | `/v1/norm-packs/{pack_id}/versions` | Norm pack versions |
-| `GET` | `/v1/auth/bff` | Auth discovery. Default **501**. A lab `200 LAB` lights the stand |
-| `GET` | `/v1/auth/login` · `/v1/auth/callback` · `/v1/auth/session` | Lab OIDC sign-in with an HttpOnly session cookie. **501** until the lab is configured |
-| `POST` | `/v1/auth/logout` | Ends the lab session |
+| `POST` | `/v1/analyze/project-package` | Synchronous package analysis |
+| `POST` | `/v1/analyze/project-package/submit` | Queue job in Redis for `aerobim.worker` |
+| `GET` | `/v1/analyze/project-package/jobs/{job_id}` | Poll background job |
+| `GET` | `/v1/reports` · `/v1/reports/{id}` | List and fetch persisted reports |
+| `GET` | `/v1/reports/{id}/coverage` | Per-source check coverage map |
+| `GET` | `/v1/reports/{id}/revision-diff` | Delta between two saved revisions |
+| `GET` | `/v1/reports/{id}/export/{json,html,pdf,sarif,bcf,bundle}` | Export reports (`?version=3` for BCF 3.0, `?include_sarif=true` for bundle) |
+| `POST` | `/v1/reports/{id}/review-events` | Append reviewer decision (shared service token cannot decide) |
+| `GET` | `/v1/auth/bff` | Auth discovery (default `501 NOT_IMPLEMENTED`) |
 
-In development, `POST /v1/demo/seed-fixture` loads the git fixture pack for a rehearsal. OpenAPI does not list it, and other environments do not mount it.
-
-Package analysis takes an OpenRebar reinforcement report (contract v1 or v2) with a SHA-256 digest and compares the declared sources. A v2 report always asks for the responsible engineer, so the package reads `REVIEW_REQUIRED` at best. A partial result is a finding as well, and under enforced provenance it fails the package.
+In development only, `POST /v1/demo/seed-fixture` loads the repository fixture pack for the review shell; it is absent in OpenAPI and non-dev builds.
 
 ## Architecture
 
-**48 domain Protocol ports** wire to **77 infrastructure adapter modules** through **63 DI tokens** in `bootstrap_container()`. Counts: [`docs/evidence/runtime-baseline-latest.json`](docs/evidence/runtime-baseline-latest.json).
-
-Five layers, dependencies pointing inward only:
+The backend exposes **48 Protocol ports**, **77 adapter modules**, and **63 DI tokens** in `bootstrap_container()` (verified against [`docs/evidence/runtime-baseline-latest.json`](docs/evidence/runtime-baseline-latest.json)). Dependencies point inward across five layers:
 
 ```text
 core/            DI container, tokens, configuration
-domain/          Immutable models, Protocol ports, logging contract
-application/     Requirement assembly, contradiction detection
-infrastructure/  IfcOpenShell, IfcTester, BCF, storage; IfcClash and Docling are optional extras
-presentation/    FastAPI
+domain/          Immutable models, Protocol ports, deterministic rules
+application/     Use cases, evidence assembly, contradiction checks
+infrastructure/  IfcOpenShell, IfcTester, PDFium, RapidOCR, BCF, Disk/S3, Postgres, Redis
+presentation/    FastAPI routes, standalone HTML/PDF export
 ```
-
-Artifacts sit behind an `ObjectStore` port: a local disk or an S3-compatible bucket. That is one port and two adapters. Report summaries are indexed in Postgres when `AEROBIM_DB_URL` is set. Heavy package jobs submitted through `/v1/analyze/project-package/submit` are queued in Redis and executed by `aerobim.worker` over `BLMOVE` with leases, heartbeats, fencing tokens and a dead-letter queue (at-least-once delivery).
 
 ## Configuration
 
@@ -538,12 +368,13 @@ AEROBIM_VLM_ENABLED
 ## Repository
 
 ```text
-backend/      FastAPI: core → domain → application → infrastructure → presentation
-frontend/     Review shell (Vite + React; IFC 3D viewer)
-samples/      IFC, IDS, drawing and specification fixtures
-docs/         Documentation and evidence
-audit/        Blocker register
-submission/   Presentations: 7 slides and the full 43-slide deck
+backend/      FastAPI service, deterministic engine, CLI tools, pytest suite
+frontend/     Browser review shell (React 19, Vite 8, Three.js, web-ifc, Vitest 5)
+site/         Bilingual RU/EN GitHub Pages site (zero external CDN)
+samples/      Synthetic IFC, IDS, drawing, rule-pack, and benchmark fixtures
+docs/         Architecture ADRs, claim boundaries, reproducibility, standards notes
+audit/        RTA Dec 2026 audit report, license manifests, structural evidence JSON
+scripts/      Repo hygiene, Node version check, pre-push gate, smoke helpers
 ```
 
 CI pass counts:
@@ -555,37 +386,26 @@ tests_passed: backend=4144, frontend=430; commit 8315a7f1e639; see docs/evidence
 
 ## Documentation
 
-| Topic | Document |
+| Topic | Link |
 |---|---|
-| Presentation | [PowerPoint, 7 slides](submission/03-presentation/AeroBIM.pptx) · [PDF](submission/03-presentation/AeroBIM.pdf) · [slide text](submission/03-presentation/demo_day_slides.md) |
-| Full deck | [PowerPoint, 43 slides](submission/03-presentation/AeroBIM-full.pptx) · [PDF](submission/03-presentation/AeroBIM-full.pdf) · [text](submission/03-presentation/AeroBIM-full.md) |
-| Slide numbers | [how the numbers were taken](submission/05-additional/README.md) |
-| Decisions | [ADR-001 verdict](docs/architecture/ADR-001-verdict-ownership-2026.md) · [ADR-005 customer data](docs/architecture/ADR-005-customer-data-handling-2026.md) · [ADR-006 evaluation](docs/architecture/ADR-006-evaluation-harness-benchmark.md) · [ADR-007 regulatory model](docs/architecture/ADR-007-regulatory-information-model.md) · [all](docs/architecture/) |
-| Numbers in the pack | [calculation evidence](docs/calculation-evidence-boundary-2026.md) |
-| PDF text layer | [how a line, a hidden glyph and a stamp caption are read](docs/extraction-integrity-2026.md) |
-| Academic roadmap | [SOTA 2026 math and protocols](docs/quality/ACADEMIC_ROADMAP_2026_09.md) |
-| Red Team audit, Dec 2026 | [findings, fixes and a 3/5/10-year horizon](audit/reports/RTA_AUDIT_2026_12.md) |
-| Reproducibility | [reference commit and FAIR check](docs/REPRODUCIBILITY-2026.md) |
-| Claim boundary | [what is measured, and on which data](docs/pilot-claim-boundary-2026.md) |
-| IFC compatibility | [matrix](docs/ifc-compatibility-matrix.md) |
-| Closed contour | [offline deployment](docs/offline-deployment-2026.md) |
-| Review shell | [Frontend](frontend/README.md) |
-| Licensing | [License policy](docs/license-policy-2026.md) |
-
-## Cite
-
-[`CITATION.cff`](CITATION.cff) or [`docs/CITATION.bib`](docs/CITATION.bib). Cite a commit SHA. The CI-attested commit sits in [`docs/evidence/runtime-baseline-latest.json`](docs/evidence/runtime-baseline-latest.json).
-
-## Stack
-
-Python 3.12+, FastAPI, Uvicorn. IFC — IfcOpenShell 0.9, IfcTester 0.9; IfcClash 0.9 optional. Review shell — Vite 8, React 19, web-ifc, Three.js, Vitest 5. PDF — pypdfium2, pdfminer.six, reportlab; PyMuPDF, RapidOCR and Docling optional. DXF — ezdxf, optional.
+| Full doc index | [`docs/README.md`](docs/README.md) |
+| Technical overview | [`docs/docs.md`](docs/docs.md) |
+| Verdict ownership | [`docs/architecture/ADR-001-verdict-ownership-2026.md`](docs/architecture/ADR-001-verdict-ownership-2026.md) |
+| Claim boundary | [`docs/pilot-claim-boundary-2026.md`](docs/pilot-claim-boundary-2026.md) |
+| Capability matrix | [`docs/capability-claim-matrix-2026.md`](docs/capability-claim-matrix-2026.md) |
+| IFC compatibility | [`docs/ifc-compatibility-matrix.md`](docs/ifc-compatibility-matrix.md) |
+| PDF text layer | [`docs/extraction-integrity-2026.md`](docs/extraction-integrity-2026.md) |
+| Calculation compare | [`docs/calculation-evidence-boundary-2026.md`](docs/calculation-evidence-boundary-2026.md) |
+| Security & RTA audit | [`audit/reports/RTA_AUDIT_2026_12.md`](audit/reports/RTA_AUDIT_2026_12.md) |
+| Offline deployment | [`docs/offline-deployment-2026.md`](docs/offline-deployment-2026.md) |
+| Reproducibility | [`docs/REPRODUCIBILITY-2026.md`](docs/REPRODUCIBILITY-2026.md) |
+| Frontend shell | [`frontend/README.md`](frontend/README.md) |
+| License policy | [`docs/license-policy-2026.md`](docs/license-policy-2026.md) |
 
 ## Contributing and security
 
-Start with [`.github/CONTRIBUTING.md`](.github/CONTRIBUTING.md). [`AGENTS.md`](AGENTS.md) carries the same rules for automated contributors, with the checks to run before a pull request. A vulnerability goes to private reporting, described in [`.github/SECURITY.md`](.github/SECURITY.md). Questions: [`.github/SUPPORT.md`](.github/SUPPORT.md). Conduct: [`.github/CODE_OF_CONDUCT.md`](.github/CODE_OF_CONDUCT.md). Releases: [`governance/RELEASE_POLICY.md`](governance/RELEASE_POLICY.md).
+Read [`.github/CONTRIBUTING.md`](.github/CONTRIBUTING.md) and [`AGENTS.md`](AGENTS.md) before opening a pull request. Security reports go through private vulnerability reporting documented in [`.github/SECURITY.md`](.github/SECURITY.md). Questions: [`.github/SUPPORT.md`](.github/SUPPORT.md). Code of conduct: [`.github/CODE_OF_CONDUCT.md`](.github/CODE_OF_CONDUCT.md). Citations: [`CITATION.cff`](CITATION.cff) / [`docs/CITATION.bib`](docs/CITATION.bib).
 
 ## License
 
-MIT for code authored in this repository. Third-party components keep their own licences: pypdfium2, pdfminer.six, Pillow and reportlab are permissive; IfcOpenShell and IfcTester are LGPL-3.0-or-later; web-ifc is MPL-2.0; PyMuPDF is dual AGPL-3.0 / Artifex and therefore stays an optional extra, absent from the runtime lock and the Docker image.
-
-Inventory: [`audit/dependency_license_inventory.json`](audit/dependency_license_inventory.json) · policy: [`docs/license-policy-2026.md`](docs/license-policy-2026.md). Name the third-party licences next to MIT.
+MIT for code authored in this repository ([`LICENSE`](LICENSE)). Third-party dependencies keep their own licenses: `pypdfium2`, `pdfminer.six`, Pillow, and reportlab are permissive; `IfcOpenShell` and `IfcTester` are `LGPL-3.0-or-later`; `web-ifc` is `MPL-2.0`; optional `PyMuPDF` (`pdf-agpl`) is dual `AGPL-3.0` / commercial and stays outside the runtime lockfile and Docker image. See [`audit/dependency_license_inventory.json`](audit/dependency_license_inventory.json) and [`docs/license-policy-2026.md`](docs/license-policy-2026.md).

@@ -1,56 +1,54 @@
 # AGENTS.md
 
-Правила для автоматических исполнителей и людей, которые работают в этом репозитории.
+Engineering rules and architectural invariants for contributors and automated agents working in this repository.
 
-## Перед началом
-1. `git fetch origin && git switch main && git pull --ff-only`
-2. Возьмите задачу из issues с меткой `agent-bus` без метки `claimed`. Запишите claim JSON-комментарием: роль, `base_sha`, `lease_until` (+60 мин), `attempt`.
-3. Перечитайте комментарии. Если кто-то успел раньше, выберите другую задачу.
-4. Если свободных задач нет, возьмите следующий шаг из [`docs/plan/HANDOFF_PLAN_2026_12.md`](docs/plan/HANDOFF_PLAN_2026_12.md) и заведите под него issue по тому же протоколу.
+## Workflow
+- Work on a dedicated branch from `main` (for example `fix/<area>-<short>` or `feat/<area>-<short>`). Base pull requests on `main` only.
+- Keep each pull request focused on a single change or finding.
+- Do not modify `.github/` workflow security gates or `governance/trusted_signing_keys/` unless the task explicitly asks for it.
+- Never commit secrets, personal data, private project documents, native CAD/BIM binaries (`.rvt`, `.nwd`, `.dwg`, `.lir` except `samples/cad/placeholder-source.dwg`), or blobs larger than 50 MiB.
 
-## Работа
-- Ветка от main: `fix/<ID>-<кратко>` или `feat/<ID>-<кратко>`. База PR — только main.
-- Один PR — одна находка. Заголовок: `fix(<ID>): что меняется`.
-- Heartbeat в issue каждые 20 минут, пока задача открыта.
-- Чужие ветки и `.github/` не меняйте без задачи с меткой `owner-only`.
+## Local checks before opening a PR
+From the repository root (PowerShell: separate commands with `;` and check `$LASTEXITCODE`):
 
-## Проверки перед PR
 ```bash
-cd backend && python -m venv .venv && . .venv/bin/activate && pip install -r requirements-dev-lock.txt && pip install -e . --no-deps
-ruff check src tests scripts && ruff format --check src tests scripts && mypy src && pytest
-python ../scripts/check_node_versions.py
-python ../scripts/lint_claims.py --full-docs
-python ../scripts/check_docs_metadata_integrity.py
-python -m aerobim.tools.check_markdown_links --root ..
-python -m aerobim.tools.export_runtime_baseline --check-readme --skip-artifact-drift
-python ../scripts/lint_ai_trace.py
-cd ../frontend && npm ci && npm run lint && npm test && npm run build
+cd backend
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -e ".[dev,raster]"
+.venv/bin/python -m ruff check src tests scripts
+.venv/bin/python -m ruff format --check src tests scripts
+.venv/bin/python -m mypy src/aerobim --strict --ignore-missing-imports
+.venv/bin/python -m pytest tests -q
+
+.venv/bin/python ../scripts/check_node_versions.py
+.venv/bin/python ../scripts/check_repo_hygiene.py
+.venv/bin/python -m aerobim.tools.check_markdown_links --root ..
+.venv/bin/python -m aerobim.tools.export_runtime_baseline --check-readme --skip-artifact-drift
+.venv/bin/python scripts/verify_ruff_s_band_inventory.py
+.venv/bin/python scripts/verify_no_private_tracked_paths.py
+
+cd ../frontend
+npm ci
+npm run lint
+npm test -- --run
+npm run build
 ```
-Протокол очереди описан в `docs/GH_AGENT_BUS.md`; проверяйте комментарии командой `python -m aerobim.tools.agent_bus check-comment`. Заявления о возможностях сверяйте с `docs/pilot-claim-boundary-2026.md`.
 
-## Инварианты архитектуры и проверки (2026)
-- **Владение вердиктом (`ADR-001`):** `summary.passed` вычисляет только детерминированное ядро (`EvidenceAssembler` + `DeterminismGate`). Выходы LLM/VLM и OCR остаются в контуре `advisory` и не меняют вердикт (`OFF == ON`).
-- **Единые точки входа и локальные схемы:** модели IFC открываются только через `open_ifc_model` / `open_ifc_file` / `open_ifc_session` (`ifc_file_open.py`) со сверкой числа экземпляров SPF и `RocksDB`; схемы IDS 1.0 XSD загружаются только через `load_offline_ids_schema` / `ensure_ifctester_offline_schema` (`allow="local"`, без сетевых запросов к `www.w3.org`).
-- **Текстовый слой PDF:** пометки и сигналы целостности читает PDFium; pdfminer.six — только если PDFium не открыл файл. Родительский процесс лист не разбирает. Строка собирается перекрытием рамок символов со слабиной 1 пункт, а не сравнением нижних краёв: дефис остаётся в марке. Скрытый текст — кегль не выше 0,05 пункта (`FPDFText_GetFontSize`), не высота рамки глифа. Кириллический слой (не меньше 40 кириллических букв и больше чем вдвое против латиницы) не отдаётся во встроенную OCR. Подпись штампа над клеткой (`stamp_caption_above.py`) читается отдельно и не закрывает правило чертежа. Это не сверка отрисовки со слоем и не запись в `summary.passed`. Отдельный разборщик на Rust не добавляется, пока этот путь закрывает фикстуры. Определение: [`docs/extraction-integrity-2026.md`](docs/extraction-integrity-2026.md).
-- **Воздержание и калибровка:** расхождение слоя PDF и OCR на штампе 2D (`stamp_dual_read.py`) даёт `ABSTAIN` и `requires_hitl=True`. Отчёт калибровки (`compute_reliability_report.py`) считает интервал Уилсона, ECE и оценку Брайера. Вне корпуса заказчика и при n меньше 100 поле `publishable` ложно.
-- **Десятичная полоса ε и идентичность марок:** `within_epsilon` / `measured_delta` сравнивают измерения через `Decimal`, чтобы двоичный хвост не выталкивал значение за ε. Та же полоса обязательна в сверке объявленных расчётных таблиц. Омоглифы марки стали сворачиваются (`С345` = `C345`, латинская `I` не сворачивается). Короткий список и диапазон марок систем (`В2.7,8,9`, `В2.4–В2.6`) совпадают с одной маркой в `target_ref`. Это не коллизия систем и не чужой scorecard.
-- **Единица наблюдения сверки расчёта:** цитируется только тройка `element_id × section_id × parameter_id`. Неполная или разная тройка — `observation_status=NOT_VERIFIED`. `MATCH` объявленных значений не есть корректность расчёта и не пишет `summary.passed`.
-- **Кривая воздержания:** `abstention_sweep.py` поднимает порог на учебной фикстуре чертежей. Доля `hitl_required` не убывает. ECE и Бриер без меток исхода не считаются.
-- **Ансамбль e-процессов:** `e_process_simulation.py` (LCG, seed `20261018`) сравнивает смесь Вовка–Ванга, степенной калибратор и усечённый aGRAPA с наивным правилом $p < \alpha$. Неравенство Вилля — про долю траекторий, не про одну.
-- **Таблицы рукописи:** `manuscript_tables.py` копирует число из пина только при `attested_by=ci` и непустом `claim_level`. Генератор базовой линии ставит `claim_level=fixture_engineering`. Пин CI это поле содержит, поэтому ячейки Architecture копируются из него. Числа в таблицу вручную не переписываются.
-- **Контракт обмена:** `exchange_contract.py` (`1.0.0`) не выпускает находку без `finding_id` и `evidence_refs`. Решение «отклонить / ложное / уточнить» требует заметку. Поле `writes_summary_passed` всегда ложно. Это не импорт в СОД.
-- **Аудит RTA (декабрь 2026):** отсутствие не проходит. Отчёт без таблицы возможностей получает `BLOCKED` на любом профиле. На demo и AGR масштаб единиц, сверка расчёта, количества и IDS должны быть `OK`; IDS пропускается только с объявленной причиной. С неизвестным именем профиля процесс не стартует. Общий токен API только открывает, разбирает и эскалирует находку, решает ревьюер. На вопрос «это находка модели?» отвечает только `resolve_issue_origin` (`advisory_origin.py`). Единица с приставкой держит регистр ГОСТ 8.417: свёртка, которая может спутать милли и мега, не распознаётся, а `inf` и `nan` не проходят допуск. Хеш воспроизводимости связывает GUID элемента, адрес свойства и цепочку источников, отсутствие таблицы возможностей записано явно. Арендатор нормализуется только через `core/security/tenant_id.py`: NFC и обрезка пробелов, регистр держится. Находку из `NOT_VERIFIED` не закрыть, строгость входит в её отпечаток, а дифф ревизий показывает смену строгости. Отчёт OpenRebar v2 даёт исход не выше `REVIEW_REQUIRED`. Список отчётов и заголовок HTML и PDF показывают `summary.outcome`, а не только `summary.passed`. Карта: [`audit/reports/RTA_AUDIT_2026_12.md`](audit/reports/RTA_AUDIT_2026_12.md).
-- **Что ещё снаружи:** модули фаз E/M/P в репозитории закрыты. План разметки E5 считает объём и держит `n_labeled=0`, `study_executed=false`. Снаружи остаются ручной таймер E1, живая разметка E5 и подпись методолога. Пин базовой линии уже взят из артефакта CI, с `claim_level=fixture_engineering`. Карта: [`docs/quality/ACADEMIC_ROADMAP_2026_09.md`](docs/quality/ACADEMIC_ROADMAP_2026_09.md) и [`docs/plan/REMEDIATION_PLAN_P0_P2_2026_09.md`](docs/plan/REMEDIATION_PLAN_P0_P2_2026_09.md). Checkpoint `GO` (`regulatory_measurement_mvp`). `customer_go` остаётся `false`, пока открыты RT-001b/c, RT-002c и RT-003c.
+Verify capability claims against [`docs/pilot-claim-boundary-2026.md`](docs/pilot-claim-boundary-2026.md) and never duplicate CI test-count integers outside `docs/evidence/runtime-baseline-latest.json`.
 
-## Мердж
-Мерджит merge queue после одобрения ревьюера и зелёных проверок. Свой PR не одобряйте. Красный main останавливает все задачи, кроме его починки.
+## Architectural invariants
+- **Verdict ownership (`ADR-001`):** Only the deterministic core (`EvidenceAssembler` + `DeterminismGate` + `package_outcome.py`) computes `summary.passed` and `summary.outcome`. LLM/VLM and OCR outputs stay in the `advisory` contour and never change the verdict (`OFF == ON`).
+- **Single entry points and offline schemas:** Open IFC models only through `open_ifc_model` / `open_ifc_file` / `open_ifc_session` (`ifc_file_open.py`) with SPF-vs-`RocksDB` entity count reconciliation. Load IDS 1.0 XSD schemas only through `load_offline_ids_schema` / `ensure_ifctester_offline_schema` (`allow="local"`, no network requests to `www.w3.org`).
+- **PDF text layer:** Annotations and integrity signals are read via PDFium in a child process (`pdfminer.six` only as fallback if PDFium cannot open the file). Lines assemble by box overlap with 1 pt slack so hyphens stay attached. Hidden text means font size ≤ 0.05 pt (`FPDFText_GetFontSize`). Cyrillic-dominant layers (≥ 40 Cyrillic letters and > 2× Latin count) bypass bundled OCR. Title-block captions above cells (`stamp_caption_above.py`) are stored separately and never satisfy or fail a drawing rule. Definition: [`docs/extraction-integrity-2026.md`](docs/extraction-integrity-2026.md).
+- **Abstention and calibration:** Disagreement between the PDF text layer and OCR on 2D stamps (`stamp_dual_read.py`) yields `ABSTAIN` with `requires_hitl=True`. Calibration (`compute_reliability_report.py`) computes Wilson intervals, ECE, and Brier score; `publishable` stays `false` outside a labeled real-project corpus or when `n < 100`.
+- **Decimal ε band and mark identity:** `within_epsilon` / `measured_delta` compare numbers via `Decimal` so binary float tails never push boundary values past ε. Steel grade homoglyphs fold (`С345` = `C345`, Latin `I` never folds). Short riser lists and ranges (`В2.7,8,9`, `В2.4–В2.6`) match single marks in `target_ref`.
+- **Calculation comparison unit:** Cite only the triple `element_id × section_id × parameter_id`. An incomplete or mismatched triple reports `observation_status=NOT_VERIFIED`. `MATCH` checks declared printed values only; it does not re-run a structural solver or set `summary.passed`.
+- **Abstention sweep and e-processes:** `abstention_sweep.py` sweeps thresholds on the fixture deck (`hitl_required` share is non-decreasing; ECE/Brier stay `null` without outcome labels). `e_process_simulation.py` (LCG, seed `20261018`) compares Vovk–Wang mixtures, power calibrators, and truncated aGRAPA against naive $p < \alpha$.
+- **Manuscript tables:** `manuscript_tables.py` copies numbers from the CI pin only when `attested_by=ci` and `claim_level` is non-empty. Never copy baseline numbers into markdown tables by hand.
+- **Exchange contract:** `exchange_contract.py` (`1.0.0`) refuses findings without `finding_id` and `evidence_refs`. Reject / false-positive / clarify decisions require a note, and `writes_summary_passed` is always `false`.
+- **Fail-closed audit invariants (Dec 2026):** Absence never passes. A report without a capability table gets `BLOCKED` on every profile. On `customer_pilot_demo` and `moscow_agr_2026`, unit scale, calculation compare, quantities, and IDS must be `OK` (IDS may skip only with `IDS validation not requested`). Unknown profile names fail startup. Shared API bearer tokens may only open, triage, or escalate findings — decisions require a reviewer. Only `resolve_issue_origin` (`advisory_origin.py`) answers whether a finding came from the model. SI-prefixed units preserve GOST 8.417 case (`m` ≠ `M`); `inf` and `nan` fail tolerance. Reproducibility hashes bind element GUID, property address, source chain, and explicit absence of capability tables. Tenant IDs normalize exclusively via `core/security/tenant_id.py` (NFC + strip, case preserved). Findings in `NOT_VERIFIED` cannot be closed; severity participates in finding fingerprints and revision diffs. OpenRebar v2 reports cap outcome at `REVIEW_REQUIRED`. Report listings, HTML, and PDF show `summary.outcome` alongside `summary.passed`. Details: [`audit/reports/RTA_AUDIT_2026_12.md`](audit/reports/RTA_AUDIT_2026_12.md).
 
-## Чистота
-- В коммитах нет трейлеров `Co-authored-by` для ботов и нет фраз вида «generated by».
-- В коде нет `print` и `console.log` вне CLI, закомментированного кода, TODO без номера issue, временных файлов.
-- В тексте нет личных имён: пишите роль («ревьюер», «владелец»).
-- Комментарий объясняет причину, а не пересказывает код.
-- Статус работы живёт в issue, а не в файлах репозитория.
-
-## Секреты
-Токены и ключи не печатайте и не коммитьте. Реальные персональные данные и документы заказчика в git не добавляйте.
+## Commit hygiene
+- No bot `Co-authored-by` trailers and no "generated by" wording.
+- No stray `print` or `console.log` outside CLI tools, no commented-out code, no TODO without an issue reference, no temporary artifacts.
+- Refer to roles ("reviewer", "maintainer", "owner") rather than personal names in prose.

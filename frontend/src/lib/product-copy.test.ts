@@ -5,7 +5,7 @@ describe("product copy safety boundaries", () => {
   it("removes developer contracts from primary workspace messages", () => {
     const primary = [UI_COPY.headerLede, UI_COPY.roleBanner, UI_COPY.roleBannerLab,
       UI_COPY.capabilityMissing, UI_COPY.engineFlag, UI_COPY.hitlSeparate, UI_COPY.diffNote,
-      UI_COPY.covBody, UI_COPY.capHonestyBody, UI_COPY.demoBody, UI_COPY.kt2Body,
+      UI_COPY.covBody, UI_COPY.capHonestyBody, UI_COPY.demoBody, UI_COPY.sliceBody,
       UI_COPY.viewerRenderError, UI_COPY.viewerRenderErrorHint];
     for (const text of primary) expect(text).not.toMatch(/summary\.passed|customer_go|Checkpoint|GET \/v1|SSE|review-events/);
   });
@@ -20,7 +20,7 @@ describe("product copy safety boundaries", () => {
     expect(UI_COPY.uploadSizeHonesty).toMatch(/1,5 ГБ/);
     expect(UI_COPY.uploadSizeHonesty).toMatch(/256 МиБ/);
     expect(UI_COPY.runSizeHonesty).toContain("специальной настройки");
-    expect(UI_COPY.runTimer("00:30")).toContain("Цель ТЗ записана как 30:00");
+    expect(UI_COPY.runTimer("00:30")).toContain("не измерено");
     expect(UI_COPY.runTimer("00:30")).toContain("SLA не заявляем");
     expect(UI_COPY.runTimer("00:30")).not.toMatch(/до\s*30\s*мин/);
     expect(UI_COPY.headerLede).not.toMatch(/до\s*30\s*мин/);

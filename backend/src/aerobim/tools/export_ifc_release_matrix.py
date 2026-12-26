@@ -28,10 +28,7 @@ from aerobim.tools.benchmark_project_package import (
     schema_suite_pack_paths,
 )
 
-_CLAIMS_HEADER = (
-    "<!-- claims-lint: allow-file reason="
-    '"IFC schema-suite matrix; >90% only as non-claim boundary" -->'
-)
+_CLAIMS_HEADER = ""
 _REFUSAL_STATES = frozenset(
     {
         CapabilityState.FAILED,

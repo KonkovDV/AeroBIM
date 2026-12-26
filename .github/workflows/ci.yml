@@ -10,6 +10,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 # Install contract (RT-POST-09 / RTATOM A2.5):
 #   python -m pip install --upgrade "pip==25.2"
 #   pip install --require-hashes -r requirements-dev-lock.txt
@@ -23,15 +27,14 @@ permissions:
 jobs:
   lint:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: backend
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: ./.github/actions/materialize-kitchen-denylist
-        env:
-          AEROBIM_KITCHEN_DENYLIST_B64: ${{ secrets.AEROBIM_KITCHEN_DENYLIST_B64 }}
-          AEROBIM_KITCHEN_HMAC_KEY: ${{ secrets.AEROBIM_KITCHEN_HMAC_KEY }}
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: "3.12"
@@ -134,14 +137,8 @@ jobs:
           PY
       - name: Node version consistency (AER-10)
         run: python ../scripts/check_node_versions.py
-      - name: Claims Lock linter (WP-R10)
-        run: python ../scripts/lint_claims.py
-      - name: Claims Lock full-docs scan (WP-A5)
-        run: python ../scripts/lint_claims.py --full-docs
-      - name: Claims Lock matrix guard (I-9)
-        run: python ../scripts/lint_claims.py --matrix-guard
-      - name: Claims Lock boundary guard (G6)
-        run: python ../scripts/lint_claims.py --claim-boundary-guard
+      - name: Repository hygiene gate
+        run: python ../scripts/check_repo_hygiene.py
       - name: Runtime baseline README drift check
         run: python -m aerobim.tools.export_runtime_baseline --check-readme --skip-artifact-drift
       - run: ruff check src tests scripts
@@ -151,6 +148,7 @@ jobs:
 
   docs-links:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: backend
@@ -158,6 +156,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: "3.12"
@@ -168,18 +167,17 @@ jobs:
           pip install -e . --no-deps
       - name: Check markdown relative links
         run: python -m aerobim.tools.check_markdown_links --root ..
-      - name: Docs metadata integrity (WP-A3)
-        run: python ../scripts/check_docs_metadata_integrity.py
-      - name: Live evidence freshness (7-day allowlist)
-        run: python ../scripts/check_live_evidence_freshness.py
 
   typecheck:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: backend
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: "3.12"
@@ -191,14 +189,17 @@ jobs:
       - run: mypy src/aerobim --strict --ignore-missing-imports
 
   pytest-readme-extras:
-    # Jury clone: README extras only (no pdf-agpl lock, no optional publication-denylist secrets).
+    # Clean clone: README extras only (no pdf-agpl lock, no optional secrets).
     # Must stay 0-failed so documented `pip install -e ".[dev,raster]"` matches CI.
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     defaults:
       run:
         working-directory: backend
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: "3.12"
@@ -211,15 +212,14 @@ jobs:
 
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: backend
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: ./.github/actions/materialize-kitchen-denylist
-        env:
-          AEROBIM_KITCHEN_DENYLIST_B64: ${{ secrets.AEROBIM_KITCHEN_DENYLIST_B64 }}
-          AEROBIM_KITCHEN_HMAC_KEY: ${{ secrets.AEROBIM_KITCHEN_HMAC_KEY }}
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: "3.12"
@@ -282,10 +282,40 @@ jobs:
             --tp 5 --fp 5 --fn 2 \
             --expected-p 0.75 --margin 0.08 \
             --output ../artifacts/open-corpora/quality-protocol-stats-smoke.json
+      - name: Verify dataset license manifest and LLM advisory contract
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          payload = json.loads(Path("../audit/dataset_license_manifest.json").read_text(encoding="utf-8"))
+          assert payload["artifact_type"] == "dataset_license_manifest"
+          for row in payload["entries"]:
+              if row.get("redistribution") == "unknown":
+                  assert row.get("public_benchmark") == "INTERNAL_ONLY_LICENSE_REVIEW", row
+          print("license-inventory OK")
+          PY
+          mkdir -p ../artifacts/llm-advisory
+          python -m aerobim.tools.benchmark_llm_advisory \
+            --cases ../samples/benchmarks/llm-advisory/advisory-cases.json \
+            --output ../artifacts/llm-advisory/llm-comparison.json
+      - name: Verify SARIF/in-toto evidence bundle and deterministic ITO smoke
+        run: |
+          mkdir -p ../artifacts/evidence-smoke ../artifacts/ito-smoke
+          python -m aerobim.tools.export_evidence_bundle \
+            --pack ../samples/benchmarks/project-package-demo.json \
+            --output ../artifacts/evidence-smoke/demo \
+            --storage-dir ../artifacts/evidence-smoke/storage
+          python -m aerobim.tools.verify_evidence_bundle \
+            --bundle ../artifacts/evidence-smoke/demo
+          python -m aerobim.tools.export_information_takeoff \
+            --ifc ../samples/ifc/wall-pset-qto-pass.ifc \
+            --format csv \
+            --out ../artifacts/ito-smoke/wall-takeoff.csv
 
   baseline-integrity:
     runs-on: ubuntu-latest
-    # HD20-CI-01: pytest-readme-extras must pass (jury clone / README extras)
+    timeout-minutes: 15
+    # HD20-CI-01: pytest-readme-extras must pass (clean clone / README extras)
     # before this job runs, but it is not in AEROBIM_GATES_ATTESTED below.
     # Attested names are the jobs whose artifacts mint the baseline
     # (JUnit from `test`, vitest from `frontend`). Extras allows skips;
@@ -297,7 +327,6 @@ jobs:
       - pytest-readme-extras
       - frontend
       - supply-chain-audit
-      - sprint-2-1-gates
       - security-regression
       - offline-bundle-smoke
       - openapi-contract
@@ -306,6 +335,8 @@ jobs:
         working-directory: backend
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: "3.12"
@@ -327,9 +358,9 @@ jobs:
       - name: Generate CI runtime baseline
         env:
           # HD20-CI-01: do not add pytest-readme-extras. That job is a need
-          # (jury clone) but mints no JUnit/vitest for this artifact.
+          # (clean clone) but mints no JUnit/vitest for this artifact.
           AEROBIM_GATES_ATTESTED: >-
-            test,frontend,supply-chain-audit,sprint-2-1-gates,security-regression,offline-bundle-smoke,openapi-contract
+            test,frontend,supply-chain-audit,security-regression,offline-bundle-smoke,openapi-contract
         run: |
           # Do NOT --run-gates here: this job has no frontend node_modules, and re-pytest
           # is flaky under ifcopenshell teardown. Upstream needs: jobs already passed.
@@ -379,7 +410,7 @@ jobs:
         env:
           # HD20-CI-01: same CSV as generate; extras is a need, not a metric source.
           AEROBIM_GATES_ATTESTED: >-
-            test,frontend,supply-chain-audit,sprint-2-1-gates,security-regression,offline-bundle-smoke,openapi-contract
+            test,frontend,supply-chain-audit,security-regression,offline-bundle-smoke,openapi-contract
         run: |
           python - <<'PY'
           import json
@@ -451,12 +482,15 @@ jobs:
 
   frontend:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: frontend
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -465,6 +499,8 @@ jobs:
         run: test "$(node --version)" = "v$(cat ../.nvmrc)"
       # engine-strict=true (frontend/.npmrc): npm ci fails if any dependency rejects the floor.
       - run: npm ci
+      - name: Lint UI strings (no stray Latin in Russian copy)
+        run: npm run lint
       - name: Vitest with JSON artifact (WP-A3)
         run: |
           mkdir -p var
@@ -482,6 +518,7 @@ jobs:
 
   supply-chain-audit:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: backend
@@ -491,6 +528,7 @@ jobs:
           # Signature window is last inspect_depth commits; default shallow PR
           # checkout is depth=1 and silently collapses the ratio to 1/1 (N-56 dry-run).
           fetch-depth: 80
+          persist-credentials: false
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: "3.12"
@@ -521,12 +559,15 @@ jobs:
 
   benchmark-smoke:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     needs: test
     defaults:
       run:
         working-directory: backend
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: "3.12"
@@ -645,12 +686,15 @@ jobs:
 
   fixture-sla-smoke:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     needs: test
     defaults:
       run:
         working-directory: backend
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: "3.12"
@@ -678,12 +722,15 @@ jobs:
 
   extraction-quality:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     needs: test
     defaults:
       run:
         working-directory: backend
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: "3.12"
@@ -706,12 +753,15 @@ jobs:
 
   openapi-contract:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     needs: test
     defaults:
       run:
         working-directory: backend
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: "3.12"
@@ -741,7 +791,7 @@ jobs:
         with:
           name: openapi-schema
           path: artifacts/openapi.json
-      - name: Release attestation (binds commit/tree/locks/ClaimsLock/SBOM hashes)
+      - name: Release attestation (binds commit/tree/locks/ClaimBoundary/SBOM hashes)
         run: |
           mkdir -p ../artifacts/release-attestation
           python -m aerobim.tools.export_release_attestation \
@@ -760,12 +810,15 @@ jobs:
     # label -- the steps below are identical (build has network; the proof is
     # docker load from tar + --network none runtime).
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     needs: test
     defaults:
       run:
         working-directory: backend
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: "3.12"
@@ -799,71 +852,17 @@ jobs:
             artifacts/offline-bundle/BUNDLE_MANIFEST.json
             artifacts/offline-bundle/release-attestation-complete.json
 
-  # Sprint 2.1 gates: dataset/license/baseline/LLM contract (mock only; no API keys; no customer data).
-  sprint-2-1-gates:
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: backend
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
-        with:
-          python-version: "3.12"
-      - name: Install locked toolchain
-        run: |
-          python -m pip install --upgrade "pip==25.2"
-          pip install --require-hashes -r requirements-dev-lock.txt
-          pip install -e . --no-deps
-      - name: dataset-manifest
-        run: pytest tests/test_sprint_2_1_dataset.py -v --tb=short
-      - name: license-inventory
-        run: |
-          python - <<'PY'
-          import json
-          from pathlib import Path
-          payload = json.loads(Path("../audit/dataset_license_manifest.json").read_text(encoding="utf-8"))
-          assert payload["artifact_type"] == "dataset_license_manifest"
-          for row in payload["entries"]:
-              if row.get("redistribution") == "unknown":
-                  assert row.get("public_benchmark") == "INTERNAL_ONLY_LICENSE_REVIEW", row
-          print("license-inventory OK")
-          PY
-      - name: sprint-2-1-baseline
-        run: |
-          mkdir -p ../artifacts/sprint-2-1
-          python -m aerobim.tools.run_sprint_2_1_baseline \
-            --pack ../samples/benchmarks/sprint-2-1/baseline-package.json \
-            --iterations 1 \
-            --warmup-iterations 0 \
-            --output ../artifacts/sprint-2-1/baseline.json \
-            --report ../artifacts/sprint-2-1/baseline.md
-          pytest tests/test_sprint_2_1_baseline.py -v --tb=short
-      - name: llm-advisory-contract
-        run: |
-          python -m aerobim.tools.benchmark_llm_advisory \
-            --cases ../samples/benchmarks/llm-advisory/sprint-2-1-cases.json \
-            --output ../artifacts/sprint-2-1/llm-comparison.json
-      - name: llm-advisory-invariance
-        run: pytest tests/test_llm_advisory_invariance.py -v --tb=short
-      - name: prompt-injection-fixtures
-        run: pytest tests/test_llm_prompt_injection.py tests/test_llm_evidence_bounded.py -v --tb=short
-      - name: Upload sprint-2-1 artifacts
-        if: success()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        with:
-          name: sprint-2-1-baseline
-          path: artifacts/sprint-2-1/
-          if-no-files-found: warn
-
   # Security regression battery (engineering). Not a production multi-tenant certification.
   security-regression:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: backend
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: "3.12"

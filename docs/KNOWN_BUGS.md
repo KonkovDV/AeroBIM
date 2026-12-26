@@ -1,9 +1,8 @@
 # KNOWN_BUGS — AeroBIM tracked stubs & honesty debt
 
 > Status: living register. Every `@sota-stub` adapter MUST have an entry here.
-> Product Checkpoint is **GO** (`regulatory_measurement_mvp`). `customer_go` stays
-> **false** until residual RT-001b/c, RT-002c, RT-003c, federated IFC, and CDE T2.
-> Do not read that as product `NO_GO`. Undifferentiated `closes_rt001/002/003` stay false.
+> Real-project accuracy, signed org acceptance profiles, federated MEP clash,
+> and external CDE import remain unverified outside synthetic fixtures.
 
 ## Active stubs
 
@@ -72,8 +71,7 @@
 | CUST-REHEARSE-20260917 | Local customer-pack rehearsal 2026-09-17: upload → analyze → lab-reviewer HITL persist → structurally valid BCF. Verdict **PARTIAL**. | Not independent expert. Unsigned IDS ≠ signed profile. CDE import **NOT_VERIFIED**. Not a publishable accuracy pin. No customer hashes in git. |
 
 S3 presign cap, S3 dial pin, Windows pdfium Job Object, BFF token-exchange body cap,
-and path-jail percent-decode-to-fixpoint are closed below / in tests. Checkpoint
-**GO**; customer_go false.
+and path-jail percent-decode-to-fixpoint are closed below / in tests.
 
 ## Closed / N/A
 
@@ -85,7 +83,7 @@ and path-jail percent-decode-to-fixpoint are closed below / in tests. Checkpoint
 | Adapter | `backend/src/aerobim/infrastructure/adapters/s3_object_store.py` (`presign_get`) |
 | Severity | **INFO** (closed) |
 | Effect | `head_object` runs before `generate_presigned_url`. Missing object → `None`. `ContentLength > max_get_bytes` → `ObjectTooLargeError` (parity with `LocalObjectStore`). Direct `get_bytes` remains stream-capped. |
-| Honesty | **No `.presign_get(` callers in `backend/src`**. Does not sit on the `summary.passed` path. Checkpoint **GO**; customer_go false. |
+| Honesty | **No `.presign_get(` callers in `backend/src`**. Does not sit on the `summary.passed` path. |
 | Status | Closed 2026-09-05. |
 
 ### HD19-S3-02 — S3 boto3 dials hostname after DNS pin — CLOSED
@@ -96,7 +94,7 @@ and path-jail percent-decode-to-fixpoint are closed below / in tests. Checkpoint
 | Adapter | `backend/src/aerobim/infrastructure/adapters/s3_object_store.py` (`_build_client`) + `core/security/outbound_url.py` (`pin_s3_outbound_dials`) |
 | Severity | **LOW** (closed) |
 | Effect | Custom `endpoint_url` is resolved with `resolve_and_pin_outbound_url`. TCP is pinned via `socket.create_connection` to the validated IP; hostname stays on the URL for Host/SNI. Virtual-hosted `{bucket}.{host}` is pinned to the same IP. Default AWS regional endpoints (no custom URL) are unchanged. |
-| Honesty | Does not sit on the `summary.passed` path. Checkpoint **GO**; customer_go false. |
+| Honesty | Does not sit on the `summary.passed` path. |
 | Status | Closed 2026-09-05. |
 
 ### PROC-01 — Windows pdfium isolate has no RLIMIT_AS / RLIMIT_CPU — CLOSED
@@ -107,7 +105,7 @@ and path-jail percent-decode-to-fixpoint are closed below / in tests. Checkpoint
 | Adapter | `backend/src/aerobim/infrastructure/adapters/pdfium_isolate/process_isolate.py` |
 | Severity | **LOW** (closed) |
 | Effect | POSIX child still applies `RLIMIT_AS` (1 GiB) and `RLIMIT_CPU` (30s) via `preexec_fn`. Windows creates a Job Object with `JOB_OBJECT_LIMIT_PROCESS_MEMORY` (1 GiB) and `JOB_OBJECT_LIMIT_PROCESS_TIME` (30s). If `CreateJobObjectW` / `AssignProcessToJobObject` fails (nested job), the isolate falls back to subprocess timeout only. |
-| Honesty | Does not sit on the `summary.passed` path. Checkpoint **GO**; customer_go false. |
+| Honesty | Does not sit on the `summary.passed` path. |
 | Status | Closed 2026-09-05. |
 
 ### DOCKER-VOL-01 — first-boot named volume PermissionError — CLOSED

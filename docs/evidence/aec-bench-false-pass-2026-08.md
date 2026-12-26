@@ -1,4 +1,3 @@
-<!-- claims-lint: allow-file reason="AEC-Bench gold inventory; Harbor false-pass SKIPPED" -->
 ---
 title: "AEC-Bench gold inventory and null baseline"
 date: 2026-08-15

@@ -17,6 +17,7 @@ type LabelledExportRequest = ExportRequest & { label: string };
 const EXPORT_ACTIONS: readonly LabelledExportRequest[] = [
   { format: "html", label: "HTML" },
   { format: "json", label: "JSON" },
+  { format: "sarif", label: "SARIF" },
   { format: "bcf", label: "BCF" },
   { format: "bcf", bcfVersion: "3.0", label: "BCF 3.0" },
   { format: "bundle", label: UI_COPY.exportBundle },
