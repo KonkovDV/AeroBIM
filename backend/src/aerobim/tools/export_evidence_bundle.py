@@ -31,6 +31,7 @@ from aerobim.domain.check_coverage import (
     coverage_from_report,
     derive_report_scope,
 )
+from aerobim.domain.in_toto_attestation import build_in_toto_evidence_statement
 from aerobim.domain.package_outcome import (
     PackageOutcome,
     strictest_outcome,
@@ -38,6 +39,7 @@ from aerobim.domain.package_outcome import (
 )
 from aerobim.domain.package_source_integrity import build_package_source_hash_chain
 from aerobim.domain.run_manifest import build_run_manifest
+from aerobim.domain.sarif_export import render_sarif_json
 from aerobim.presentation.http.verdict_headline import summary_headline
 from aerobim.tools._cli_base import bootstrap_container
 from aerobim.tools.benchmark_project_package import load_benchmark_pack, repo_root
@@ -399,6 +401,8 @@ def export_evidence_bundle(
         "manifest.json": True,
         "report.json": True,
         "findings.json": True,
+        "findings.sarif.json": True,
+        "attestation.intoto.json": True,
         "capability_coverage.json": True,
         "timings.json": True,
         "report.html": True,
@@ -493,6 +497,14 @@ def export_evidence_bundle(
         json.dumps(findings, indent=2, ensure_ascii=False, default=str) + "\n",
     )
     _write_utf8_lf(
+        output_dir / "findings.sarif.json",
+        render_sarif_json(
+            report,
+            tool_version=code_meta["package_version"],
+            reproducibility_hash=run_manifest.reproducibility_hash,
+        ),
+    )
+    _write_utf8_lf(
         output_dir / "capability_coverage.json",
         json.dumps(coverage, indent=2, ensure_ascii=False) + "\n",
     )
@@ -544,8 +556,9 @@ Code: `{code_meta["label"]}`
 ## Artifacts
 
 - `manifest.json` — pack identity, hashes, Shared-gate + derived outcome
+- `attestation.intoto.json` — unsigned in-toto Statement v1 digest receipt
 - `package_source_hash_chain.json` — read-only SHA-256 chain of pack sources (RT-021; not УКЭП)
-- `report.json` / `findings.json` / `capability_coverage.json`
+- `report.json` / `findings.json` / `findings.sarif.json` / `capability_coverage.json`
 - `report.html` — offline review surface
 - `timings.json` / `logs_snippet.txt`
 - `README.md` — this file
@@ -566,6 +579,34 @@ python -m aerobim.tools.export_evidence_bundle \\
 - Forbidden: {", ".join(_FORBIDDEN)}.
 """
     _write_utf8_lf(output_dir / "README.md", readme)
+
+    subject_pairs = [
+        (name, _sha256_file(output_dir / name))
+        for name in sorted(artifacts)
+        if name not in {"manifest.json", "attestation.intoto.json"}
+        and (output_dir / name).is_file()
+    ]
+    capability_statuses = {
+        name: str(val.get("status") or "") if isinstance(val, dict) else str(val)
+        for name, val in (coverage.get("fields") or {}).items()
+    }
+    intoto_statement = build_in_toto_evidence_statement(
+        subjects=subject_pairs,
+        report_id=report.report_id,
+        pack_id=benchmark_pack.pack_id,
+        code_version=code_meta["label"],
+        reproducibility_hash=run_manifest.reproducibility_hash,
+        summary_passed=bool(enforced_passed),
+        derived_outcome=derived,
+        sources_chain_sha256=source_hash_chain.get("chain_sha256"),
+        capability_statuses=capability_statuses,
+        claim_boundary=str(manifest["claim_boundary"]),
+        generated_at=str(timings["generated_at"]),
+    )
+    _write_utf8_lf(
+        output_dir / "attestation.intoto.json",
+        json.dumps(intoto_statement, indent=2, ensure_ascii=False) + "\n",
+    )
 
     output_hashes: dict[str, str] = {}
     for name in artifacts:
