@@ -276,6 +276,7 @@ def build_exports_router(ctx: ApiContext) -> APIRouter:
         ctx.validate_report_id(report_id)
         ctx.load_authorized_report(report_id, principal)
         filename, source_payload = ctx.resolve_report_ifc_source(report_id, principal=principal)
+        safe_model_name = (filename or f"{report_id}.ifc").rsplit("/", 1)[-1].rsplit("\\", 1)[-1]
         dimensions = (
             tuple(part.strip() for part in group_by.split(",") if part.strip())
             if group_by
@@ -283,11 +284,15 @@ def build_exports_router(ctx: ApiContext) -> APIRouter:
         )
         if isinstance(source_payload, bytes):
             with TemporaryDirectory(prefix="aerobim-ito-") as tmpdir:
-                tmp_ifc = Path(tmpdir) / (filename or f"{report_id}.ifc")
+                tmp_ifc = Path(tmpdir) / "model.ifc"
                 tmp_ifc.write_bytes(source_payload)
-                result = run_ifc_information_takeoff(tmp_ifc, group_by=dimensions)
+                result = run_ifc_information_takeoff(
+                    tmp_ifc, group_by=dimensions, model_name=safe_model_name
+                )
         else:
-            result = run_ifc_information_takeoff(Path(source_payload), group_by=dimensions)
+            result = run_ifc_information_takeoff(
+                source_payload, group_by=dimensions, model_name=safe_model_name
+            )
         if chosen_format == "csv":
             csv_text = render_ito_csv(result, utf8_bom=bom)
             return Response(

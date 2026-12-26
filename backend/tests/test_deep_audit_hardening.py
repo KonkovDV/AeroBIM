@@ -52,7 +52,9 @@ def test_guard_office_archive_rejects_traversal_member(tmp_path: Path) -> None:
     assert "unsafe archive" in extracted.reason
 
 
-def test_document_only_ifc_source_returns_404_not_500(tmp_path: Path) -> None:
+def _make_report_ctx(
+    tmp_path: Path, report_id: str, ifc_path: Path | None, *, passed: bool = False
+) -> ApiContext:
     settings = Settings(
         application_name="audit-test",
         environment="test",
@@ -64,18 +66,22 @@ def test_document_only_ifc_source_returns_404_not_500(tmp_path: Path) -> None:
     )
     container = bootstrap_container(settings)
     report = ValidationReport(
-        report_id="c" * 32,
-        request_id="req-doc-only",
-        ifc_path=None,
+        report_id=report_id,
+        request_id="req-audit-test",
+        ifc_path=ifc_path,
         created_at="2026-12-26T00:00:00+00:00",
         requirements=(),
         issues=(),
-        summary=ValidationSummary(0, 0, 0, 0, False),
+        summary=ValidationSummary(0, 0, 0, 0, passed),
     )
     container.resolve(Tokens.AUDIT_REPORT_STORE).save(report)
-    ctx = ApiContext(container=container)
+    return ApiContext(container=container)
+
+
+def test_document_only_ifc_source_returns_404_not_500(tmp_path: Path) -> None:
+    ctx = _make_report_ctx(tmp_path, "c" * 32, None)
     with pytest.raises(HTTPException) as exc:
-        ctx.resolve_report_ifc_source(report.report_id)
+        ctx.resolve_report_ifc_source("c" * 32)
     assert exc.value.status_code == 404
 
 
@@ -317,3 +323,38 @@ def test_reproducibility_hash_matches_across_windows_and_linux_source_paths() ->
         _report_with_source("/home/runner/work/AeroBIM/samples/rules.txt")
     )
     assert win_hash == linux_hash
+
+
+def test_export_ito_bytes_source_uses_safe_temp_filename(tmp_path: Path) -> None:
+    from unittest.mock import patch
+
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+
+    from aerobim.presentation.http.routes.exports import build_exports_router
+    from aerobim.tools import export_information_takeoff as ito_mod
+
+    ifc_bytes = (
+        Path(__file__).resolve().parents[2] / "samples/ifc/wall-pset-qto-pass.ifc"
+    ).read_bytes()
+    rid = "f" * 32
+    ctx = _make_report_ctx(tmp_path, rid, Path("model.ifc"), passed=True)
+    app = FastAPI()
+    app.include_router(build_exports_router(ctx))
+    real_run, seen_names = ito_mod.run_ifc_information_takeoff, []
+
+    def _spy(
+        path: Path, group_by: tuple[str, ...] | None = None, model_name: str | None = None
+    ) -> object:
+        seen_names.append(path.name)
+        return real_run(path, group_by=group_by, model_name=model_name)
+
+    with (
+        patch.object(
+            ctx, "resolve_report_ifc_source", return_value=("../../escape.ifc", ifc_bytes)
+        ),
+        patch.object(ito_mod, "run_ifc_information_takeoff", side_effect=_spy),
+    ):
+        resp = TestClient(app).get(f"/v1/reports/{rid}/export/ito?format=json")
+    assert resp.status_code == 200 and seen_names == ["model.ifc"]
+    assert resp.json()["model_name"] == "escape.ifc" and not (tmp_path / "escape.ifc").exists()

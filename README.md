@@ -6,7 +6,7 @@
 
 [Русская версия](README.ru.md) · [Live Overview (GitHub Pages)](https://konkovdv.github.io/AeroBIM/) · [Presentation](https://konkovdv.github.io/AeroBIM/deck/) · [Live Sample Report](https://konkovdv.github.io/AeroBIM/demo/house-with-errors.html) · [Changelog](CHANGELOG.md)
 
-[![CI](https://img.shields.io/github/actions/workflow/status/KonkovDV/AeroBIM/ci.yml?branch=main&event=push&label=CI)](https://github.com/KonkovDV/AeroBIM/actions/workflows/ci.yml?query=branch%3Amain)
+[![CI](https://img.shields.io/github/actions/workflow/status/KonkovDV/AeroBIM/ci.yml?branch=main&label=CI)](https://github.com/KonkovDV/AeroBIM/actions/workflows/ci.yml?query=branch%3Amain)
 [![CodeQL](https://img.shields.io/github/actions/workflow/status/KonkovDV/AeroBIM/codeql.yml?branch=main&label=CodeQL)](https://github.com/KonkovDV/AeroBIM/actions/workflows/codeql.yml?query=branch%3Amain)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/KonkovDV/AeroBIM/badge)](https://scorecard.dev/viewer/?uri=github.com/KonkovDV/AeroBIM)
 [![Pages](https://img.shields.io/badge/GitHub%20Pages-RU%20%2F%20EN-0f4c81)](https://konkovdv.github.io/AeroBIM/)
